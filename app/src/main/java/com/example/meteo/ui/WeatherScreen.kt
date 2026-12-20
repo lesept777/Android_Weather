@@ -1,27 +1,29 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package com.example.meteo.ui
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,7 +32,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,49 +43,64 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.meteo.UiState
-import com.example.meteo.Ville
 import com.example.meteo.WeatherViewModel
-import com.example.meteo.data.DayPoint
 import com.example.meteo.data.Weather
-import com.example.meteo.data.periodeNeige
+import com.example.meteo.data.libelleAqi
+import com.example.meteo.data.niveauUv
 import kotlinx.coroutines.delay
-import java.time.LocalDate
+import java.time.Instant
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.TextStyle
 import java.util.Locale
-import kotlin.math.ceil
-import kotlin.math.floor
 
-/** Écran principal : barre du haut (avec menu) + contenu météo. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Écran principal : barre du haut (favori, villes, menu) + contenu météo à tirer pour actualiser. */
 @Composable
-fun WeatherScreen(vm: WeatherViewModel = viewModel()) {
-    val state by vm.state.collectAsStateWithLifecycle()
+fun WeatherScreen(vm: WeatherViewModel) {
+    val etat by vm.state.collectAsStateWithLifecycle()
+    val contexte = LocalContext.current
+
     var menuOuvert by remember { mutableStateOf(false) }
+    var dialogVilles by remember { mutableStateOf(false) }
+    var dialogReglages by remember { mutableStateOf(false) }
+    var dialogApropos by remember { mutableStateOf(false) }
+
+    val lanceurPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { accordee ->
+        if (accordee) vm.utiliserPosition() else vm.signaler("Permission de localisation refusée.")
+    }
+    val demanderPosition = {
+        if (contexte.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            vm.utiliserPosition()
+        } else {
+            lanceurPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(Ville.NOM) },
+                title = { Text(etat.ville.nom, maxLines = 1) },
                 actions = {
-                    // Bouton d'actualisation
-                    IconButton(onClick = { vm.refresh() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Actualiser")
+                    // Ajouter / retirer la ville des favoris
+                    IconButton(onClick = { vm.basculerFavori() }) {
+                        Icon(
+                            if (etat.estFavori) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                            contentDescription = "Favori"
+                        )
+                    }
+                    // Choisir une autre ville
+                    IconButton(onClick = { dialogVilles = true }) {
+                        Icon(Icons.Default.LocationOn, contentDescription = "Villes")
                     }
                     // Menu « trois points » : ajoute tes entrées ici
                     IconButton(onClick = { menuOuvert = true }) {
@@ -93,45 +112,116 @@ fun WeatherScreen(vm: WeatherViewModel = viewModel()) {
                             onClick = { menuOuvert = false; vm.refresh() }
                         )
                         DropdownMenuItem(
+                            text = { Text("Ma position") },
+                            onClick = { menuOuvert = false; demanderPosition() }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Réglages") },
+                            onClick = { menuOuvert = false; dialogReglages = true }
+                        )
+                        DropdownMenuItem(
                             text = { Text("À propos") },
-                            onClick = { menuOuvert = false /* TODO : ton action */ }
+                            onClick = { menuOuvert = false; dialogApropos = true }
                         )
                     }
                 }
             )
         }
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = if (state is UiState.Success) Arrangement.Top else Arrangement.Center
+        val w = etat.weather
+        val erreur = etat.erreur
+
+        PullToRefreshBox(
+            isRefreshing = etat.chargement,
+            onRefresh = { vm.refresh() },
+            modifier = Modifier.padding(padding).fillMaxSize()
         ) {
-            when (val s = state) {
-                UiState.Loading -> CircularProgressIndicator()
-                is UiState.Error -> {
-                    Text("Erreur : ${s.message}")
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = if (w != null) Arrangement.Top else Arrangement.Center
+            ) {
+                if (w != null) {
+                    if (erreur != null) Bandeau(erreur) { vm.effacerErreur() }
+                    WeatherContent(w, etat)
+                } else if (etat.chargement) {
+                    Text("Chargement…", fontSize = 18.sp)
+                } else {
+                    Text(erreur ?: "Aucune donnée", fontSize = 16.sp)
                     Button(onClick = { vm.refresh() }) { Text("Réessayer") }
                 }
-                is UiState.Success -> WeatherContent(s.weather)
             }
         }
+    }
+
+    if (dialogVilles) {
+        DialogueVilles(
+            etat = etat,
+            onChoisir = { vm.choisirVille(it); dialogVilles = false },
+            onPosition = { dialogVilles = false; demanderPosition() },
+            onSupprimer = { vm.supprimerFavori(it) },
+            onFermer = { dialogVilles = false }
+        )
+    }
+    if (dialogReglages) {
+        DialogueReglages(
+            r = etat.reglages,
+            onChange = { vm.changerReglages(it) },
+            onFermer = { dialogReglages = false }
+        )
+    }
+    if (dialogApropos) {
+        AlertDialog(
+            onDismissRequest = { dialogApropos = false },
+            title = { Text("À propos") },
+            text = { Text("Météo 2.0\nDonnées : Open-Meteo.com (météo, qualité de l'air, recherche de villes).") },
+            confirmButton = { TextButton(onClick = { dialogApropos = false }) { Text("OK") } }
+        )
+    }
+}
+
+/** Bandeau d'erreur (toucher pour le masquer). */
+@Composable
+fun Bandeau(message: String, onMasquer: () -> Unit) {
+    Card(
+        onClick = onMasquer,
+        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+    ) {
+        Text(
+            "$message (toucher pour masquer)",
+            modifier = Modifier.padding(12.dp),
+            fontSize = 14.sp,
+            color = MaterialTheme.colorScheme.onErrorContainer
+        )
     }
 }
 
 /** Contenu affiché quand la météo est chargée : ajoute tes nouveaux affichages ici. */
 @Composable
-fun WeatherContent(w: Weather) {
+fun WeatherContent(w: Weather, etat: UiState) {
+    val r = etat.reglages
+
     DateHeure()
+    if (etat.majMillis > 0) {
+        val maj = Instant.ofEpochMilli(etat.majMillis)
+            .atZone(ZoneId.systemDefault())
+            .format(DateTimeFormatter.ofPattern("HH:mm"))
+        Text(
+            "Mis à jour à $maj",
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 
     // Icône (grande) + températures
     Text(w.icone, fontSize = 140.sp)
     Text(w.libelle, fontSize = 20.sp)
-    Text("%.1f °C".format(w.temperature), fontSize = 48.sp, fontWeight = FontWeight.Bold)
-    Text("Ressentie %.1f °C".format(w.ressentie), fontSize = 20.sp)
+    Text(r.tempTxt(w.temperature), fontSize = 48.sp, fontWeight = FontWeight.Bold)
+    Text("Ressentie ${r.tempTxt(w.ressentie)}", fontSize = 20.sp)
 
     // Bloc 1 : conditions actuelles
     Card(modifier = Modifier.fillMaxWidth().padding(top = 20.dp)) {
@@ -139,220 +229,61 @@ fun WeatherContent(w: Weather) {
             Text("Maintenant", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Ligne("Humidité", "${w.humiditePct} %")
             Ligne("Risque de pluie", "${w.pluiePct} %")
-            Ligne("Pression", "%.0f hPa".format(w.pressionHpa))
-            Ligne("Vent", "%.0f km/h".format(w.ventKmh))
+            Ligne("Pression", r.pressionTxt(w.pressionHpa))
+            Ligne("Vent", r.ventTxt(w.ventKmh))
             Ligne("Direction du vent", "${w.ventDirection} (${w.ventDegres}°)")
         }
     }
 
-    // Bloc 2 : prévision du lendemain
+    // Bloc 2 : prochaines 24 heures (défile horizontalement)
+    if (w.heures.isNotEmpty()) {
+        Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Prochaines 24 heures", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    w.heures.forEach { h ->
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(h.heure, fontSize = 13.sp)
+                            Text(h.icone, fontSize = 28.sp)
+                            Text(r.tempTxt(h.temperature, 0), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            Text("${h.pluiePct} %", fontSize = 12.sp, color = CouleurPluie)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Bloc 3 : soleil, UV, qualité de l'air
+    Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Soleil et air", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Ligne("Lever du soleil", w.lever)
+            Ligne("Coucher du soleil", w.coucher)
+            Ligne("Indice UV max", "%.0f (%s)".format(w.uvMax, niveauUv(w.uvMax)))
+            val aqi = w.aqi
+            if (aqi != null) Ligne("Qualité de l'air", "$aqi (${libelleAqi(aqi)})")
+        }
+    }
+
+    // Bloc 4 : prévision du lendemain
     Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Demain", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Ligne("Météo", "${w.demain.icone} ${w.demain.libelle}")
-            Ligne("Température min", "%.1f °C".format(w.demain.tMin))
-            Ligne("Température max", "%.1f °C".format(w.demain.tMax))
+            Ligne("Température min", r.tempTxt(w.demain.tMin))
+            Ligne("Température max", r.tempTxt(w.demain.tMax))
             Ligne("Risque de pluie", "${w.demain.pluiePct} %")
         }
     }
 
+    // Graphiques sur 7 jours
     if (w.previsions.isNotEmpty()) {
-        GraphiqueTemperatures(w.previsions)
+        GraphiqueTemperatures(w.previsions, r)
         GraphiquePrecipitations(w.previsions)
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Graphiques sur 7 jours
-// ---------------------------------------------------------------------------
-
-private val CouleurMax = Color(0xFFE53935)    // rouge
-private val CouleurMin = Color(0xFF1E88E5)    // bleu
-private val CouleurPluie = Color(0xFF3949AB)  // indigo
-private val CouleurNeige = Color(0xFF4DD0E1)  // cyan
-
-/** Étiquettes de l'axe horizontal : « Auj. », puis lun., mar., … */
-private fun etiquettesJours(previsions: List<DayPoint>): List<String> =
-    previsions.mapIndexed { i, p ->
-        if (i == 0) "Auj."
-        else LocalDate.parse(p.dateIso).dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.FRENCH)
-    }
-
-/** Graphique 1 : courbes des températures min et max. */
-@Composable
-fun GraphiqueTemperatures(previsions: List<DayPoint>) {
-    val mins = previsions.map { it.tMin }
-    val maxs = previsions.map { it.tMax }
-    var bas = floor(mins.min()) - 1
-    var haut = ceil(maxs.max()) + 1
-    if ((haut - bas).toInt() % 2 != 0) haut += 1   // milieu de l'axe = nombre entier
-
-    Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Températures sur 7 jours", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Legende(listOf("Max" to CouleurMax, "Min" to CouleurMin))
-            Graphique(
-                labelsX = etiquettesJours(previsions),
-                courbes = listOf(
-                    Serie(maxs, CouleurMax),
-                    Serie(mins, CouleurMin)
-                ),
-                yMin = bas,
-                yMax = haut,
-                formatY = { "%.0f°".format(it) }
-            )
-        }
-    }
-}
-
-/** Graphique 2 : courbe de pluie ; bâtons de neige entre le 1er novembre et le 30 avril. */
-@Composable
-fun GraphiquePrecipitations(previsions: List<DayPoint>) {
-    val neige = periodeNeige()
-
-    Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                if (neige) "Pluie et neige sur 7 jours" else "Pluie sur 7 jours",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Legende(
-                buildList {
-                    add("Probabilité de pluie" to CouleurPluie)
-                    if (neige) add("Probabilité de neige" to CouleurNeige)
-                }
-            )
-            Graphique(
-                labelsX = etiquettesJours(previsions),
-                courbes = listOf(Serie(previsions.map { it.pluiePct.toDouble() }, CouleurPluie)),
-                barres = if (neige) Serie(previsions.map { it.neigePct.toDouble() }, CouleurNeige) else null,
-                yMin = 0.0,
-                yMax = 100.0,
-                formatY = { "%.0f %%".format(it) }
-            )
-        }
-    }
-}
-
-/** Une série de valeurs (une par jour) et sa couleur. */
-data class Serie(val valeurs: List<Double>, val couleur: Color)
-
-/** Légende : petits carrés de couleur + noms. */
-@Composable
-fun Legende(items: List<Pair<String, Color>>) {
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        items.forEach { (nom, couleur) ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(10.dp).background(couleur))
-                Spacer(Modifier.width(6.dp))
-                Text(nom, fontSize = 13.sp)
-            }
-        }
-    }
-}
-
-/**
- * Graphique générique dessiné avec un Canvas : des bâtons (optionnels) et des courbes lissées.
- * Un point (ou un bâton) par étiquette de l'axe horizontal.
- */
-@Composable
-fun Graphique(
-    labelsX: List<String>,
-    courbes: List<Serie>,
-    barres: Serie? = null,
-    yMin: Double,
-    yMax: Double,
-    formatY: (Double) -> String
-) {
-    val grille = MaterialTheme.colorScheme.outlineVariant
-    val n = labelsX.size
-
-    Column {
-        Row(Modifier.fillMaxWidth().height(180.dp)) {
-            // Axe vertical : valeurs max, milieu, min
-            Column(
-                Modifier.width(44.dp).fillMaxHeight(),
-                verticalArrangement = Arrangement.SpaceBetween,
-                horizontalAlignment = Alignment.End
-            ) {
-                Text(formatY(yMax), fontSize = 11.sp, lineHeight = 16.sp)
-                Text(formatY((yMin + yMax) / 2), fontSize = 11.sp, lineHeight = 16.sp)
-                Text(formatY(yMin), fontSize = 11.sp, lineHeight = 16.sp)
-            }
-            Spacer(Modifier.width(4.dp))
-
-            Canvas(Modifier.weight(1f).fillMaxHeight()) {
-                if (n == 0) return@Canvas
-                val padV = 8.dp.toPx()
-                val hauteurUtile = size.height - 2 * padV
-                val plage = if (yMax - yMin == 0.0) 1.0 else yMax - yMin
-                val largeurCase = size.width / n
-
-                fun yPos(v: Double): Float {
-                    val r = ((v.coerceIn(yMin, yMax) - yMin) / plage).toFloat()
-                    return padV + hauteurUtile * (1f - r)
-                }
-                fun xPos(i: Int): Float = (i + 0.5f) * largeurCase
-
-                // Lignes de grille (max, milieu, min)
-                for (v in listOf(yMin, (yMin + yMax) / 2, yMax)) {
-                    drawLine(grille, Offset(0f, yPos(v)), Offset(size.width, yPos(v)), 1.dp.toPx())
-                }
-
-                // Bâtons
-                barres?.let { b ->
-                    val largeurBaton = largeurCase * 0.5f
-                    val base = yPos(yMin)
-                    b.valeurs.forEachIndexed { i, v ->
-                        val haut = yPos(v)
-                        drawRect(
-                            color = b.couleur,
-                            topLeft = Offset(xPos(i) - largeurBaton / 2, haut),
-                            size = Size(largeurBaton, base - haut)
-                        )
-                    }
-                }
-
-                // Courbes lissées + points
-                courbes.forEach { c ->
-                    val chemin = Path()
-                    c.valeurs.forEachIndexed { i, v ->
-                        val x = xPos(i)
-                        val y = yPos(v)
-                        if (i == 0) {
-                            chemin.moveTo(x, y)
-                        } else {
-                            val xm = (xPos(i - 1) + x) / 2f
-                            chemin.cubicTo(xm, yPos(c.valeurs[i - 1]), xm, y, x, y)
-                        }
-                    }
-                    drawPath(
-                        chemin,
-                        c.couleur,
-                        style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-                    )
-                    c.valeurs.forEachIndexed { i, v ->
-                        drawCircle(c.couleur, 4.dp.toPx(), Offset(xPos(i), yPos(v)))
-                    }
-                }
-            }
-        }
-
-        // Axe horizontal : jours
-        Row(Modifier.fillMaxWidth()) {
-            Spacer(Modifier.width(48.dp))
-            Row(Modifier.weight(1f)) {
-                labelsX.forEach {
-                    Text(
-                        it,
-                        modifier = Modifier.weight(1f),
-                        textAlign = TextAlign.Center,
-                        fontSize = 11.sp
-                    )
-                }
-            }
-        }
     }
 }
 

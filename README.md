@@ -1,17 +1,19 @@
 # Météo
 
-Appli Android (Kotlin + Jetpack Compose) : météo actuelle d'une ville.
+Appli Android (Kotlin + Jetpack Compose) : météo d'une ville (Open-Meteo).
 
 ## Où modifier quoi
 
-| Je veux…                               | Fichier                                   |
-|----------------------------------------|-------------------------------------------|
-| changer de ville                       | `Ville.kt`                                |
-| ajouter une donnée (vent, humidité…)   | `data/Weather.kt` + `data/WeatherRepository.kt` |
-| ajouter un affichage                   | `ui/WeatherScreen.kt` → `WeatherContent`  |
-| ajouter un bouton                      | `ui/WeatherScreen.kt` (`Button(onClick = …)`) |
-| ajouter une entrée au menu             | `ui/WeatherScreen.kt` → `DropdownMenu`    |
-| ajouter une action / de la logique     | `WeatherViewModel.kt`                     |
+| Je veux…                                  | Fichier                                         |
+|-------------------------------------------|-------------------------------------------------|
+| changer la ville de premier lancement     | `Ville.kt` (`PAR_DEFAUT`)                       |
+| ajouter une donnée (UV, vent, …)          | `data/Weather.kt` + `data/WeatherRepository.kt` |
+| ajouter un affichage / un bloc            | `ui/WeatherScreen.kt` → `WeatherContent`        |
+| ajouter un bouton ou une entrée de menu   | `ui/WeatherScreen.kt` (barre du haut, `DropdownMenu`) |
+| modifier / ajouter un graphique           | `ui/Graphiques.kt`                              |
+| modifier les fenêtres Villes / Réglages   | `ui/Dialogues.kt`                               |
+| ajouter un réglage                        | `data/Prefs.kt` (classe `Reglages`) + `ui/Dialogues.kt` |
+| ajouter une action / de la logique        | `WeatherViewModel.kt`                           |
 
 ## Compiler
 

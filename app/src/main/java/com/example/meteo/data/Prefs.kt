@@ -1,0 +1,102 @@
+package com.example.meteo.data
+
+import android.content.Context
+import com.example.meteo.Ville
+import org.json.JSONArray
+import org.json.JSONObject
+
+enum class UniteTemp { C, F }
+enum class UniteVent { KMH, MPH }
+enum class UnitePression { HPA, INHG }
+enum class ThemeChoix { SYSTEME, CLAIR, SOMBRE }
+
+/** Réglages de l'utilisateur (unités et thème) + conversions pour l'affichage. */
+data class Reglages(
+    val uTemp: UniteTemp = UniteTemp.C,
+    val uVent: UniteVent = UniteVent.KMH,
+    val uPression: UnitePression = UnitePression.HPA,
+    val theme: ThemeChoix = ThemeChoix.SYSTEME
+) {
+    /** Convertit une température en °C vers l'unité choisie. */
+    fun temperature(c: Double): Double = if (uTemp == UniteTemp.F) c * 9.0 / 5.0 + 32.0 else c
+
+    fun tempTxt(c: Double, decimales: Int = 1): String =
+        String.format("%.${decimales}f %s", temperature(c), if (uTemp == UniteTemp.F) "°F" else "°C")
+
+    fun ventTxt(kmh: Double): String =
+        if (uVent == UniteVent.MPH) String.format("%.0f mph", kmh * 0.621371)
+        else String.format("%.0f km/h", kmh)
+
+    fun pressionTxt(hpa: Double): String =
+        if (uPression == UnitePression.INHG) String.format("%.2f inHg", hpa * 0.02953)
+        else String.format("%.0f hPa", hpa)
+}
+
+/** Sauvegarde locale : ville, favoris, réglages et dernière météo (pour le mode hors ligne). */
+class Prefs(context: Context) {
+
+    private val sp = context.getSharedPreferences("meteo", Context.MODE_PRIVATE)
+
+    class Cache(val brut: String, val aqi: Int?, val millis: Long)
+
+    var ville: Ville
+        get() = try {
+            Ville.fromJson(JSONObject(sp.getString("ville", null)!!))
+        } catch (e: Exception) {
+            Ville.PAR_DEFAUT
+        }
+        set(v) {
+            sp.edit().putString("ville", v.toJson().toString()).apply()
+        }
+
+    var favoris: List<Ville>
+        get() = try {
+            val a = JSONArray(sp.getString("favoris", "[]"))
+            (0 until a.length()).map { Ville.fromJson(a.getJSONObject(it)) }
+        } catch (e: Exception) {
+            emptyList()
+        }
+        set(l) {
+            val a = JSONArray()
+            l.forEach { a.put(it.toJson()) }
+            sp.edit().putString("favoris", a.toString()).apply()
+        }
+
+    private inline fun <reified T : Enum<T>> lireEnum(cle: String, defaut: T): T = try {
+        enumValueOf<T>(sp.getString(cle, defaut.name)!!)
+    } catch (e: Exception) {
+        defaut
+    }
+
+    var reglages: Reglages
+        get() = Reglages(
+            uTemp = lireEnum("u_temp", UniteTemp.C),
+            uVent = lireEnum("u_vent", UniteVent.KMH),
+            uPression = lireEnum("u_pression", UnitePression.HPA),
+            theme = lireEnum("theme", ThemeChoix.SYSTEME)
+        )
+        set(r) {
+            sp.edit()
+                .putString("u_temp", r.uTemp.name)
+                .putString("u_vent", r.uVent.name)
+                .putString("u_pression", r.uPression.name)
+                .putString("theme", r.theme.name)
+                .apply()
+        }
+
+    fun sauverCache(v: Ville, brut: String, aqi: Int?, millis: Long) {
+        sp.edit()
+            .putString("cache_ville", v.cle)
+            .putString("cache_brut", brut)
+            .putInt("cache_aqi", aqi ?: -1)
+            .putLong("cache_time", millis)
+            .apply()
+    }
+
+    fun lireCache(v: Ville): Cache? {
+        if (sp.getString("cache_ville", null) != v.cle) return null
+        val brut = sp.getString("cache_brut", null) ?: return null
+        val a = sp.getInt("cache_aqi", -1)
+        return Cache(brut, if (a >= 0) a else null, sp.getLong("cache_time", 0L))
+    }
+}
