@@ -1,5 +1,7 @@
 package com.example.meteo.data
 
+import java.time.LocalDate
+
 /** Prévision d'une journée (utilisée pour « demain »). */
 data class DayForecast(
     val tMin: Double,
@@ -10,6 +12,15 @@ data class DayForecast(
     val icone: String get() = iconeMeteo(codeMeteo, true)
     val libelle: String get() = libelleMeteo(codeMeteo)
 }
+
+/** Un point des graphiques sur 7 jours. */
+data class DayPoint(
+    val dateIso: String,     // ex. "2026-12-21"
+    val tMin: Double,        // °C
+    val tMax: Double,        // °C
+    val pluiePct: Int,       // probabilité de pluie (heures sans neige), %
+    val neigePct: Int        // probabilité de neige (heures avec neige prévue), %
+)
 
 /** Les valeurs météo affichées. Ajoute ici de nouveaux champs. */
 data class Weather(
@@ -22,11 +33,18 @@ data class Weather(
     val ventDegres: Int,          // direction d'où vient le vent, en degrés
     val codeMeteo: Int,           // code WMO
     val estJour: Boolean,
-    val demain: DayForecast
+    val demain: DayForecast,
+    val previsions: List<DayPoint>  // 7 jours, pour les graphiques
 ) {
     val icone: String get() = iconeMeteo(codeMeteo, estJour)
     val libelle: String get() = libelleMeteo(codeMeteo)
     val ventDirection: String get() = directionVent(ventDegres)
+}
+
+/** Vrai entre le 1er novembre et le 30 avril (période où l'on affiche la neige). */
+fun periodeNeige(date: LocalDate = LocalDate.now()): Boolean {
+    val m = date.monthValue
+    return m >= 11 || m <= 4
 }
 
 /** Icône (emoji) correspondant au code météo WMO. */
