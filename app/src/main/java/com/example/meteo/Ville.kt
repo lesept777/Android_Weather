@@ -2,7 +2,7 @@ package com.example.meteo
 
 /** Ville affichée. Modifie ici le nom et les coordonnées. */
 object Ville {
-    const val NOM = "Paris"
-    const val LAT = 48.8566
-    const val LON = 2.3522
+    const val NOM = "Massy"
+    const val LAT = 48.7308
+    const val LON = 2.2714
 }
