@@ -10,12 +10,16 @@ enum class UniteVent { KMH, MPH }
 enum class UnitePression { HPA, INHG }
 enum class ThemeChoix { SYSTEME, CLAIR, SOMBRE }
 
+/** Jeu d'icônes météo au choix de l'utilisateur. */
+enum class PackIcones { METEOCONS, ERIK_FLOWERS, EMOJI }
+
 /** Réglages de l'utilisateur (unités et thème) + conversions pour l'affichage. */
 data class Reglages(
     val uTemp: UniteTemp = UniteTemp.C,
     val uVent: UniteVent = UniteVent.KMH,
     val uPression: UnitePression = UnitePression.HPA,
-    val theme: ThemeChoix = ThemeChoix.SYSTEME
+    val theme: ThemeChoix = ThemeChoix.SYSTEME,
+    val icones: PackIcones = PackIcones.METEOCONS
 ) {
     /** Convertit une température en °C vers l'unité choisie. */
     fun temperature(c: Double): Double = if (uTemp == UniteTemp.F) c * 9.0 / 5.0 + 32.0 else c
@@ -73,7 +77,8 @@ class Prefs(context: Context) {
             uTemp = lireEnum("u_temp", UniteTemp.C),
             uVent = lireEnum("u_vent", UniteVent.KMH),
             uPression = lireEnum("u_pression", UnitePression.HPA),
-            theme = lireEnum("theme", ThemeChoix.SYSTEME)
+            theme = lireEnum("theme", ThemeChoix.SYSTEME),
+            icones = lireEnum("icones", PackIcones.METEOCONS)
         )
         set(r) {
             sp.edit()
@@ -81,6 +86,7 @@ class Prefs(context: Context) {
                 .putString("u_vent", r.uVent.name)
                 .putString("u_pression", r.uPression.name)
                 .putString("theme", r.theme.name)
+                .putString("icones", r.icones.name)
                 .apply()
         }
 

@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.meteo.UiState
 import com.example.meteo.Ville
+import com.example.meteo.data.PackIcones
 import com.example.meteo.data.Reglages
 import com.example.meteo.data.ThemeChoix
 import com.example.meteo.data.UniteTemp
@@ -179,6 +180,15 @@ fun DialogueReglages(r: Reglages, onChange: (Reglages) -> Unit, onFermer: () -> 
                     listOf("hPa" to UnitePression.HPA, "inHg" to UnitePression.INHG),
                     r.uPression
                 ) { onChange(r.copy(uPression = it)) }
+                Choix(
+                    "Icônes météo",
+                    listOf(
+                        "Meteocons" to PackIcones.METEOCONS,
+                        "Erik Flowers" to PackIcones.ERIK_FLOWERS,
+                        "Emoji" to PackIcones.EMOJI
+                    ),
+                    r.icones
+                ) { onChange(r.copy(icones = it)) }
                 Choix(
                     "Thème",
                     listOf(

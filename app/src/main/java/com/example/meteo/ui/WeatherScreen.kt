@@ -6,13 +6,16 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -45,20 +48,33 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.meteo.UiState
 import com.example.meteo.WeatherViewModel
+import com.example.meteo.data.DayPoint
 import com.example.meteo.data.Weather
 import com.example.meteo.data.libelleAqi
 import com.example.meteo.data.niveauUv
 import kotlinx.coroutines.delay
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+
+// Formateurs créés une seule fois (et non à chaque affichage)
+private val FORMAT_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.FRENCH)
+private val FORMAT_HEURE: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+private val FORMAT_JOUR: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM", Locale.FRENCH)
+private val FORMAT_JOUR_SANS_NOM: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)
 
 /** Écran principal : barre du haut (favori, villes, menu) + contenu météo à tirer pour actualiser. */
 @Composable
@@ -177,7 +193,14 @@ fun WeatherScreen(vm: WeatherViewModel) {
         AlertDialog(
             onDismissRequest = { dialogApropos = false },
             title = { Text("À propos") },
-            text = { Text("Météo 2.0\nDonnées : Open-Meteo.com (météo, qualité de l'air, recherche de villes).") },
+            text = {
+                Text(
+                    "Météo 2.2\n\n" +
+                        "Données : Open-Meteo.com (météo, qualité de l'air, recherche de villes).\n\n" +
+                        "Icônes : Meteocons © Bas Milius (licence MIT) ; " +
+                        "Weather Icons © Erik Flowers (licence SIL OFL 1.1)."
+                )
+            },
             confirmButton = { TextButton(onClick = { dialogApropos = false }) { Text("OK") } }
         )
     }
@@ -209,7 +232,7 @@ fun WeatherContent(w: Weather, etat: UiState) {
     if (etat.majMillis > 0) {
         val maj = Instant.ofEpochMilli(etat.majMillis)
             .atZone(ZoneId.systemDefault())
-            .format(DateTimeFormatter.ofPattern("HH:mm"))
+            .format(FORMAT_HEURE)
         Text(
             "Mis à jour à $maj",
             fontSize = 13.sp,
@@ -218,7 +241,7 @@ fun WeatherContent(w: Weather, etat: UiState) {
     }
 
     // Icône (grande) + températures
-    Text(w.icone, fontSize = 140.sp)
+    IconeMeteo(w.codeMeteo, w.estJour, 140.dp)
     Text(w.libelle, fontSize = 20.sp)
     Text(r.tempTxt(w.temperature), fontSize = 48.sp, fontWeight = FontWeight.Bold)
     Text("Ressentie ${r.tempTxt(w.ressentie)}", fontSize = 20.sp)
@@ -240,14 +263,11 @@ fun WeatherContent(w: Weather, etat: UiState) {
         Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Prochaines 24 heures", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Row(
-                    Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    w.heures.forEach { h ->
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    items(w.heures) { h ->
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(h.heure, fontSize = 13.sp)
-                            Text(h.icone, fontSize = 28.sp)
+                            IconeMeteo(h.codeMeteo, h.estJour, 32.dp)
                             Text(r.tempTxt(h.temperature, 0), fontSize = 15.sp, fontWeight = FontWeight.Bold)
                             Text("${h.pluiePct} %", fontSize = 12.sp, color = CouleurPluie)
                         }
@@ -273,7 +293,18 @@ fun WeatherContent(w: Weather, etat: UiState) {
     Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Demain", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Ligne("Météo", "${w.demain.icone} ${w.demain.libelle}")
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Météo", fontSize = 18.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconeMeteo(w.demain.codeMeteo, true, 32.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Text(w.demain.libelle, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                }
+            }
             Ligne("Température min", r.tempTxt(w.demain.tMin))
             Ligne("Température max", r.tempTxt(w.demain.tMax))
             Ligne("Risque de pluie", "${w.demain.pluiePct} %")
@@ -282,9 +313,51 @@ fun WeatherContent(w: Weather, etat: UiState) {
 
     // Graphiques sur 7 jours
     if (w.previsions.isNotEmpty()) {
+        ProchainsJours(w.previsions)
         GraphiqueTemperatures(w.previsions, r)
         GraphiquePrecipitations(w.previsions)
     }
+}
+
+/** Taille des icônes du bloc « 7 prochains jours » (ligne de 3, puis ligne de 4 plus petites). */
+private val TAILLE_ICONE_LIGNE_DE_3 = 56.dp
+private val TAILLE_ICONE_LIGNE_DE_4 = 44.dp
+
+/** Bloc des 7 jours : une ligne de 3 icônes, puis une ligne de 4 plus petites, avec les dates. */
+@Composable
+fun ProchainsJours(previsions: List<DayPoint>) {
+    val jours = previsions.take(7)
+    Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("7 prochains jours", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            LigneDeJours(jours.take(3), premier = 0, taille = TAILLE_ICONE_LIGNE_DE_3)
+            LigneDeJours(jours.drop(3), premier = 3, taille = TAILLE_ICONE_LIGNE_DE_4)
+        }
+    }
+}
+
+@Composable
+private fun LigneDeJours(jours: List<DayPoint>, premier: Int, taille: Dp) {
+    Row(Modifier.fillMaxWidth()) {
+        jours.forEachIndexed { i, p ->
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                IconeMeteo(p.codeMeteo, true, taille)
+                Text(
+                    libelleDate(p.dateIso, aujourdhui = premier + i == 0),
+                    fontSize = 12.sp,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2
+                )
+            }
+        }
+    }
+}
+
+/** « Lun. 21 déc. » ; pour le premier jour : « Auj. 21 déc. ». */
+private fun libelleDate(dateIso: String, aujourdhui: Boolean): String {
+    val d = LocalDate.parse(dateIso)
+    return if (aujourdhui) "Auj. " + d.format(FORMAT_JOUR_SANS_NOM)
+    else d.format(FORMAT_JOUR).replaceFirstChar { it.uppercase() }
 }
 
 /** Une ligne « libellé ........ valeur » réutilisable dans les blocs. */
@@ -296,21 +369,24 @@ fun Ligne(libelle: String, valeur: String) {
     }
 }
 
-/** Date et heure du téléphone, mises à jour toutes les 10 secondes. */
+/** Date et heure du téléphone : mise à jour à chaque minute, et seulement quand l'écran est visible. */
 @Composable
 fun DateHeure() {
     var maintenant by remember { mutableStateOf(LocalDateTime.now()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            maintenant = LocalDateTime.now()
-            delay(10_000)
+    val cycleDeVie = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(cycleDeVie) {
+        cycleDeVie.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                val t = LocalDateTime.now()
+                maintenant = t
+                // attend le début de la minute suivante
+                delay(60_000L - t.second * 1000L - t.nano / 1_000_000L + 50L)
+            }
         }
     }
-    val dateFmt = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.FRENCH)
-    val heureFmt = DateTimeFormatter.ofPattern("HH:mm")
     Text(
-        maintenant.format(dateFmt).replaceFirstChar { it.uppercase() },
+        maintenant.format(FORMAT_DATE).replaceFirstChar { it.uppercase() },
         fontSize = 18.sp
     )
-    Text(maintenant.format(heureFmt), fontSize = 28.sp, fontWeight = FontWeight.Medium)
+    Text(maintenant.format(FORMAT_HEURE), fontSize = 28.sp, fontWeight = FontWeight.Medium)
 }

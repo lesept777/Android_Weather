@@ -19,7 +19,8 @@ data class DayPoint(
     val tMin: Double,        // °C
     val tMax: Double,        // °C
     val pluiePct: Int,       // probabilité de pluie (heures sans neige), %
-    val neigePct: Int        // probabilité de neige (heures avec neige prévue), %
+    val neigePct: Int,       // probabilité de neige (heures avec neige prévue), %
+    val codeMeteo: Int       // code météo WMO du jour (pour l'icône)
 )
 
 /** Une heure de la prévision « heure par heure ». */

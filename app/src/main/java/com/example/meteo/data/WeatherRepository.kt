@@ -109,7 +109,8 @@ object WeatherRepository {
                 tMin = tMins.getDouble(d),
                 tMax = tMaxs.getDouble(d),
                 pluiePct = pluieMax,
-                neigePct = neigeMax
+                neigePct = neigeMax,
+                codeMeteo = codes.getInt(d)
             )
         }
 
