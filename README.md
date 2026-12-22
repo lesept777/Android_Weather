@@ -54,10 +54,13 @@ Pour une 3ᵉ langue : ajouter une valeur à `Langue` (`data/Prefs.kt`) et adapt
 
 ## Démarrage et thème
 
-- Écran de démarrage (splash) : le splash système n'affiche qu'un fond bleu (`res/values/themes.xml`) ;
-  l'image SkyPulse plein écran (`drawable-nodpi/splash_skypulse.jpg`) est affichée par `ui/SplashSkyPulse.kt`
-  avec un indicateur animé et un message traduit. Elle apparaît seulement s'il n'y a pas encore de météo
-  enregistrée (1,2 s minimum, 10 s maximum, voir `MainActivity.kt`).
+- Écran de démarrage (splash), affiché à **chaque** lancement :
+  - Android 8 à 11 : la fenêtre de démarrage montre directement l'image (`drawable/splash_window.xml`
+    + `drawable-nodpi/splash_fond.jpg`, format 9:16) ; pas de fond bleu.
+  - Android 12 et + : le système impose son propre écran (fond neutre sombre, icône transparente).
+  - Puis `ui/SplashSkyPulse.kt` affiche l'image plein écran (`drawable-nodpi/splash_skypulse.jpg`) avec un
+    indicateur animé et un message traduit : 1 s au minimum, jusqu'à ce que la météo soit prête
+    (10 s au maximum), voir `MainActivity.kt`.
 - Thème sombre par défaut (`Reglages.theme` dans `data/Prefs.kt`).
 
 Licences : voir `LICENSES.md`.

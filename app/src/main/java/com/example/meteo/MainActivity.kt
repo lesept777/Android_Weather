@@ -35,7 +35,8 @@ class MainActivity : ComponentActivity() {
     private val vm: WeatherViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Splash système (fond bleu, très bref) ; l'image SkyPulse prend le relais dans setContent.
+        // Splash système : sur Android 8-11 la fenêtre de démarrage montre déjà l'image SkyPulse ;
+        // l'image plein écran prend ensuite le relais dans setContent.
         installSplashScreen()
         super.onCreate(savedInstanceState)
 
@@ -51,14 +52,14 @@ class MainActivity : ComponentActivity() {
                     LocalPackIcones provides etat.reglages.icones,
                     LocalLangue provides etat.reglages.langue
                 ) {
-                    // Splash SkyPulse : affiché seulement s'il n'y a pas encore de météo (premier lancement
-                    // ou aucune donnée enregistrée), 1,2 s au minimum, 10 s au maximum.
+                    // Splash SkyPulse : affiché à CHAQUE lancement, 1 s au minimum, puis dès que la météo
+                    // (enregistrée ou fraîchement chargée) ou une erreur est disponible ; 10 s au maximum.
                     val debut = remember { SystemClock.elapsedRealtime() }
-                    var splash by remember { mutableStateOf(vm.state.value.weather == null) }
+                    var splash by remember { mutableStateOf(true) }
                     val pret = etat.weather != null || etat.erreur != null
                     LaunchedEffect(pret) {
                         if (pret && splash) {
-                            delay(maxOf(0L, 1_200L - (SystemClock.elapsedRealtime() - debut)))
+                            delay(maxOf(0L, 1_000L - (SystemClock.elapsedRealtime() - debut)))
                             splash = false
                         }
                     }
