@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.meteo.UiState
 import com.example.meteo.Ville
+import com.example.meteo.data.Langue
 import com.example.meteo.data.PackIcones
 import com.example.meteo.data.Reglages
 import com.example.meteo.data.ThemeChoix
@@ -61,6 +62,7 @@ fun DialogueVilles(
     onSupprimer: (Ville) -> Unit,
     onFermer: () -> Unit
 ) {
+    val lg = LocalLangue.current
     var texte by remember { mutableStateOf("") }
     var resultats by remember { mutableStateOf<List<Ville>>(emptyList()) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -73,11 +75,11 @@ fun DialogueVilles(
             enCours = true
             message = null
             try {
-                resultats = WeatherRepository.chercherVilles(texte)
-                if (resultats.isEmpty()) message = "Aucune ville trouvée."
+                resultats = WeatherRepository.chercherVilles(texte, lg)
+                if (resultats.isEmpty()) message = lg.t("Aucune ville trouvée.", "No city found.")
             } catch (e: Exception) {
                 resultats = emptyList()
-                message = "Recherche impossible (réseau ?)."
+                message = lg.t("Recherche impossible (réseau ?).", "Search failed (network?).")
             }
             enCours = false
         }
@@ -85,7 +87,7 @@ fun DialogueVilles(
 
     AlertDialog(
         onDismissRequest = onFermer,
-        title = { Text("Choisir une ville") },
+        title = { Text(lg.t("Choisir une ville", "Choose a city")) },
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
@@ -94,11 +96,11 @@ fun DialogueVilles(
                 Button(onClick = onPosition, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Default.LocationOn, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Ma position")
+                    Text(lg.t("Ma position", "My location"))
                 }
 
                 if (etat.favoris.isNotEmpty()) {
-                    Text("Favoris", fontWeight = FontWeight.Bold)
+                    Text(lg.t("Favoris", "Favorites"), fontWeight = FontWeight.Bold)
                     etat.favoris.forEach { v ->
                         Row(
                             Modifier.fillMaxWidth().clickable { onChoisir(v) },
@@ -115,28 +117,31 @@ fun DialogueVilles(
                                 }
                             }
                             IconButton(onClick = { onSupprimer(v) }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Retirer des favoris")
+                                Icon(
+                                    Icons.Default.Delete,
+                                    contentDescription = lg.t("Retirer des favoris", "Remove from favorites")
+                                )
                             }
                         }
                     }
                 }
 
-                Text("Rechercher une ville", fontWeight = FontWeight.Bold)
+                Text(lg.t("Rechercher une ville", "Search for a city"), fontWeight = FontWeight.Bold)
                 OutlinedTextField(
                     value = texte,
                     onValueChange = { texte = it },
-                    label = { Text("Nom de la ville") },
+                    label = { Text(lg.t("Nom de la ville", "City name")) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { chercher() }),
                     trailingIcon = {
                         IconButton(onClick = { chercher() }) {
-                            Icon(Icons.Default.Search, contentDescription = "Chercher")
+                            Icon(Icons.Default.Search, contentDescription = lg.t("Chercher", "Search"))
                         }
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
-                if (enCours) Text("Recherche…")
+                if (enCours) Text(lg.t("Recherche…", "Searching…"))
                 message?.let { Text(it) }
                 resultats.forEach { v ->
                     Column(
@@ -154,47 +159,58 @@ fun DialogueVilles(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onFermer) { Text("Fermer") } }
+        confirmButton = { TextButton(onClick = onFermer) { Text(lg.t("Fermer", "Close")) } }
     )
 }
 
-/** Fenêtre « Réglages » : unités et thème (appliqués immédiatement). */
+/** Fenêtre « Réglages » : langue, unités, icônes et thème (appliqués immédiatement). */
 @Composable
 fun DialogueReglages(r: Reglages, onChange: (Reglages) -> Unit, onFermer: () -> Unit) {
+    val lg = LocalLangue.current
     AlertDialog(
         onDismissRequest = onFermer,
-        title = { Text("Réglages") },
+        title = { Text(lg.t("Réglages", "Settings")) },
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Choix("Température", listOf("°C" to UniteTemp.C, "°F" to UniteTemp.F), r.uTemp) {
-                    onChange(r.copy(uTemp = it))
-                }
-                Choix("Vitesse du vent", listOf("km/h" to UniteVent.KMH, "mph" to UniteVent.MPH), r.uVent) {
-                    onChange(r.copy(uVent = it))
-                }
                 Choix(
-                    "Pression",
+                    "Langue / Language",
+                    listOf("Français" to Langue.FR, "English" to Langue.EN),
+                    r.langue
+                ) { onChange(r.copy(langue = it)) }
+                Choix(
+                    lg.t("Température", "Temperature"),
+                    listOf("°C" to UniteTemp.C, "°F" to UniteTemp.F),
+                    r.uTemp
+                ) { onChange(r.copy(uTemp = it)) }
+                Choix(
+                    lg.t("Vitesse du vent", "Wind speed"),
+                    listOf("km/h" to UniteVent.KMH, "mph" to UniteVent.MPH),
+                    r.uVent
+                ) { onChange(r.copy(uVent = it)) }
+                Choix(
+                    lg.t("Pression", "Pressure"),
                     listOf("hPa" to UnitePression.HPA, "inHg" to UnitePression.INHG),
                     r.uPression
                 ) { onChange(r.copy(uPression = it)) }
                 Choix(
-                    "Icônes météo",
+                    lg.t("Icônes météo", "Weather icons"),
                     listOf(
                         "Meteocons" to PackIcones.METEOCONS,
                         "Erik Flowers" to PackIcones.ERIK_FLOWERS,
-                        "Emoji" to PackIcones.EMOJI
+                        lg.t("Réaliste", "Realistic") to PackIcones.REALISTE,
+                        "Widget" to PackIcones.WIDGET
                     ),
                     r.icones
                 ) { onChange(r.copy(icones = it)) }
                 Choix(
-                    "Thème",
+                    lg.t("Thème", "Theme"),
                     listOf(
-                        "Système" to ThemeChoix.SYSTEME,
-                        "Clair" to ThemeChoix.CLAIR,
-                        "Sombre" to ThemeChoix.SOMBRE
+                        lg.t("Système", "System") to ThemeChoix.SYSTEME,
+                        lg.t("Clair", "Light") to ThemeChoix.CLAIR,
+                        lg.t("Sombre", "Dark") to ThemeChoix.SOMBRE
                     ),
                     r.theme
                 ) { onChange(r.copy(theme = it)) }

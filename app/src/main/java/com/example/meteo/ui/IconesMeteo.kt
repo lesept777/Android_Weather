@@ -1,23 +1,22 @@
 package com.example.meteo.ui
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
 import com.example.meteo.R
 import com.example.meteo.data.PackIcones
-import com.example.meteo.data.iconeMeteo
 import com.example.meteo.data.libelleMeteo
-
-/** Jeu d'icônes choisi dans les réglages (fourni par MainActivity). */
-val LocalPackIcones = staticCompositionLocalOf { PackIcones.METEOCONS }
 
 /** Les « situations météo » dessinées par chaque jeu d'icônes. */
 enum class CleIcone {
@@ -42,7 +41,10 @@ fun cleIcone(code: Int, jour: Boolean): CleIcone = when (code) {
     else -> CleIcone.UNKNOWN
 }
 
-/** Meteocons (rempli), icônes en couleur. */
+/** Image bitmap en deux tailles : la grande (> 64 dp) et la petite (listes, lignes). */
+class Raster(val grand: Int, val petit: Int)
+
+/** Meteocons (rempli) : icônes vectorielles en couleur. */
 private val ICONES_METEOCONS: Map<CleIcone, Int> = mapOf(
     CleIcone.CLEAR_DAY to R.drawable.ic_mc_clear_day,
     CleIcone.CLEAR_NIGHT to R.drawable.ic_mc_clear_night,
@@ -63,7 +65,7 @@ private val ICONES_METEOCONS: Map<CleIcone, Int> = mapOf(
     CleIcone.UNKNOWN to R.drawable.ic_mc_not_available
 )
 
-/** Erik Flowers (Weather Icons), pictogrammes à une couleur (teinte du thème). */
+/** Erik Flowers (Weather Icons) : pictogrammes vectoriels à une couleur (teinte du thème). */
 private val ICONES_ERIK_FLOWERS: Map<CleIcone, Int> = mapOf(
     CleIcone.CLEAR_DAY to R.drawable.ic_ef_day_sunny,
     CleIcone.CLEAR_NIGHT to R.drawable.ic_ef_night_clear,
@@ -84,27 +86,94 @@ private val ICONES_ERIK_FLOWERS: Map<CleIcone, Int> = mapOf(
     CleIcone.UNKNOWN to R.drawable.ic_ef_na
 )
 
+/** Jeu « réaliste » (Magnific / macrovector) : images, affichées sur une tuile sombre. */
+private val ICONES_REALISTES: Map<CleIcone, Raster> = run {
+    val soleil = Raster(R.drawable.ic_re_sunny_l, R.drawable.ic_re_sunny_s)
+    val lune = Raster(R.drawable.ic_re_moon_l, R.drawable.ic_re_moon_s)
+    val peuNuageux = Raster(R.drawable.ic_re_partly_l, R.drawable.ic_re_partly_s)
+    val nuitNuageuse = Raster(R.drawable.ic_re_partly_night_l, R.drawable.ic_re_partly_night_s)
+    val nuageux = Raster(R.drawable.ic_re_cloudy_l, R.drawable.ic_re_cloudy_s)
+    val brouillard = Raster(R.drawable.ic_re_foggy_l, R.drawable.ic_re_foggy_s)
+    val pluie = Raster(R.drawable.ic_re_rainy_l, R.drawable.ic_re_rainy_s)
+    val neigeFondue = Raster(R.drawable.ic_re_sleet_l, R.drawable.ic_re_sleet_s)
+    val neige = Raster(R.drawable.ic_re_snow_l, R.drawable.ic_re_snow_s)
+    val orage = Raster(R.drawable.ic_re_storm_l, R.drawable.ic_re_storm_s)
+    mapOf(
+        CleIcone.CLEAR_DAY to soleil, CleIcone.CLEAR_NIGHT to lune,
+        CleIcone.PARTLY_DAY to peuNuageux, CleIcone.PARTLY_NIGHT to nuitNuageuse,
+        CleIcone.CLOUDY to nuageux, CleIcone.FOG to brouillard,
+        CleIcone.DRIZZLE to pluie, CleIcone.RAIN to pluie, CleIcone.SLEET to neigeFondue,
+        CleIcone.SNOW to neige, CleIcone.SHOWERS_DAY to pluie, CleIcone.SHOWERS_NIGHT to pluie,
+        CleIcone.SNOW_SHOWERS_DAY to neige, CleIcone.SNOW_SHOWERS_NIGHT to neige,
+        CleIcone.THUNDER to orage, CleIcone.THUNDER_RAIN to orage, CleIcone.UNKNOWN to nuageux
+    )
+}
+
+/** Jeu « widget » (Magnific / macrovector) : images en couleur. Pas de brouillard dans ce jeu : nuages. */
+private val ICONES_WIDGET: Map<CleIcone, Raster> = run {
+    val soleil = Raster(R.drawable.ic_wd_sun_l, R.drawable.ic_wd_sun_s)
+    val lune = Raster(R.drawable.ic_wd_moon_l, R.drawable.ic_wd_moon_s)
+    val peuNuageux = Raster(R.drawable.ic_wd_partly_day_l, R.drawable.ic_wd_partly_day_s)
+    val nuitNuageuse = Raster(R.drawable.ic_wd_partly_night_l, R.drawable.ic_wd_partly_night_s)
+    val nuageux = Raster(R.drawable.ic_wd_cloudy_l, R.drawable.ic_wd_cloudy_s)
+    val pluieLegere = Raster(R.drawable.ic_wd_rain_light_l, R.drawable.ic_wd_rain_light_s)
+    val pluieForte = Raster(R.drawable.ic_wd_rain_heavy_l, R.drawable.ic_wd_rain_heavy_s)
+    val parapluie = Raster(R.drawable.ic_wd_umbrella_l, R.drawable.ic_wd_umbrella_s)
+    val neige = Raster(R.drawable.ic_wd_snow_l, R.drawable.ic_wd_snow_s)
+    val orage = Raster(R.drawable.ic_wd_storm_l, R.drawable.ic_wd_storm_s)
+    mapOf(
+        CleIcone.CLEAR_DAY to soleil, CleIcone.CLEAR_NIGHT to lune,
+        CleIcone.PARTLY_DAY to peuNuageux, CleIcone.PARTLY_NIGHT to nuitNuageuse,
+        CleIcone.CLOUDY to nuageux, CleIcone.FOG to nuageux,
+        CleIcone.DRIZZLE to pluieLegere, CleIcone.RAIN to pluieForte, CleIcone.SLEET to neige,
+        CleIcone.SNOW to neige, CleIcone.SHOWERS_DAY to parapluie, CleIcone.SHOWERS_NIGHT to parapluie,
+        CleIcone.SNOW_SHOWERS_DAY to neige, CleIcone.SNOW_SHOWERS_NIGHT to neige,
+        CleIcone.THUNDER to orage, CleIcone.THUNDER_RAIN to orage, CleIcone.UNKNOWN to nuageux
+    )
+}
+
+private val FOND_TUILE_REALISTE = Color(0xFF1D1D1F)
+
 /**
  * Icône météo dans le jeu choisi par l'utilisateur.
- * Pour ajouter un jeu : ajouter les fichiers dans res/drawable, une table ci-dessus,
+ * Pour ajouter un jeu : ajouter les fichiers dans res/drawable (ou drawable-nodpi), une table ci-dessus,
  * une valeur dans PackIcones (data/Prefs.kt) et une puce dans ui/Dialogues.kt.
  */
 @Composable
 fun IconeMeteo(code: Int, jour: Boolean, taille: Dp, modifier: Modifier = Modifier) {
     val pack = LocalPackIcones.current
-    if (pack == PackIcones.EMOJI) {
-        Text(iconeMeteo(code, jour), fontSize = (taille.value * 0.9f).sp, modifier = modifier)
-    } else {
-        val table = if (pack == PackIcones.ERIK_FLOWERS) ICONES_ERIK_FLOWERS else ICONES_METEOCONS
-        Image(
-            painter = painterResource(table.getValue(cleIcone(code, jour))),
-            contentDescription = libelleMeteo(code),
-            modifier = modifier.size(taille),
-            colorFilter = if (pack == PackIcones.ERIK_FLOWERS) {
-                ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
-            } else {
-                null
-            }
-        )
+    val description = libelleMeteo(code, LocalLangue.current)
+    val cle = cleIcone(code, jour)
+
+    when (pack) {
+        PackIcones.METEOCONS, PackIcones.ERIK_FLOWERS -> {
+            val table = if (pack == PackIcones.ERIK_FLOWERS) ICONES_ERIK_FLOWERS else ICONES_METEOCONS
+            Image(
+                painter = painterResource(table.getValue(cle)),
+                contentDescription = description,
+                modifier = modifier.size(taille),
+                colorFilter = if (pack == PackIcones.ERIK_FLOWERS) {
+                    ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
+                } else {
+                    null
+                }
+            )
+        }
+        PackIcones.REALISTE, PackIcones.WIDGET -> {
+            val table = if (pack == PackIcones.REALISTE) ICONES_REALISTES else ICONES_WIDGET
+            val raster = table.getValue(cle)
+            val id = if (taille > 64.dp) raster.grand else raster.petit
+            val base = modifier.size(taille)
+            Image(
+                painter = painterResource(id),
+                contentDescription = description,
+                modifier = if (pack == PackIcones.REALISTE) {
+                    // ces icônes sont conçues pour un fond sombre : tuile arrondie
+                    base.clip(RoundedCornerShape(taille / 6)).background(FOND_TUILE_REALISTE).padding(taille / 14)
+                } else {
+                    base
+                }
+            )
+        }
     }
 }

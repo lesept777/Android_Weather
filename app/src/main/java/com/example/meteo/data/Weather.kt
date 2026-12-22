@@ -8,10 +8,7 @@ data class DayForecast(
     val tMax: Double,
     val codeMeteo: Int,
     val pluiePct: Int
-) {
-    val icone: String get() = iconeMeteo(codeMeteo, true)
-    val libelle: String get() = libelleMeteo(codeMeteo)
-}
+)
 
 /** Un point des graphiques sur 7 jours. */
 data class DayPoint(
@@ -31,8 +28,7 @@ data class HourPoint(
     val codeMeteo: Int,
     val estJour: Boolean
 ) {
-    val heure: String get() = heureIso.substring(11, 13) + " h"
-    val icone: String get() = iconeMeteo(codeMeteo, estJour)
+    val heure: String get() = heureIso.substring(11, 16)   // « 14:00 »
 }
 
 /** Les valeurs météo affichées. Ajoute ici de nouveaux champs. */
@@ -53,11 +49,7 @@ data class Weather(
     val coucher: String,             // coucher du soleil, "HH:mm"
     val uvMax: Double,               // indice UV maximal du jour
     val aqi: Int? = null             // indice européen de qualité de l'air
-) {
-    val icone: String get() = iconeMeteo(codeMeteo, estJour)
-    val libelle: String get() = libelleMeteo(codeMeteo)
-    val ventDirection: String get() = directionVent(ventDegres)
-}
+)
 
 /** Vrai entre le 1er novembre et le 30 avril (période où l'on affiche la neige). */
 fun periodeNeige(date: LocalDate = LocalDate.now()): Boolean {
@@ -65,57 +57,48 @@ fun periodeNeige(date: LocalDate = LocalDate.now()): Boolean {
     return m >= 11 || m <= 4
 }
 
-/** Icône (emoji) correspondant au code météo WMO. */
-fun iconeMeteo(code: Int, jour: Boolean): String = when (code) {
-    0 -> if (jour) "☀️" else "🌙"
-    1, 2 -> if (jour) "🌤️" else "☁️"
-    3 -> "☁️"
-    45, 48 -> "🌫️"
-    in 51..57 -> "🌦️"
-    in 61..67, in 80..82 -> "🌧️"
-    in 71..77, 85, 86 -> "❄️"
-    95, 96, 99 -> "⛈️"
-    else -> "🌡️"
+/** Description du code météo WMO dans la langue choisie. */
+fun libelleMeteo(code: Int, l: Langue = Langue.FR): String = when (code) {
+    0 -> l.t("Ciel dégagé", "Clear sky")
+    1 -> l.t("Plutôt dégagé", "Mainly clear")
+    2 -> l.t("Partiellement nuageux", "Partly cloudy")
+    3 -> l.t("Couvert", "Overcast")
+    45, 48 -> l.t("Brouillard", "Fog")
+    in 51..57 -> l.t("Bruine", "Drizzle")
+    in 61..67 -> l.t("Pluie", "Rain")
+    in 71..77 -> l.t("Neige", "Snow")
+    in 80..82 -> l.t("Averses", "Rain showers")
+    85, 86 -> l.t("Averses de neige", "Snow showers")
+    95, 96, 99 -> l.t("Orage", "Thunderstorm")
+    else -> l.t("Météo inconnue", "Unknown conditions")
 }
 
-/** Description en français du code météo WMO. */
-fun libelleMeteo(code: Int): String = when (code) {
-    0 -> "Ciel dégagé"
-    1 -> "Plutôt dégagé"
-    2 -> "Partiellement nuageux"
-    3 -> "Couvert"
-    45, 48 -> "Brouillard"
-    in 51..57 -> "Bruine"
-    in 61..67 -> "Pluie"
-    in 71..77 -> "Neige"
-    in 80..82 -> "Averses"
-    85, 86 -> "Averses de neige"
-    95, 96, 99 -> "Orage"
-    else -> "Météo inconnue"
-}
-
-/** Convertit un angle en points cardinaux (N, NE, E, SE, S, SO, O, NO). */
-fun directionVent(degres: Int): String {
-    val points = listOf("N", "NE", "E", "SE", "S", "SO", "O", "NO")
+/** Convertit un angle en points cardinaux (N, NE, E, SE, S, SO/SW, O/W, NO/NW). */
+fun directionVent(degres: Int, l: Langue = Langue.FR): String {
+    val points = if (l == Langue.EN) {
+        listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
+    } else {
+        listOf("N", "NE", "E", "SE", "S", "SO", "O", "NO")
+    }
     val i = (((degres % 360) + 360) % 360 + 22) / 45
     return points[i % 8]
 }
 
 /** Niveau de l'indice UV. */
-fun niveauUv(uv: Double): String = when {
-    uv < 3 -> "faible"
-    uv < 6 -> "modéré"
-    uv < 8 -> "élevé"
-    uv < 11 -> "très élevé"
-    else -> "extrême"
+fun niveauUv(uv: Double, l: Langue = Langue.FR): String = when {
+    uv < 3 -> l.t("faible", "low")
+    uv < 6 -> l.t("modéré", "moderate")
+    uv < 8 -> l.t("élevé", "high")
+    uv < 11 -> l.t("très élevé", "very high")
+    else -> l.t("extrême", "extreme")
 }
 
 /** Qualité de l'air selon l'indice européen (0-20 bon … > 100 très mauvais). */
-fun libelleAqi(i: Int): String = when {
-    i <= 20 -> "bon"
-    i <= 40 -> "correct"
-    i <= 60 -> "moyen"
-    i <= 80 -> "médiocre"
-    i <= 100 -> "mauvais"
-    else -> "très mauvais"
+fun libelleAqi(i: Int, l: Langue = Langue.FR): String = when {
+    i <= 20 -> l.t("bon", "good")
+    i <= 40 -> l.t("correct", "fair")
+    i <= 60 -> l.t("moyen", "moderate")
+    i <= 80 -> l.t("médiocre", "poor")
+    i <= 100 -> l.t("mauvais", "very poor")
+    else -> l.t("très mauvais", "extremely poor")
 }

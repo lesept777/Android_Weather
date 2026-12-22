@@ -84,7 +84,10 @@ class WeatherViewModel(app: Application) : AndroidViewModel(app) {
                 _state.update {
                     it.copy(
                         chargement = false,
-                        erreur = "Actualisation impossible : ${e.message ?: "erreur réseau"}"
+                        erreur = it.reglages.langue.t(
+                            "Actualisation impossible : ${e.message ?: "erreur réseau"}",
+                            "Refresh failed: ${e.message ?: "network error"}"
+                        )
                     )
                 }
             }
@@ -121,7 +124,13 @@ class WeatherViewModel(app: Application) : AndroidViewModel(app) {
             val loc = Localisation.obtenir(getApplication())
             if (loc == null) {
                 _state.update {
-                    it.copy(chargement = false, erreur = "Position introuvable : active la localisation du téléphone.")
+                    it.copy(
+                        chargement = false,
+                        erreur = it.reglages.langue.t(
+                            "Position introuvable : active la localisation du téléphone.",
+                            "Location not found: turn on your phone's location."
+                        )
+                    )
                 }
                 return@launch
             }

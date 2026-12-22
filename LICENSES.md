@@ -32,3 +32,12 @@ Source : https://github.com/erikflowers/weather-icons — icônes converties de 
 
 Les icônes Weather Icons sont distribuées sous licence SIL Open Font License 1.1 (http://scripts.sil.org/OFL).
 Copyright Erik Flowers. Le code du projet est sous licence MIT ; la documentation sous CC BY 3.0.
+
+## Jeux « Réaliste » et « Widget » (Magnific / Freepik)
+
+- « Realistic weather icons set » et « Weather forecast tablet mobile symbols widget icons set with clouds and rainbow »,
+  créés par macrovector, téléchargés sur Magnific (Freepik) : https://www.magnific.com/
+- Ressources gratuites : l'auteur et la source doivent être crédités (voir « À propos » dans l'appli).
+  Vérifier les conditions de la licence Magnific avant toute diffusion de l'appli.
+- Les images ont été extraites des fichiers EPS fournis (fond retiré, redimensionnées en WebP).
+  La lune et la nuit nuageuse du jeu « Réaliste » ont été dessinées pour compléter le jeu.

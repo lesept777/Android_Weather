@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.meteo.Ville
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Locale
 
 enum class UniteTemp { C, F }
 enum class UniteVent { KMH, MPH }
@@ -11,15 +12,24 @@ enum class UnitePression { HPA, INHG }
 enum class ThemeChoix { SYSTEME, CLAIR, SOMBRE }
 
 /** Jeu d'icônes météo au choix de l'utilisateur. */
-enum class PackIcones { METEOCONS, ERIK_FLOWERS, EMOJI }
+enum class PackIcones { METEOCONS, ERIK_FLOWERS, REALISTE, WIDGET }
 
-/** Réglages de l'utilisateur (unités et thème) + conversions pour l'affichage. */
+/** Langue de l'appli. `t("français", "english")` renvoie le texte de la langue choisie. */
+enum class Langue(val locale: Locale) {
+    FR(Locale.FRENCH),
+    EN(Locale.ENGLISH);
+
+    fun t(fr: String, en: String): String = if (this == EN) en else fr
+}
+
+/** Réglages de l'utilisateur (unités, thème, icônes, langue) + conversions pour l'affichage. */
 data class Reglages(
     val uTemp: UniteTemp = UniteTemp.C,
     val uVent: UniteVent = UniteVent.KMH,
     val uPression: UnitePression = UnitePression.HPA,
-    val theme: ThemeChoix = ThemeChoix.SYSTEME,
-    val icones: PackIcones = PackIcones.METEOCONS
+    val theme: ThemeChoix = ThemeChoix.SOMBRE,          // thème sombre par défaut
+    val icones: PackIcones = PackIcones.METEOCONS,
+    val langue: Langue = Langue.FR                       // français par défaut
 ) {
     /** Convertit une température en °C vers l'unité choisie. */
     fun temperature(c: Double): Double = if (uTemp == UniteTemp.F) c * 9.0 / 5.0 + 32.0 else c
@@ -77,8 +87,9 @@ class Prefs(context: Context) {
             uTemp = lireEnum("u_temp", UniteTemp.C),
             uVent = lireEnum("u_vent", UniteVent.KMH),
             uPression = lireEnum("u_pression", UnitePression.HPA),
-            theme = lireEnum("theme", ThemeChoix.SYSTEME),
-            icones = lireEnum("icones", PackIcones.METEOCONS)
+            theme = lireEnum("theme", ThemeChoix.SOMBRE),
+            icones = lireEnum("icones", PackIcones.METEOCONS),
+            langue = lireEnum("langue", Langue.FR)
         )
         set(r) {
             sp.edit()
@@ -87,6 +98,7 @@ class Prefs(context: Context) {
                 .putString("u_pression", r.uPression.name)
                 .putString("theme", r.theme.name)
                 .putString("icones", r.icones.name)
+                .putString("langue", r.langue.name)
                 .apply()
         }
 

@@ -1,4 +1,4 @@
-# Météo
+# SkyPulse (by Lesept)
 
 Appli Android (Kotlin + Jetpack Compose) : météo d'une ville (Open-Meteo).
 
@@ -31,13 +31,33 @@ Il est signé avec la clé de debug : il s'installe par-dessus une version préc
 
 ## Icônes
 
-Les icônes météo sont des VectorDrawable dans `app/src/main/res/drawable/` (`ic_mc_*` : Meteocons,
-`ic_ef_*` : Erik Flowers). L'utilisateur choisit le jeu dans Réglages → Icônes météo.
+4 jeux au choix de l'utilisateur (Réglages → Icônes météo), tous dans `app/src/main/res/` :
 
-Pour ajouter un jeu :
-1. convertir les SVG : `python3 tools/svg2vd.py icone.svg app/src/main/res/drawable/ic_xx_nom.xml`
-   (gère les chemins, cercles, dégradés linéaires/radiaux, translate/rotate/scale ; pas les filtres ni les flous) ;
-2. ajouter une table dans `ui/IconesMeteo.kt` (situation météo → icône) ;
-3. ajouter une valeur à `PackIcones` (`data/Prefs.kt`) et une puce dans `ui/Dialogues.kt`.
+| Jeu            | Type                | Fichiers                                   |
+|----------------|---------------------|--------------------------------------------|
+| Meteocons      | vectoriel, couleur  | `drawable/ic_mc_*.xml`                     |
+| Erik Flowers   | vectoriel, 1 couleur (teinte du thème) | `drawable/ic_ef_*.xml`   |
+| Réaliste       | images WebP (grande `_l` / petite `_s`) | `drawable-nodpi/ic_re_*.webp` |
+| Widget         | images WebP (grande `_l` / petite `_s`) | `drawable-nodpi/ic_wd_*.webp` |
+
+Le choix du dessin selon le code météo est dans `ui/IconesMeteo.kt`.
+Pour ajouter un jeu : ajouter les fichiers, une table dans `ui/IconesMeteo.kt`, une valeur à `PackIcones`
+(`data/Prefs.kt`) et une puce dans `ui/Dialogues.kt`. Pour convertir des SVG simples en icônes vectorielles :
+`python3 tools/svg2vd.py icone.svg app/src/main/res/drawable/ic_xx_nom.xml`
+(chemins, cercles, dégradés linéaires/radiaux, translate/rotate/scale ; pas les filtres ni les flous).
+
+## Langue
+
+Français (défaut) ou anglais : Réglages → Langue, ou menu ⋮ (entrée « English » / « Français »).
+Les textes sont écrits `lg.t("français", "english")` ; `lg = LocalLangue.current` dans un composable.
+Pour une 3ᵉ langue : ajouter une valeur à `Langue` (`data/Prefs.kt`) et adapter `t(...)`.
+
+## Démarrage et thème
+
+- Écran de démarrage (splash) : le splash système n'affiche qu'un fond bleu (`res/values/themes.xml`) ;
+  l'image SkyPulse plein écran (`drawable-nodpi/splash_skypulse.jpg`) est affichée par `ui/SplashSkyPulse.kt`
+  avec un indicateur animé et un message traduit. Elle apparaît seulement s'il n'y a pas encore de météo
+  enregistrée (1,2 s minimum, 10 s maximum, voir `MainActivity.kt`).
+- Thème sombre par défaut (`Reglages.theme` dans `data/Prefs.kt`).
 
 Licences : voir `LICENSES.md`.

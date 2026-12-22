@@ -146,10 +146,10 @@ object WeatherRepository {
     }
 
     /** Recherche de villes par nom (service de géocodage Open-Meteo). */
-    suspend fun chercherVilles(nom: String): List<Ville> = withContext(Dispatchers.IO) {
+    suspend fun chercherVilles(nom: String, langue: Langue = Langue.FR): List<Ville> = withContext(Dispatchers.IO) {
         val q = URLEncoder.encode(nom.trim(), "UTF-8")
         val json = JSONObject(
-            get("https://geocoding-api.open-meteo.com/v1/search?name=$q&count=8&language=fr&format=json")
+            get("https://geocoding-api.open-meteo.com/v1/search?name=$q&count=8&language=${langue.name.lowercase()}&format=json")
         )
         val res = json.optJSONArray("results") ?: return@withContext emptyList<Ville>()
         (0 until res.length()).map { i ->

@@ -40,11 +40,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.meteo.data.DayPoint
+import com.example.meteo.data.Langue
 import com.example.meteo.data.Reglages
 import com.example.meteo.data.periodeNeige
 import java.time.LocalDate
 import java.time.format.TextStyle
-import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.floor
 
@@ -54,23 +54,23 @@ internal val CouleurPluie = Color(0xFF5C6BC0)  // indigo
 internal val CouleurNeige = Color(0xFF4DD0E1)  // cyan
 
 /** Étiquettes courtes de l'axe horizontal : « Auj. », puis lun., mar., … */
-private fun etiquettesJours(previsions: List<DayPoint>): List<String> =
+private fun etiquettesJours(previsions: List<DayPoint>, lg: Langue): List<String> =
     previsions.mapIndexed { i, p ->
-        if (i == 0) "Auj."
-        else LocalDate.parse(p.dateIso).dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.FRENCH)
+        if (i == 0) lg.t("Auj.", "Today")
+        else LocalDate.parse(p.dateIso).dayOfWeek.getDisplayName(TextStyle.SHORT, lg.locale)
     }
 
 /** Nom complet du jour pour le texte affiché au toucher, ex. « Lundi 21 ». */
-private fun nomJourLong(p: DayPoint): String {
+private fun nomJourLong(p: DayPoint, lg: Langue): String {
     val d = LocalDate.parse(p.dateIso)
-    val nom = d.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.FRENCH)
-        .replaceFirstChar { it.uppercase() }
+    val nom = d.dayOfWeek.getDisplayName(TextStyle.FULL, lg.locale).replaceFirstChar { it.uppercase() }
     return "$nom ${d.dayOfMonth}"
 }
 
 /** Graphique 1 : courbes des températures min et max (toucher pour les valeurs exactes). */
 @Composable
 fun GraphiqueTemperatures(previsions: List<DayPoint>, r: Reglages) {
+    val lg = LocalLangue.current
     val mins = previsions.map { r.temperature(it.tMin) }
     val maxs = previsions.map { r.temperature(it.tMax) }
     val bas = floor(mins.min()) - 1
@@ -79,16 +79,20 @@ fun GraphiqueTemperatures(previsions: List<DayPoint>, r: Reglages) {
 
     Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Températures sur 7 jours", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(
+                lg.t("Températures sur 7 jours", "7-day temperatures"),
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold
+            )
             Legende(listOf("Max" to CouleurMax, "Min" to CouleurMin))
             Graphique(
-                labelsX = etiquettesJours(previsions),
+                labelsX = etiquettesJours(previsions, lg),
                 courbes = listOf(Serie(maxs, CouleurMax), Serie(mins, CouleurMin)),
                 yMin = bas,
                 yMax = haut,
                 formatY = { "%.0f°".format(it) },
                 texteSelection = { i ->
-                    "${nomJourLong(previsions[i])} : max ${r.tempTxt(previsions[i].tMax)} · " +
+                    "${nomJourLong(previsions[i], lg)} : max ${r.tempTxt(previsions[i].tMax)} · " +
                         "min ${r.tempTxt(previsions[i].tMin)}"
                 }
             )
@@ -99,23 +103,25 @@ fun GraphiqueTemperatures(previsions: List<DayPoint>, r: Reglages) {
 /** Graphique 2 : courbe de pluie ; bâtons de neige entre le 1er novembre et le 30 avril. */
 @Composable
 fun GraphiquePrecipitations(previsions: List<DayPoint>) {
+    val lg = LocalLangue.current
     val neige = periodeNeige()
 
     Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                if (neige) "Pluie et neige sur 7 jours" else "Pluie sur 7 jours",
+                if (neige) lg.t("Pluie et neige sur 7 jours", "7-day rain and snow")
+                else lg.t("Pluie sur 7 jours", "7-day rain"),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
             Legende(
                 buildList {
-                    add("Probabilité de pluie" to CouleurPluie)
-                    if (neige) add("Probabilité de neige" to CouleurNeige)
+                    add(lg.t("Probabilité de pluie", "Rain probability") to CouleurPluie)
+                    if (neige) add(lg.t("Probabilité de neige", "Snow probability") to CouleurNeige)
                 }
             )
             Graphique(
-                labelsX = etiquettesJours(previsions),
+                labelsX = etiquettesJours(previsions, lg),
                 courbes = listOf(Serie(previsions.map { it.pluiePct.toDouble() }, CouleurPluie)),
                 barres = if (neige) Serie(previsions.map { it.neigePct.toDouble() }, CouleurNeige) else null,
                 yMin = 0.0,
@@ -123,8 +129,8 @@ fun GraphiquePrecipitations(previsions: List<DayPoint>) {
                 formatY = { "%.0f %%".format(it) },
                 texteSelection = { i ->
                     val p = previsions[i]
-                    nomJourLong(p) + " : pluie ${p.pluiePct} %" +
-                        if (neige) " · neige ${p.neigePct} %" else ""
+                    nomJourLong(p, lg) + lg.t(" : pluie ", " : rain ") + "${p.pluiePct} %" +
+                        if (neige) lg.t(" · neige ", " · snow ") + "${p.neigePct} %" else ""
                 }
             )
         }
@@ -163,6 +169,7 @@ fun Graphique(
     formatY: (Double) -> String,
     texteSelection: (Int) -> String
 ) {
+    val lg = LocalLangue.current
     var selection by remember { mutableStateOf<Int?>(null) }
     val grille = MaterialTheme.colorScheme.outlineVariant
     val couleurSelection = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
@@ -171,7 +178,8 @@ fun Graphique(
     Column {
         val sel = selection
         Text(
-            if (sel != null && sel < n) texteSelection(sel) else "Touchez le graphique pour voir les valeurs",
+            if (sel != null && sel < n) texteSelection(sel)
+            else lg.t("Touchez le graphique pour voir les valeurs", "Tap the chart to see the values"),
             fontSize = 13.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 4.dp)
