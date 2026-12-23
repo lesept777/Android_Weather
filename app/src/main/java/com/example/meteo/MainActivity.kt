@@ -38,6 +38,7 @@ class MainActivity : ComponentActivity() {
         // Splash système (fond bleu, très bref) ; l'image SkyPulse prend le relais dans setContent.
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        com.example.meteo.data.Textes.init(this)
 
         setContent {
             val etat by vm.state.collectAsStateWithLifecycle()

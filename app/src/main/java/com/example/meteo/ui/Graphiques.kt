@@ -2,6 +2,7 @@
 
 package com.example.meteo.ui
 
+import com.example.meteo.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -56,7 +57,7 @@ internal val CouleurNeige = Color(0xFF4DD0E1)  // cyan
 /** Étiquettes courtes de l'axe horizontal : « Auj. », puis lun., mar., … */
 private fun etiquettesJours(previsions: List<DayPoint>, lg: Langue): List<String> =
     previsions.mapIndexed { i, p ->
-        if (i == 0) lg.t("Auj.", "Today")
+        if (i == 0) lg.t(R.string.today_2)
         else LocalDate.parse(p.dateIso).dayOfWeek.getDisplayName(TextStyle.SHORT, lg.locale)
     }
 
@@ -80,7 +81,7 @@ fun GraphiqueTemperatures(previsions: List<DayPoint>, r: Reglages) {
     Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                lg.t("Températures sur 7 jours", "7-day temperatures"),
+                lg.t(R.string.7_day_temperatures),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -109,15 +110,15 @@ fun GraphiquePrecipitations(previsions: List<DayPoint>) {
     Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                if (neige) lg.t("Pluie et neige sur 7 jours", "7-day rain and snow")
-                else lg.t("Pluie sur 7 jours", "7-day rain"),
+                if (neige) lg.t(R.string.7_day_rain_and_snow)
+                else lg.t(R.string.7_day_rain),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
             Legende(
                 buildList {
-                    add(lg.t("Probabilité de pluie", "Rain probability") to CouleurPluie)
-                    if (neige) add(lg.t("Probabilité de neige", "Snow probability") to CouleurNeige)
+                    add(lg.t(R.string.rain_probability) to CouleurPluie)
+                    if (neige) add(lg.t(R.string.snow_probability) to CouleurNeige)
                 }
             )
             Graphique(
@@ -129,8 +130,8 @@ fun GraphiquePrecipitations(previsions: List<DayPoint>) {
                 formatY = { "%.0f %%".format(it) },
                 texteSelection = { i ->
                     val p = previsions[i]
-                    nomJourLong(p, lg) + lg.t(" : pluie ", " : rain ") + "${p.pluiePct} %" +
-                        if (neige) lg.t(" · neige ", " · snow ") + "${p.neigePct} %" else ""
+                    nomJourLong(p, lg) + lg.t(R.string.rain) + "${p.pluiePct} %" +
+                        if (neige) lg.t(R.string.snow) + "${p.neigePct} %" else ""
                 }
             )
         }
@@ -179,7 +180,7 @@ fun Graphique(
         val sel = selection
         Text(
             if (sel != null && sel < n) texteSelection(sel)
-            else lg.t("Touchez le graphique pour voir les valeurs", "Tap the chart to see the values"),
+            else lg.t(R.string.tap_the_chart_to_see_the_values),
             fontSize = 13.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 4.dp)

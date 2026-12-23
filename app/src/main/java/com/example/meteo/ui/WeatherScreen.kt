@@ -2,6 +2,7 @@
 
 package com.example.meteo.ui
 
+import com.example.meteo.R
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -93,7 +94,7 @@ fun WeatherScreen(vm: WeatherViewModel) {
         if (accordee) {
             vm.utiliserPosition()
         } else {
-            vm.signaler(lg.t("Permission de localisation refusée.", "Location permission denied."))
+            vm.signaler(lg.t(R.string.location_permission_denied))
         }
     }
     val demanderPosition = {
@@ -115,12 +116,12 @@ fun WeatherScreen(vm: WeatherViewModel) {
                     IconButton(onClick = { vm.basculerFavori() }) {
                         Icon(
                             if (etat.estFavori) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                            contentDescription = lg.t("Favori", "Favorite")
+                            contentDescription = lg.t(R.string.favorite)
                         )
                     }
                     // Choisir une autre ville
                     IconButton(onClick = { dialogVilles = true }) {
-                        Icon(Icons.Default.LocationOn, contentDescription = lg.t("Villes", "Cities"))
+                        Icon(Icons.Default.LocationOn, contentDescription = lg.t(R.string.cities))
                     }
                     // Menu « trois points » : ajoute tes entrées ici
                     IconButton(onClick = { menuOuvert = true }) {
@@ -128,29 +129,19 @@ fun WeatherScreen(vm: WeatherViewModel) {
                     }
                     DropdownMenu(expanded = menuOuvert, onDismissRequest = { menuOuvert = false }) {
                         DropdownMenuItem(
-                            text = { Text(lg.t("Actualiser", "Refresh")) },
+                            text = { Text(lg.t(R.string.refresh)) },
                             onClick = { menuOuvert = false; vm.refresh() }
                         )
                         DropdownMenuItem(
-                            text = { Text(lg.t("Ma position", "My location")) },
+                            text = { Text(lg.t(R.string.my_location)) },
                             onClick = { menuOuvert = false; demanderPosition() }
                         )
                         DropdownMenuItem(
-                            text = { Text(lg.t("Réglages", "Settings")) },
+                            text = { Text(lg.t(R.string.settings)) },
                             onClick = { menuOuvert = false; dialogReglages = true }
                         )
-                        // Bascule rapide de langue : affiche l'autre langue
                         DropdownMenuItem(
-                            text = { Text(if (lg == Langue.FR) "English" else "Français") },
-                            onClick = {
-                                menuOuvert = false
-                                vm.changerReglages(
-                                    etat.reglages.copy(langue = if (lg == Langue.FR) Langue.EN else Langue.FR)
-                                )
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(lg.t("À propos", "About")) },
+                            text = { Text(lg.t(R.string.about)) },
                             onClick = { menuOuvert = false; dialogApropos = true }
                         )
                     }
@@ -180,13 +171,13 @@ fun WeatherScreen(vm: WeatherViewModel) {
                 } else if (etat.chargement) {
                     CircularProgressIndicator()
                     Text(
-                        lg.t("Chargement…", "Loading…"),
+                        lg.t(R.string.loading),
                         fontSize = 18.sp,
                         modifier = Modifier.padding(top = 12.dp)
                     )
                 } else {
-                    Text(erreur ?: lg.t("Aucune donnée", "No data"), fontSize = 16.sp)
-                    Button(onClick = { vm.refresh() }) { Text(lg.t("Réessayer", "Retry")) }
+                    Text(erreur ?: lg.t(R.string.no_data), fontSize = 16.sp)
+                    Button(onClick = { vm.refresh() }) { Text(lg.t(R.string.retry)) }
                 }
             }
         }
@@ -211,17 +202,14 @@ fun WeatherScreen(vm: WeatherViewModel) {
     if (dialogApropos) {
         AlertDialog(
             onDismissRequest = { dialogApropos = false },
-            title = { Text(lg.t("À propos", "About")) },
+            title = { Text(lg.t(R.string.about)) },
             text = {
                 Text(
                     "SkyPulse 2.4 — by Lesept\n\n" +
-                        lg.t(
-                            "Données : Open-Meteo.com (météo, qualité de l'air, recherche de villes).",
-                            "Data: Open-Meteo.com (weather, air quality, city search)."
-                        ) + "\n\n" +
-                        lg.t("Icônes : ", "Icons: ") +
+                        lg.t(R.string.data_open_meteo_com_weather_air_quality_) + "\n\n" +
+                        lg.t(R.string.icons) +
                         "Meteocons © Bas Milius (MIT) ; Weather Icons © Erik Flowers (SIL OFL 1.1) ; " +
-                        lg.t("jeux « réaliste » et « widget » : ", "\"Realistic\" and \"Widget\" sets: ") +
+                        lg.t(R.string.realistic_and_widget_sets) +
                         "macrovector (Magnific/Freepik)."
                 )
             },
@@ -240,7 +228,7 @@ fun Bandeau(message: String, onMasquer: () -> Unit) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
     ) {
         Text(
-            message + lg.t(" (toucher pour masquer)", " (tap to dismiss)"),
+            message + lg.t(R.string.tap_to_dismiss),
             modifier = Modifier.padding(12.dp),
             fontSize = 14.sp,
             color = MaterialTheme.colorScheme.onErrorContainer
@@ -254,13 +242,13 @@ fun WeatherContent(w: Weather, etat: UiState) {
     val r = etat.reglages
     val lg = LocalLangue.current
 
-    DateHeure()
+    DateHeure(w.fuseau)
     if (etat.majMillis > 0) {
         val maj = Instant.ofEpochMilli(etat.majMillis)
             .atZone(ZoneId.systemDefault())
             .format(FORMAT_HEURE)
         Text(
-            lg.t("Mis à jour à $maj", "Updated at $maj"),
+            lg.t(R.string.updated_at_maj, maj),
             fontSize = 13.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -270,17 +258,17 @@ fun WeatherContent(w: Weather, etat: UiState) {
     IconeMeteo(w.codeMeteo, w.estJour, 140.dp)
     Text(libelleMeteo(w.codeMeteo, lg), fontSize = 20.sp)
     Text(r.tempTxt(w.temperature), fontSize = 48.sp, fontWeight = FontWeight.Bold)
-    Text(lg.t("Ressentie ", "Feels like ") + r.tempTxt(w.ressentie), fontSize = 20.sp)
+    Text(lg.t(R.string.feels_like) + r.tempTxt(w.ressentie), fontSize = 20.sp)
 
     // Bloc 1 : conditions actuelles
     Card(modifier = Modifier.fillMaxWidth().padding(top = 20.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(lg.t("Maintenant", "Now"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Ligne(lg.t("Humidité", "Humidity"), "${w.humiditePct} %")
-            Ligne(lg.t("Risque de pluie", "Chance of rain"), "${w.pluiePct} %")
-            Ligne(lg.t("Pression", "Pressure"), r.pressionTxt(w.pressionHpa))
-            Ligne(lg.t("Vent", "Wind"), r.ventTxt(w.ventKmh))
-            Ligne(lg.t("Direction du vent", "Wind direction"), "${directionVent(w.ventDegres, lg)} (${w.ventDegres}°)")
+            Text(lg.t(R.string.now), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Ligne(lg.t(R.string.humidity), "${w.humiditePct} %")
+            Ligne(lg.t(R.string.chance_of_rain), "${w.pluiePct} %")
+            Ligne(lg.t(R.string.pressure), r.pressionTxt(w.pressionHpa))
+            Ligne(lg.t(R.string.wind), r.ventTxt(w.ventKmh))
+            Ligne(lg.t(R.string.wind_direction), "${directionVent(w.ventDegres, lg)} (${w.ventDegres}°)")
         }
     }
 
@@ -288,7 +276,7 @@ fun WeatherContent(w: Weather, etat: UiState) {
     if (w.heures.isNotEmpty()) {
         Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(lg.t("Prochaines 24 heures", "Next 24 hours"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(lg.t(R.string.next_24_hours), fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     items(w.heures) { h ->
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -306,34 +294,34 @@ fun WeatherContent(w: Weather, etat: UiState) {
     // Bloc 3 : soleil, UV, qualité de l'air
     Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(lg.t("Soleil et air", "Sun and air"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Ligne(lg.t("Lever du soleil", "Sunrise"), w.lever)
-            Ligne(lg.t("Coucher du soleil", "Sunset"), w.coucher)
-            Ligne(lg.t("Indice UV max", "Max UV index"), "%.0f (%s)".format(w.uvMax, niveauUv(w.uvMax, lg)))
+            Text(lg.t(R.string.sun_and_air), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Ligne(lg.t(R.string.sunrise), w.lever)
+            Ligne(lg.t(R.string.sunset), w.coucher)
+            Ligne(lg.t(R.string.max_uv_index), "%.0f (%s)".format(w.uvMax, niveauUv(w.uvMax, lg)))
             val aqi = w.aqi
-            if (aqi != null) Ligne(lg.t("Qualité de l'air", "Air quality"), "$aqi (${libelleAqi(aqi, lg)})")
+            if (aqi != null) Ligne(lg.t(R.string.air_quality), "$aqi (${libelleAqi(aqi, lg)})")
         }
     }
 
     // Bloc 4 : prévision du lendemain
     Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(lg.t("Demain", "Tomorrow"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(lg.t(R.string.tomorrow), fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(lg.t("Météo", "Weather"), fontSize = 18.sp)
+                Text(lg.t(R.string.weather), fontSize = 18.sp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconeMeteo(w.demain.codeMeteo, true, 32.dp)
                     Spacer(Modifier.width(8.dp))
                     Text(libelleMeteo(w.demain.codeMeteo, lg), fontSize = 18.sp, fontWeight = FontWeight.Medium)
                 }
             }
-            Ligne(lg.t("Température min", "Min temperature"), r.tempTxt(w.demain.tMin))
-            Ligne(lg.t("Température max", "Max temperature"), r.tempTxt(w.demain.tMax))
-            Ligne(lg.t("Risque de pluie", "Chance of rain"), "${w.demain.pluiePct} %")
+            Ligne(lg.t(R.string.min_temperature), r.tempTxt(w.demain.tMin))
+            Ligne(lg.t(R.string.max_temperature), r.tempTxt(w.demain.tMax))
+            Ligne(lg.t(R.string.chance_of_rain), "${w.demain.pluiePct} %")
         }
     }
 
@@ -359,7 +347,7 @@ fun ProchainsJours(previsions: List<DayPoint>) {
 
     Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(lg.t("7 prochains jours", "Next 7 days"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(lg.t(R.string.next_7_days), fontSize = 18.sp, fontWeight = FontWeight.Bold)
             LigneDeJours(jours.take(3), 0, TAILLE_ICONE_LIGNE_DE_3, lg, formatJour, formatSansNom)
             LigneDeJours(jours.drop(3), 3, TAILLE_ICONE_LIGNE_DE_4, lg, formatJour, formatSansNom)
         }
@@ -379,7 +367,7 @@ private fun LigneDeJours(
         jours.forEachIndexed { i, p ->
             val d = LocalDate.parse(p.dateIso)
             val libelle = if (premier + i == 0) {
-                lg.t("Auj. ", "Today ") + d.format(formatSansNom)
+                lg.t(R.string.today) + d.format(formatSansNom)
             } else {
                 d.format(formatJour).replaceFirstChar { it.uppercase() }
             }
@@ -400,16 +388,19 @@ fun Ligne(libelle: String, valeur: String) {
     }
 }
 
-/** Date et heure du téléphone : mise à jour à chaque minute, et seulement quand l'écran est visible. */
+/** Date et heure locales de la ville affichée, à la minute, seulement quand l'écran est visible. */
 @Composable
-fun DateHeure() {
+fun DateHeure(fuseau: String) {
     val lg = LocalLangue.current
-    var maintenant by remember { mutableStateOf(LocalDateTime.now()) }
+    val zone = remember(fuseau) {
+        runCatching { ZoneId.of(fuseau) }.getOrDefault(ZoneId.systemDefault())
+    }
+    var maintenant by remember(zone) { mutableStateOf(LocalDateTime.now(zone)) }
     val cycleDeVie = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(cycleDeVie) {
+    LaunchedEffect(cycleDeVie, zone) {
         cycleDeVie.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
-                val t = LocalDateTime.now()
+                val t = LocalDateTime.now(zone)
                 maintenant = t
                 // attend le début de la minute suivante
                 delay(60_000L - t.second * 1000L - t.nano / 1_000_000L + 50L)
@@ -421,5 +412,6 @@ fun DateHeure() {
         maintenant.format(formatDate).replaceFirstChar { it.uppercase() },
         fontSize = 18.sp
     )
+    Text(lg.t(R.string.local_time), fontSize = 13.sp)
     Text(maintenant.format(FORMAT_HEURE), fontSize = 28.sp, fontWeight = FontWeight.Medium)
 }

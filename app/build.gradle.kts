@@ -14,7 +14,7 @@ android {
         versionCode = 6
         versionName = "2.4"
         // Ne garde que les ressources (textes) des bibliothèques en français et anglais
-        resourceConfigurations += listOf("fr", "en")
+        resourceConfigurations += listOf("fr", "en", "es")
     }
 
     buildTypes {

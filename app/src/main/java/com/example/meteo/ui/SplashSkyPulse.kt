@@ -50,7 +50,7 @@ fun SplashSkyPulse(modifier: Modifier = Modifier) {
             )
             Spacer(Modifier.height(16.dp))
             Text(
-                lg.t("Récupération des données météo…", "Fetching weather data…"),
+                lg.t(R.string.fetching_weather_data),
                 color = Color.White,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Medium,

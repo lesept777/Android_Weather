@@ -1,6 +1,6 @@
 # SkyPulse (by Lesept)
 
-Appli Android (Kotlin + Jetpack Compose) : météo d'une ville (Open-Meteo) et climat.
+Appli Android (Kotlin + Jetpack Compose) : météo d'une ville (Open-Meteo).
 
 ## Où modifier quoi
 

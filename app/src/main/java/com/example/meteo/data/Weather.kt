@@ -1,5 +1,6 @@
 package com.example.meteo.data
 
+import com.example.meteo.R
 import java.time.LocalDate
 
 /** Prévision d'une journée (utilisée pour « demain »). */
@@ -48,6 +49,7 @@ data class Weather(
     val lever: String,               // lever du soleil, "HH:mm"
     val coucher: String,             // coucher du soleil, "HH:mm"
     val uvMax: Double,               // indice UV maximal du jour
+    val fuseau: String = "",         // fuseau de la ville, ex. "America/New_York"
     val aqi: Int? = null             // indice européen de qualité de l'air
 )
 
@@ -59,46 +61,42 @@ fun periodeNeige(date: LocalDate = LocalDate.now()): Boolean {
 
 /** Description du code météo WMO dans la langue choisie. */
 fun libelleMeteo(code: Int, l: Langue = Langue.FR): String = when (code) {
-    0 -> l.t("Ciel dégagé", "Clear sky")
-    1 -> l.t("Plutôt dégagé", "Mainly clear")
-    2 -> l.t("Partiellement nuageux", "Partly cloudy")
-    3 -> l.t("Couvert", "Overcast")
-    45, 48 -> l.t("Brouillard", "Fog")
-    in 51..57 -> l.t("Bruine", "Drizzle")
-    in 61..67 -> l.t("Pluie", "Rain")
-    in 71..77 -> l.t("Neige", "Snow")
-    in 80..82 -> l.t("Averses", "Rain showers")
-    85, 86 -> l.t("Averses de neige", "Snow showers")
-    95, 96, 99 -> l.t("Orage", "Thunderstorm")
-    else -> l.t("Météo inconnue", "Unknown conditions")
+    0 -> l.t(R.string.clear_sky)
+    1 -> l.t(R.string.mainly_clear)
+    2 -> l.t(R.string.partly_cloudy)
+    3 -> l.t(R.string.overcast)
+    45, 48 -> l.t(R.string.fog)
+    in 51..57 -> l.t(R.string.drizzle)
+    in 61..67 -> l.t(R.string.rain_2)
+    in 71..77 -> l.t(R.string.snow_2)
+    in 80..82 -> l.t(R.string.rain_showers)
+    85, 86 -> l.t(R.string.snow_showers)
+    95, 96, 99 -> l.t(R.string.thunderstorm)
+    else -> l.t(R.string.unknown_conditions)
 }
 
 /** Convertit un angle en points cardinaux (N, NE, E, SE, S, SO/SW, O/W, NO/NW). */
 fun directionVent(degres: Int, l: Langue = Langue.FR): String {
-    val points = if (l == Langue.EN) {
-        listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
-    } else {
-        listOf("N", "NE", "E", "SE", "S", "SO", "O", "NO")
-    }
+    val points = l.t(R.string.compass_points).split(",")
     val i = (((degres % 360) + 360) % 360 + 22) / 45
     return points[i % 8]
 }
 
 /** Niveau de l'indice UV. */
 fun niveauUv(uv: Double, l: Langue = Langue.FR): String = when {
-    uv < 3 -> l.t("faible", "low")
-    uv < 6 -> l.t("modéré", "moderate")
-    uv < 8 -> l.t("élevé", "high")
-    uv < 11 -> l.t("très élevé", "very high")
-    else -> l.t("extrême", "extreme")
+    uv < 3 -> l.t(R.string.low)
+    uv < 6 -> l.t(R.string.moderate)
+    uv < 8 -> l.t(R.string.high)
+    uv < 11 -> l.t(R.string.very_high)
+    else -> l.t(R.string.extreme)
 }
 
 /** Qualité de l'air selon l'indice européen (0-20 bon … > 100 très mauvais). */
 fun libelleAqi(i: Int, l: Langue = Langue.FR): String = when {
-    i <= 20 -> l.t("bon", "good")
-    i <= 40 -> l.t("correct", "fair")
-    i <= 60 -> l.t("moyen", "moderate")
-    i <= 80 -> l.t("médiocre", "poor")
-    i <= 100 -> l.t("mauvais", "very poor")
-    else -> l.t("très mauvais", "extremely poor")
+    i <= 20 -> l.t(R.string.good)
+    i <= 40 -> l.t(R.string.fair)
+    i <= 60 -> l.t(R.string.moderate_2)
+    i <= 80 -> l.t(R.string.poor)
+    i <= 100 -> l.t(R.string.very_poor)
+    else -> l.t(R.string.extremely_poor)
 }

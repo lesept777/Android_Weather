@@ -127,6 +127,7 @@ object WeatherRepository {
         }
 
         return Weather(
+            fuseau = json.optString("timezone", ""),
             temperature = cur.getDouble("temperature_2m"),
             ressentie = cur.getDouble("apparent_temperature"),
             humiditePct = cur.getInt("relative_humidity_2m"),

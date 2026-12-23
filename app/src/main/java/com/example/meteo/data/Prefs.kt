@@ -1,6 +1,8 @@
 package com.example.meteo.data
 
 import android.content.Context
+import android.content.res.Configuration
+import androidx.annotation.StringRes
 import com.example.meteo.Ville
 import org.json.JSONArray
 import org.json.JSONObject
@@ -14,12 +16,33 @@ enum class ThemeChoix { SYSTEME, CLAIR, SOMBRE }
 /** Jeu d'icônes météo au choix de l'utilisateur. */
 enum class PackIcones { METEOCONS, ERIK_FLOWERS, REALISTE, WIDGET }
 
-/** Langue de l'appli. `t("français", "english")` renvoie le texte de la langue choisie. */
-enum class Langue(val locale: Locale) {
-    FR(Locale.FRENCH),
-    EN(Locale.ENGLISH);
+/** Accès aux textes de res/values*/textes.xml dans la langue choisie dans l'appli. */
+object Textes {
+    private lateinit var app: Context
+    private val contextes = HashMap<Locale, Context>()
 
-    fun t(fr: String, en: String): String = if (this == EN) en else fr
+    fun init(context: Context) {
+        app = context.applicationContext
+        contextes.clear()
+    }
+
+    fun contexte(locale: Locale): Context = contextes.getOrPut(locale) {
+        val config = Configuration(app.resources.configuration)
+        config.setLocale(locale)
+        app.createConfigurationContext(config)
+    }
+}
+
+/** Langues de l'appli. Pour en ajouter une : une valeur ici et un fichier values-xx/textes.xml. */
+enum class Langue(val locale: Locale, val nom: String) {
+    FR(Locale.FRENCH, "Français"),
+    EN(Locale.ENGLISH, "English"),
+    ES(Locale("es"), "Español");
+
+    fun t(@StringRes id: Int, vararg args: Any): String {
+        val res = Textes.contexte(locale).resources
+        return if (args.isEmpty()) res.getString(id) else res.getString(id, *args)
+    }
 }
 
 /** Réglages de l'utilisateur (unités, thème, icônes, langue) + conversions pour l'affichage. */
