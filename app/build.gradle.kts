@@ -11,8 +11,8 @@ android {
         applicationId = "com.example.meteo"
         minSdk = 26          // Android 8.0
         targetSdk = 34
-        versionCode = 7
-        versionName = "2.5"
+        versionCode = 6
+        versionName = "2.4"
         // Ne garde que les ressources (textes) des bibliothèques en français et anglais
         resourceConfigurations += listOf("fr", "en")
     }
@@ -55,4 +55,5 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.0")
     implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.3")
+    testImplementation("junit:junit:4.13.2")
 }

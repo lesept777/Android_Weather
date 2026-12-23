@@ -33,7 +33,7 @@ import com.example.meteo.R
 @Composable
 fun SplashSkyPulse(modifier: Modifier = Modifier) {
     val lg = LocalLangue.current
-    Box(modifier.fillMaxSize().background(Color(0xFF1C1B1F))) {
+    Box(modifier.fillMaxSize().background(Color(0xFF0A7FE0))) {
         Image(
             painter = painterResource(R.drawable.splash_skypulse),
             contentDescription = "SkyPulse",

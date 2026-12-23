@@ -214,7 +214,7 @@ fun WeatherScreen(vm: WeatherViewModel) {
             title = { Text(lg.t("À propos", "About")) },
             text = {
                 Text(
-                    "SkyPulse 2.5 — by Lesept\n\n" +
+                    "SkyPulse 2.4 — by Lesept\n\n" +
                         lg.t(
                             "Données : Open-Meteo.com (météo, qualité de l'air, recherche de villes).",
                             "Data: Open-Meteo.com (weather, air quality, city search)."
