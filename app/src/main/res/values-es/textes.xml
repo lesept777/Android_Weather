@@ -37,9 +37,9 @@
     <string name="next_7_days">"Próximos 7 días"</string>
     <string name="today">"Hoy "</string>
     <string name="today_2">"Hoy"</string>
-    <string name="7_day_temperatures">"Temperaturas en 7 días"</string>
-    <string name="7_day_rain_and_snow">"Lluvia y nieve en 7 días"</string>
-    <string name="7_day_rain">"Lluvia en 7 días"</string>
+    <string name="n7_day_temperatures">"Temperaturas en 7 días"</string>
+    <string name="n7_day_rain_and_snow">"Lluvia y nieve en 7 días"</string>
+    <string name="n7_day_rain">"Lluvia en 7 días"</string>
     <string name="rain_probability">"Probabilidad de lluvia"</string>
     <string name="snow_probability">"Probabilidad de nieve"</string>
     <string name="rain">" : lluvia "</string>

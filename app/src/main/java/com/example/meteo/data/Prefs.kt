@@ -16,7 +16,7 @@ enum class ThemeChoix { SYSTEME, CLAIR, SOMBRE }
 /** Jeu d'icônes météo au choix de l'utilisateur. */
 enum class PackIcones { METEOCONS, ERIK_FLOWERS, REALISTE, WIDGET }
 
-/** Accès aux textes de res/values*/textes.xml dans la langue choisie dans l'appli. */
+/** Accès aux textes de les fichiers textes.xml dans la langue choisie dans l'appli. */
 object Textes {
     private lateinit var app: Context
     private val contextes = HashMap<Locale, Context>()

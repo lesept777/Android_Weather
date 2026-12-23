@@ -81,7 +81,7 @@ fun GraphiqueTemperatures(previsions: List<DayPoint>, r: Reglages) {
     Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                lg.t(R.string.7_day_temperatures),
+                lg.t(R.string.n7_day_temperatures),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -110,8 +110,8 @@ fun GraphiquePrecipitations(previsions: List<DayPoint>) {
     Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                if (neige) lg.t(R.string.7_day_rain_and_snow)
-                else lg.t(R.string.7_day_rain),
+                if (neige) lg.t(R.string.n7_day_rain_and_snow)
+                else lg.t(R.string.n7_day_rain),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )

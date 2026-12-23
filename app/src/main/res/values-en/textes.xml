@@ -37,9 +37,9 @@
     <string name="next_7_days">"Next 7 days"</string>
     <string name="today">"Today "</string>
     <string name="today_2">"Today"</string>
-    <string name="7_day_temperatures">"7-day temperatures"</string>
-    <string name="7_day_rain_and_snow">"7-day rain and snow"</string>
-    <string name="7_day_rain">"7-day rain"</string>
+    <string name="n7_day_temperatures">"7-day temperatures"</string>
+    <string name="n7_day_rain_and_snow">"7-day rain and snow"</string>
+    <string name="n7_day_rain">"7-day rain"</string>
     <string name="rain_probability">"Rain probability"</string>
     <string name="snow_probability">"Snow probability"</string>
     <string name="rain">" : rain "</string>
