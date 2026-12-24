@@ -1,15 +1,10 @@
 package com.example.meteo.ui
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
@@ -137,8 +132,6 @@ private val ICONES_WIDGET: Map<CleIcone, Raster> = run {
     )
 }
 
-private val FOND_TUILE_REALISTE = Color(0xFF1D1D1F)
-
 /**
  * Icône météo dans le jeu choisi par l'utilisateur.
  * Pour ajouter un jeu : ajouter les fichiers dans res/drawable (ou drawable-nodpi), une table ci-dessus,
@@ -173,12 +166,7 @@ fun IconeMeteo(code: Int, jour: Boolean, taille: Dp, modifier: Modifier = Modifi
             Image(
                 painter = painterResource(id),
                 contentDescription = description,
-                modifier = if (pack == PackIcones.REALISTE) {
-                    // ces icônes sont conçues pour un fond sombre : tuile arrondie
-                    base.clip(RoundedCornerShape(taille / 6)).background(FOND_TUILE_REALISTE).padding(taille / 14)
-                } else {
-                    base
-                }
+                modifier = base   // fond transparent : l'icône suit les couleurs de l'écran
             )
         }
     }
