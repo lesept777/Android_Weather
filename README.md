@@ -37,7 +37,7 @@ Il est signé avec la clé de debug : il s'installe par-dessus une version préc
 |----------------|---------------------|--------------------------------------------|
 | Meteocons      | vectoriel, couleur  | `drawable/ic_mc_*.xml`                     |
 | Erik Flowers   | vectoriel, 1 couleur (teinte du thème) | `drawable/ic_ef_*.xml`   |
-| Réaliste       | images WebP (grande `_l` / petite `_s`) | `drawable-nodpi/ic_re_*.webp` |
+| Réaliste       | images WebP (ApexXx-SenSei, CC BY-NC-ND 3.0, usage non commercial) | `drawable-nodpi/ic_re_*.webp` |
 | Widget         | images WebP (grande `_l` / petite `_s`) | `drawable-nodpi/ic_wd_*.webp` |
 
 Le choix du dessin selon le code météo est dans `ui/IconesMeteo.kt`.

@@ -14,7 +14,8 @@
     <string name="retry">"Retry"</string>
     <string name="data_open_meteo_com_weather_air_quality_">"Data: Open-Meteo.com (weather, air quality, city search)."</string>
     <string name="icons">"Icons: "</string>
-    <string name="realistic_and_widget_sets">"\"Realistic\" and \"Widget\" sets: "</string>
+    <string name="widget_set">"\"Widget\" set: "</string>
+    <string name="realistic_set">"\"Realistic\" set: "</string>
     <string name="tap_to_dismiss">" (tap to dismiss)"</string>
     <string name="updated_at_maj">"Updated at %1$s (phone time)"</string>
     <string name="feels_like">"Feels like "</string>

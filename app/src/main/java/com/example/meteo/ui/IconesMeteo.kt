@@ -86,27 +86,32 @@ private val ICONES_ERIK_FLOWERS: Map<CleIcone, Int> = mapOf(
     CleIcone.UNKNOWN to R.drawable.ic_ef_na
 )
 
-/** Jeu « réaliste » (Magnific / macrovector) : images, affichées sur une tuile sombre. */
-private val ICONES_REALISTES: Map<CleIcone, Raster> = run {
-    val soleil = Raster(R.drawable.ic_re_sunny_l, R.drawable.ic_re_sunny_s)
-    val lune = Raster(R.drawable.ic_re_moon_l, R.drawable.ic_re_moon_s)
-    val peuNuageux = Raster(R.drawable.ic_re_partly_l, R.drawable.ic_re_partly_s)
-    val nuitNuageuse = Raster(R.drawable.ic_re_partly_night_l, R.drawable.ic_re_partly_night_s)
-    val nuageux = Raster(R.drawable.ic_re_cloudy_l, R.drawable.ic_re_cloudy_s)
-    val brouillard = Raster(R.drawable.ic_re_foggy_l, R.drawable.ic_re_foggy_s)
-    val pluie = Raster(R.drawable.ic_re_rainy_l, R.drawable.ic_re_rainy_s)
-    val neigeFondue = Raster(R.drawable.ic_re_sleet_l, R.drawable.ic_re_sleet_s)
-    val neige = Raster(R.drawable.ic_re_snow_l, R.drawable.ic_re_snow_s)
-    val orage = Raster(R.drawable.ic_re_storm_l, R.drawable.ic_re_storm_s)
-    mapOf(
-        CleIcone.CLEAR_DAY to soleil, CleIcone.CLEAR_NIGHT to lune,
-        CleIcone.PARTLY_DAY to peuNuageux, CleIcone.PARTLY_NIGHT to nuitNuageuse,
-        CleIcone.CLOUDY to nuageux, CleIcone.FOG to brouillard,
-        CleIcone.DRIZZLE to pluie, CleIcone.RAIN to pluie, CleIcone.SLEET to neigeFondue,
-        CleIcone.SNOW to neige, CleIcone.SHOWERS_DAY to pluie, CleIcone.SHOWERS_NIGHT to pluie,
-        CleIcone.SNOW_SHOWERS_DAY to neige, CleIcone.SNOW_SHOWERS_NIGHT to neige,
-        CleIcone.THUNDER to orage, CleIcone.THUNDER_RAIN to orage, CleIcone.UNKNOWN to nuageux
-    )
+/** Jeu « réaliste » : Photo realistic weather icons v2, ApexXx-SenSei (CC BY-NC-ND 3.0), non modifiées. */
+private val ICONES_REALISTES: Map<CleIcone, Raster> = mapOf(
+    CleIcone.CLEAR_DAY to R.drawable.ic_re_day_clear,
+    CleIcone.CLEAR_NIGHT to R.drawable.ic_re_night_clear,
+    CleIcone.PARTLY_DAY to R.drawable.ic_re_partly_day,
+    CleIcone.PARTLY_NIGHT to R.drawable.ic_re_partly_night,
+    CleIcone.CLOUDY to R.drawable.ic_re_cloudy,
+    CleIcone.FOG to R.drawable.ic_re_fog,
+    CleIcone.DRIZZLE to R.drawable.ic_re_drizzle,
+    CleIcone.RAIN to R.drawable.ic_re_rain,
+    CleIcone.SLEET to R.drawable.ic_re_sleet,
+    CleIcone.SNOW to R.drawable.ic_re_snow,
+    CleIcone.SHOWERS_DAY to R.drawable.ic_re_showers_day,
+    CleIcone.SHOWERS_NIGHT to R.drawable.ic_re_drizzle,
+    CleIcone.SNOW_SHOWERS_DAY to R.drawable.ic_re_snow_day,
+    CleIcone.SNOW_SHOWERS_NIGHT to R.drawable.ic_re_snow_night,
+    CleIcone.THUNDER to R.drawable.ic_re_storm_day,
+    CleIcone.THUNDER_RAIN to R.drawable.ic_re_storm_day,
+    CleIcone.UNKNOWN to R.drawable.ic_re_na,
+).mapValues { Raster(it.value, it.value) }
+
+/** Variantes du jeu réaliste pour les situations sans clé jour / nuit distincte. */
+private fun varianteRealiste(cle: CleIcone, jour: Boolean): Int? = when (cle) {
+    CleIcone.FOG -> if (jour) R.drawable.ic_re_fog_day else R.drawable.ic_re_fog_night
+    CleIcone.THUNDER, CleIcone.THUNDER_RAIN -> if (jour) null else R.drawable.ic_re_storm_night
+    else -> null
 }
 
 /** Jeu « widget » (Magnific / macrovector) : images en couleur. Pas de brouillard dans ce jeu : nuages. */
@@ -162,7 +167,8 @@ fun IconeMeteo(code: Int, jour: Boolean, taille: Dp, modifier: Modifier = Modifi
         PackIcones.REALISTE, PackIcones.WIDGET -> {
             val table = if (pack == PackIcones.REALISTE) ICONES_REALISTES else ICONES_WIDGET
             val raster = table.getValue(cle)
-            val id = if (taille > 64.dp) raster.grand else raster.petit
+            val variante = if (pack == PackIcones.REALISTE) varianteRealiste(cle, jour) else null
+            val id = variante ?: if (taille > 64.dp) raster.grand else raster.petit
             val base = modifier.size(taille)
             Image(
                 painter = painterResource(id),

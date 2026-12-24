@@ -14,7 +14,8 @@
     <string name="retry">"Reintentar"</string>
     <string name="data_open_meteo_com_weather_air_quality_">"Datos: Open-Meteo.com (tiempo, calidad del aire, búsqueda de ciudades)."</string>
     <string name="icons">"Iconos: "</string>
-    <string name="realistic_and_widget_sets">"conjuntos «realista» y «widget»: "</string>
+    <string name="widget_set">"conjunto «widget»: "</string>
+    <string name="realistic_set">"conjunto «realista»: "</string>
     <string name="tap_to_dismiss">" (toca para ocultar)"</string>
     <string name="updated_at_maj">"Actualizado a las %1$s (hora del teléfono)"</string>
     <string name="feels_like">"Sensación "</string>

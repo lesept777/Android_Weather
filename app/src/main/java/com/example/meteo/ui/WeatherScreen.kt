@@ -209,8 +209,11 @@ fun WeatherScreen(vm: WeatherViewModel) {
                         lg.t(R.string.data_open_meteo_com_weather_air_quality_) + "\n\n" +
                         lg.t(R.string.icons) +
                         "Meteocons © Bas Milius (MIT) ; Weather Icons © Erik Flowers (SIL OFL 1.1) ; " +
-                        lg.t(R.string.realistic_and_widget_sets) +
-                        "macrovector (Magnific/Freepik)."
+                        lg.t(R.string.widget_set) + "macrovector (Magnific/Freepik).\n\n" +
+                        lg.t(R.string.realistic_set) +
+                        "Photo realistic weather icons v2 © ApexXx-SenSei, CC BY-NC-ND 3.0\n" +
+                        "https://www.deviantart.com/apexxx-sensei/art/Photo-realistic-weather-icons-v2-1006799006\n" +
+                        "https://creativecommons.org/licenses/by-nc-nd/3.0/"
                 )
             },
             confirmButton = { TextButton(onClick = { dialogApropos = false }) { Text("OK") } }

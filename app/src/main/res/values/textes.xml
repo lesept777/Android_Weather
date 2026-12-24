@@ -14,7 +14,8 @@
     <string name="retry">"Réessayer"</string>
     <string name="data_open_meteo_com_weather_air_quality_">"Données : Open-Meteo.com (météo, qualité de l'air, recherche de villes)."</string>
     <string name="icons">"Icônes : "</string>
-    <string name="realistic_and_widget_sets">"jeux « réaliste » et « widget » : "</string>
+    <string name="widget_set">"jeu « widget » : "</string>
+    <string name="realistic_set">"jeu « réaliste » : "</string>
     <string name="tap_to_dismiss">" (toucher pour masquer)"</string>
     <string name="updated_at_maj">"Mis à jour à %1$s (heure du téléphone)"</string>
     <string name="feels_like">"Ressentie "</string>
