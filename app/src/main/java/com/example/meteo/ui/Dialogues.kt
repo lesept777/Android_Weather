@@ -180,7 +180,7 @@ fun DialogueReglages(r: Reglages, onChange: (Reglages) -> Unit, onFermer: () -> 
                     "Langue / Language / Idioma",
                     Langue.entries.map { it.nom to it },
                     r.langue
-                ) { onChange(r.copy(langue = it)) }
+                ) { onChange(r.avecLangue(it)) }
                 Choix(
                     lg.t(R.string.temperature),
                     listOf("°C" to UniteTemp.C, "°F" to UniteTemp.F),

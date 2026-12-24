@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="climat_onglet_meteo">"Tiempo"</string>
+    <string name="climat_onglet_climat">"Clima"</string>
+    <string name="climat_il_y_a_30_ans">"Hace 30 años"</string>
+    <string name="climat_chargement">"Cargando el historial desde 1950. La primera vez puede tardar."</string>
+    <string name="climat_erreur">"Historial no disponible (red, cuota o lugar en el mar)."</string>
+    <string name="climat_reessayer">"Reintentar"</string>
+    <string name="climat_periode">"31 días, del %1$s al %2$s. Máximas medias."</string>
+    <string name="climat_deux_annees">"Estos 31 días: %1$d y %2$d"</string>
+    <string name="climat_anecdote">"Solo dos años: es tiempo, no una tendencia."</string>
+    <string name="climat_periode_30">"Estos 31 días, en 30 años"</string>
+    <string name="climat_annee_30">"Año completo, en 30 años"</string>
+    <string name="climat_hausse">"Subida clara."</string>
+    <string name="climat_baisse">"Bajada clara."</string>
+    <string name="climat_peu_net">"Los datos no permiten concluir."</string>
+    <string name="climat_insuffisant">"Datos insuficientes."</string>
+    <string name="climat_source">"Fuente: ERA5-Land (Open-Meteo), malla de unos 11 km. Reanálisis, no mediciones de estación."</string>
+</resources>

@@ -242,20 +242,21 @@ fun WeatherContent(w: Weather, etat: UiState) {
     val r = etat.reglages
     val lg = LocalLangue.current
 
-    DateHeure(w.fuseau)
+    // Heure de la dernière mise à jour (heure du téléphone), discrète, en haut de l'écran
     if (etat.majMillis > 0) {
         val maj = Instant.ofEpochMilli(etat.majMillis)
             .atZone(ZoneId.systemDefault())
             .format(FORMAT_HEURE)
         Text(
             lg.t(R.string.updated_at_maj, maj),
-            fontSize = 13.sp,
+            fontSize = 10.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+    DateHeure(w.fuseau)
 
     // Icône (grande) + températures
-    IconeMeteo(w.codeMeteo, w.estJour, 140.dp)
+    IconeMeteo(w.codeMeteo, w.estJour, 200.dp)
     Text(libelleMeteo(w.codeMeteo, lg), fontSize = 20.sp)
     Text(r.tempTxt(w.temperature), fontSize = 48.sp, fontWeight = FontWeight.Bold)
     Text(lg.t(R.string.feels_like) + r.tempTxt(w.ressentie), fontSize = 20.sp)
@@ -413,5 +414,5 @@ fun DateHeure(fuseau: String) {
         fontSize = 18.sp
     )
     Text(lg.t(R.string.local_time), fontSize = 13.sp)
-    Text(maintenant.format(FORMAT_HEURE), fontSize = 28.sp, fontWeight = FontWeight.Medium)
+    Text(maintenant.format(FORMAT_HEURE), fontSize = 48.sp, fontWeight = FontWeight.Medium)
 }

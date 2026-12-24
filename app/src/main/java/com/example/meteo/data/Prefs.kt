@@ -55,6 +55,18 @@ data class Reglages(
     val langue: Langue = Langue.FR                       // français par défaut
 ) {
     /** Convertit une température en °C vers l'unité choisie. */
+    /** Changement de langue : unités impériales en anglais, SI sinon (modifiables ensuite). */
+    fun avecLangue(nouvelle: Langue): Reglages {
+        if (nouvelle == langue) return this
+        val imperial = nouvelle == Langue.EN
+        return copy(
+            langue = nouvelle,
+            uTemp = if (imperial) UniteTemp.F else UniteTemp.C,
+            uVent = if (imperial) UniteVent.MPH else UniteVent.KMH,
+            uPression = if (imperial) UnitePression.INHG else UnitePression.HPA
+        )
+    }
+
     fun temperature(c: Double): Double = if (uTemp == UniteTemp.F) c * 9.0 / 5.0 + 32.0 else c
 
     fun tempTxt(c: Double, decimales: Int = 1): String =

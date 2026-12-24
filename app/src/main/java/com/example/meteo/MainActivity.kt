@@ -1,6 +1,16 @@
 package com.example.meteo
 
 import android.os.Bundle
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.example.meteo.ui.ClimatScreen
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -30,6 +40,7 @@ import com.example.meteo.ui.SplashSkyPulse
 import com.example.meteo.ui.WeatherScreen
 import kotlinx.coroutines.delay
 
+@OptIn(ExperimentalLayoutApi::class)
 class MainActivity : ComponentActivity() {
 
     private val vm: WeatherViewModel by viewModels()
@@ -69,7 +80,26 @@ class MainActivity : ComponentActivity() {
                     }
 
                     Box(Modifier.fillMaxSize()) {
-                        WeatherScreen(vm)
+                        var onglet by rememberSaveable { mutableIntStateOf(0) }
+                        Scaffold(bottomBar = {
+                            NavigationBar {
+                                NavigationBarItem(
+                                    selected = onglet == 0, onClick = { onglet = 0 },
+                                    icon = { Text("⛅") },
+                                    label = { Text(etat.reglages.langue.t(R.string.climat_onglet_meteo)) }
+                                )
+                                NavigationBarItem(
+                                    selected = onglet == 1, onClick = { onglet = 1 },
+                                    icon = { Text("📈") },
+                                    label = { Text(etat.reglages.langue.t(R.string.climat_onglet_climat)) }
+                                )
+                            }
+                        }) { marges ->
+                            Box(Modifier.padding(marges).consumeWindowInsets(marges)) {
+                                if (onglet == 0) WeatherScreen(vm)
+                                else ClimatScreen(etat.ville, etat.reglages)
+                            }
+                        }
                         AnimatedVisibility(visible = splash, exit = fadeOut(tween(400))) {
                             SplashSkyPulse()
                         }

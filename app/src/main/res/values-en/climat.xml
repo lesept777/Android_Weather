@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="climat_onglet_meteo">"Weather"</string>
+    <string name="climat_onglet_climat">"Climate"</string>
+    <string name="climat_il_y_a_30_ans">"30 years ago"</string>
+    <string name="climat_chargement">"Loading history since 1950. The first time can be slow."</string>
+    <string name="climat_erreur">"History unavailable (network, quota or location at sea)."</string>
+    <string name="climat_reessayer">"Retry"</string>
+    <string name="climat_periode">"31 days, %1$s to %2$s. Average daily highs."</string>
+    <string name="climat_deux_annees">"These 31 days: %1$d and %2$d"</string>
+    <string name="climat_anecdote">"Just two years: this is weather, not a trend."</string>
+    <string name="climat_periode_30">"These 31 days, over 30 years"</string>
+    <string name="climat_annee_30">"Whole year, over 30 years"</string>
+    <string name="climat_hausse">"Clear increase."</string>
+    <string name="climat_baisse">"Clear decrease."</string>
+    <string name="climat_peu_net">"The data cannot settle this."</string>
+    <string name="climat_insuffisant">"Not enough data."</string>
+    <string name="climat_source">"Source: ERA5-Land (Open-Meteo), about 11 km grid. Reanalysis, not station measurements."</string>
+</resources>
