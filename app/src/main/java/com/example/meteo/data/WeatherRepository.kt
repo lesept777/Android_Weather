@@ -32,7 +32,7 @@ object WeatherRepository {
                 "&hourly=temperature_2m,precipitation_probability,snowfall,weather_code,is_day" +
                 "&daily=weather_code,temperature_2m_max,temperature_2m_min," +
                 "precipitation_probability_max,sunrise,sunset,uv_index_max" +
-                "&forecast_days=7&timezone=auto"
+                "&forecast_days=8&timezone=auto"
         )
     }
 

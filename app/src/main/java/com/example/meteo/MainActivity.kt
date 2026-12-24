@@ -31,6 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.meteo.data.ThemeChoix
@@ -39,6 +40,30 @@ import com.example.meteo.ui.LocalPackIcones
 import com.example.meteo.ui.SplashSkyPulse
 import com.example.meteo.ui.WeatherScreen
 import kotlinx.coroutines.delay
+
+private val Sombre = darkColorScheme(
+    primary = Color(0xFF69B9E9),
+    onPrimary = Color(0xFF101923),
+    secondaryContainer = Color(0xFF24577A),
+    background = Color(0xFF101923),
+    surface = Color(0xFF101923),
+    surfaceContainer = Color(0xFF162230),
+    surfaceContainerHighest = Color(0xFF1C2938),
+    onSurface = Color(0xFFEAF1F8),
+    onBackground = Color(0xFFEAF1F8),
+    onSurfaceVariant = Color(0xFFD6DFE8),
+)
+private val Clair = lightColorScheme(
+    primary = Color(0xFF1F6FA8),
+    secondaryContainer = Color(0xFFDCEEFF),
+    background = Color(0xFFF2F6FA),
+    surface = Color(0xFFF2F6FA),
+    surfaceContainer = Color(0xFFFFFFFF),
+    surfaceContainerHighest = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF173B60),
+    onBackground = Color(0xFF173B60),
+    onSurfaceVariant = Color(0xFF566B80),
+)
 
 @OptIn(ExperimentalLayoutApi::class)
 class MainActivity : ComponentActivity() {
@@ -58,7 +83,7 @@ class MainActivity : ComponentActivity() {
                 ThemeChoix.SOMBRE -> true
                 ThemeChoix.SYSTEME -> isSystemInDarkTheme()
             }
-            MaterialTheme(colorScheme = if (sombre) darkColorScheme() else lightColorScheme()) {
+            MaterialTheme(colorScheme = if (sombre) Sombre else Clair) {
                 CompositionLocalProvider(
                     LocalPackIcones provides etat.reglages.icones,
                     LocalLangue provides etat.reglages.langue

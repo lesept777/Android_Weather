@@ -7,6 +7,15 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -110,7 +119,12 @@ fun WeatherScreen(vm: WeatherViewModel) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(etat.ville.nom, maxLines = 1) },
+                title = {
+                    Column {
+                        Text(etat.ville.nom, maxLines = 1, fontSize = 20.sp)
+                        etat.weather?.let { SousTitre(it.fuseau) }
+                    }
+                },
                 actions = {
                     // Ajouter / retirer la ville des favoris
                     IconButton(onClick = { vm.basculerFavori() }) {
@@ -161,7 +175,7 @@ fun WeatherScreen(vm: WeatherViewModel) {
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
+                    .padding(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = if (w != null) Arrangement.Top else Arrangement.Center
             ) {
@@ -239,183 +253,188 @@ fun Bandeau(message: String, onMasquer: () -> Unit) {
     }
 }
 
-/** Contenu affiché quand la météo est chargée : ajoute tes nouveaux affichages ici. */
+/** Contenu météo : carte actuelle, 24 h, soleil et air, 7 jours. */
 @Composable
 fun WeatherContent(w: Weather, etat: UiState) {
     val r = etat.reglages
     val lg = LocalLangue.current
+    var graphiques by rememberSaveable { mutableStateOf(false) }
+    val aujourdhui = w.previsions.firstOrNull()
 
-    // Heure de la dernière mise à jour (heure du téléphone), discrète, en haut de l'écran
-    if (etat.majMillis > 0) {
-        val maj = Instant.ofEpochMilli(etat.majMillis)
-            .atZone(ZoneId.systemDefault())
-            .format(FORMAT_HEURE)
-        Text(
-            lg.t(R.string.updated_at_maj, maj),
-            fontSize = 10.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-    DateHeure(w.fuseau)
-
-    // Icône (grande) + températures
-    IconeMeteo(w.codeMeteo, w.estJour, 200.dp)
-    Text(libelleMeteo(w.codeMeteo, lg), fontSize = 20.sp)
-    Text(r.tempTxt(w.temperature), fontSize = 48.sp, fontWeight = FontWeight.Bold)
-    Text(lg.t(R.string.feels_like) + r.tempTxt(w.ressentie), fontSize = 20.sp)
-
-    // Bloc 1 : conditions actuelles
-    Card(modifier = Modifier.fillMaxWidth().padding(top = 20.dp)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(lg.t(R.string.now), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Ligne(lg.t(R.string.humidity), "${w.humiditePct} %")
-            Ligne(lg.t(R.string.chance_of_rain), "${w.pluiePct} %")
-            Ligne(lg.t(R.string.pressure), r.pressionTxt(w.pressionHpa))
-            Ligne(lg.t(R.string.wind), r.ventTxt(w.ventKmh))
-            Ligne(lg.t(R.string.wind_direction), "${directionVent(w.ventDegres, lg)} (${w.ventDegres}°)")
+    Bloc {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(r.tempTxt(w.temperature), fontSize = 48.sp, fontWeight = FontWeight.Bold)
+                Text(libelleMeteo(w.codeMeteo, lg), fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                Text(lg.t(R.string.feels_like) + r.tempTxt(w.ressentie), fontSize = 14.sp)
+                if (aujourdhui != null) Text(
+                    "↑ ${r.tempTxt(aujourdhui.tMax, 0)}   ↓ ${r.tempTxt(aujourdhui.tMin, 0)}",
+                    fontSize = 14.sp
+                )
+            }
+            IconeMeteo(w.codeMeteo, w.estJour, 112.dp)
+        }
+        Row(Modifier.fillMaxWidth()) {
+            Mesure(lg.t(R.string.humidity), "${w.humiditePct} %")
+            Mesure(lg.t(R.string.chance_of_rain), "${w.pluiePct} %")
+        }
+        Row(Modifier.fillMaxWidth()) {
+            Mesure(lg.t(R.string.wind), "${r.ventTxt(w.ventKmh)} ${directionVent(w.ventDegres, lg)}")
+            Mesure(lg.t(R.string.pressure), r.pressionTxt(w.pressionHpa))
+        }
+        if (etat.majMillis > 0) {
+            val maj = Instant.ofEpochMilli(etat.majMillis).atZone(ZoneId.systemDefault()).format(FORMAT_HEURE)
+            Text(lg.t(R.string.updated_at_maj, maj), fontSize = 10.sp)
         }
     }
 
-    // Bloc 2 : prochaines 24 heures (défile horizontalement)
-    if (w.heures.isNotEmpty()) {
-        Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(lg.t(R.string.next_24_hours), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    items(w.heures) { h ->
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(h.heure, fontSize = 13.sp)
-                            IconeMeteo(h.codeMeteo, h.estJour, 32.dp)
-                            Text(r.tempTxt(h.temperature, 0), fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                            Text("${h.pluiePct} %", fontSize = 12.sp, color = CouleurPluie)
-                        }
-                    }
+    if (w.heures.isNotEmpty()) Bloc {
+        Text(lg.t(R.string.next_24_hours), fontWeight = FontWeight.Bold)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            items(w.heures) { h ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(h.heure, fontSize = 12.sp)
+                    IconeMeteo(h.codeMeteo, h.estJour, 32.dp)
+                    Text(r.tempTxt(h.temperature, 0), fontWeight = FontWeight.Bold)
+                    Text("${h.pluiePct} %", fontSize = 12.sp, color = CouleurPluie)
                 }
             }
         }
     }
 
-    // Bloc 3 : soleil, UV, qualité de l'air
-    Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(lg.t(R.string.sun_and_air), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Ligne(lg.t(R.string.sunrise), w.lever)
-            Ligne(lg.t(R.string.sunset), w.coucher)
-            Ligne(lg.t(R.string.max_uv_index), "%.0f (%s)".format(w.uvMax, niveauUv(w.uvMax, lg)))
-            val aqi = w.aqi
-            if (aqi != null) Ligne(lg.t(R.string.air_quality), "$aqi (${libelleAqi(aqi, lg)})")
+    Bloc {
+        ArcSolaire(w)
+        Row(Modifier.fillMaxWidth()) {
+            Mesure(lg.t(R.string.max_uv_index), "%.0f (%s)".format(w.uvMax, niveauUv(w.uvMax, lg)))
+            w.aqi?.let { Mesure(lg.t(R.string.air_quality), "$it (${libelleAqi(it, lg)})") }
         }
     }
 
-    // Bloc 4 : prévision du lendemain
-    Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(lg.t(R.string.tomorrow), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(lg.t(R.string.weather), fontSize = 18.sp)
+    // La liste commence demain : aujourd'hui est déjà dans la carte du haut
+    val jours = w.previsions.drop(1).take(7)
+    if (jours.isNotEmpty()) {
+        Bloc {
+            Text(lg.t(R.string.next_7_days), fontWeight = FontWeight.Bold)
+            val format = remember(lg) { DateTimeFormatter.ofPattern("EEE d", lg.locale) }
+            jours.forEach { p ->
+                val neige = p.neigePct > p.pluiePct
+                val pct = if (neige) p.neigePct else p.pluiePct
+                val couleur = if (neige) CouleurNeige else CouleurPluie
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconeMeteo(w.demain.codeMeteo, true, 32.dp)
-                    Spacer(Modifier.width(8.dp))
-                    Text(libelleMeteo(w.demain.codeMeteo, lg), fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                    Text(
+                        LocalDate.parse(p.dateIso).format(format).replaceFirstChar { it.uppercase() },
+                        Modifier.width(58.dp), fontSize = 13.sp
+                    )
+                    IconeMeteo(p.codeMeteo, true, 26.dp)
+                    Text(
+                        "${r.tempTxt(p.tMax, 0)} / ${r.tempTxt(p.tMin, 0)}",
+                        Modifier.padding(start = 8.dp).width(96.dp), fontSize = 13.sp
+                    )
+                    LinearProgressIndicator(
+                        progress = { pct / 100f }, color = couleur,
+                        modifier = Modifier.weight(1f).height(5.dp)
+                    )
+                    Text(
+                        (if (neige) "❄ " else "") + "$pct %",
+                        Modifier.width(54.dp), fontSize = 12.sp, textAlign = TextAlign.End
+                    )
                 }
             }
-            Ligne(lg.t(R.string.min_temperature), r.tempTxt(w.demain.tMin))
-            Ligne(lg.t(R.string.max_temperature), r.tempTxt(w.demain.tMax))
-            Ligne(lg.t(R.string.chance_of_rain), "${w.demain.pluiePct} %")
+            TextButton(onClick = { graphiques = !graphiques }) {
+                Text(lg.t(if (graphiques) R.string.hide_charts else R.string.show_charts))
+            }
         }
-    }
-
-    // 7 jours : icônes, puis graphiques
-    if (w.previsions.isNotEmpty()) {
-        ProchainsJours(w.previsions)
-        GraphiqueTemperatures(w.previsions, r)
-        GraphiquePrecipitations(w.previsions)
+        if (graphiques) {
+            GraphiqueTemperatures(w.previsions.take(7), r)
+            GraphiquePrecipitations(w.previsions.take(7))
+        }
     }
 }
 
-/** Taille des icônes du bloc « 7 prochains jours » (ligne de 3, puis ligne de 4 plus petites). */
-private val TAILLE_ICONE_LIGNE_DE_3 = 56.dp
-private val TAILLE_ICONE_LIGNE_DE_4 = 44.dp
-
-/** Bloc des 7 jours : une ligne de 3 icônes, puis une ligne de 4 plus petites, avec les dates. */
 @Composable
-fun ProchainsJours(previsions: List<DayPoint>) {
+private fun Bloc(contenu: @Composable () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { contenu() }
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.Mesure(libelle: String, valeur: String) {
+    Column(Modifier.weight(1f)) {
+        Text(libelle, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(valeur, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+/** Heure courante dans le fuseau de la ville, rafraîchie chaque minute quand l'écran est visible. */
+@Composable
+private fun maintenantA(fuseau: String): LocalDateTime {
+    val zone = remember(fuseau) {
+        runCatching { ZoneId.of(fuseau) }.getOrDefault(ZoneId.systemDefault())
+    }
+    var maintenant by remember(zone) { mutableStateOf(LocalDateTime.now(zone)) }
+    val cycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(cycle, zone) {
+        cycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                maintenant = LocalDateTime.now(zone)
+                delay(60_000L - maintenant.second * 1000L - maintenant.nano / 1_000_000L + 50L)
+            }
+        }
+    }
+    return maintenant
+}
+
+/** Date sous le nom de la ville ; l'heure locale n'apparaît que si elle diffère de celle du téléphone. */
+@Composable
+private fun SousTitre(fuseau: String) {
     val lg = LocalLangue.current
-    val formatJour = remember(lg) { DateTimeFormatter.ofPattern("EEE d MMM", lg.locale) }
-    val formatSansNom = remember(lg) { DateTimeFormatter.ofPattern("d MMM", lg.locale) }
-    val jours = previsions.take(7)
-
-    Card(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(lg.t(R.string.next_7_days), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            LigneDeJours(jours.take(3), 0, TAILLE_ICONE_LIGNE_DE_3, lg, formatJour, formatSansNom)
-            LigneDeJours(jours.drop(3), 3, TAILLE_ICONE_LIGNE_DE_4, lg, formatJour, formatSansNom)
-        }
-    }
+    val t = maintenantA(fuseau)
+    val date = t.format(DateTimeFormatter.ofPattern("EEE d MMM", lg.locale)).replaceFirstChar { it.uppercase() }
+    val ailleurs = java.time.Duration.between(t, LocalDateTime.now()).abs().toMinutes() > 5
+    val heure = if (ailleurs) " · ${t.format(FORMAT_HEURE)} (${lg.t(R.string.local_time)})" else ""
+    Text(date + heure, fontSize = 12.sp, maxLines = 1)
 }
 
+/** Lever, coucher, durée du jour et position actuelle du soleil. */
 @Composable
-private fun LigneDeJours(
-    jours: List<DayPoint>,
-    premier: Int,
-    taille: Dp,
-    lg: Langue,
-    formatJour: DateTimeFormatter,
-    formatSansNom: DateTimeFormatter
-) {
-    Row(Modifier.fillMaxWidth()) {
-        jours.forEachIndexed { i, p ->
-            val d = LocalDate.parse(p.dateIso)
-            val libelle = if (premier + i == 0) {
-                lg.t(R.string.today) + d.format(formatSansNom)
-            } else {
-                d.format(formatJour).replaceFirstChar { it.uppercase() }
+private fun ArcSolaire(w: Weather) {
+    val lg = LocalLangue.current
+    val t = maintenantA(w.fuseau).toLocalTime()
+    fun minutes(s: String) = runCatching { java.time.LocalTime.parse(s).toSecondOfDay() / 60 }.getOrNull()
+    val lever = minutes(w.lever)
+    val coucher = minutes(w.coucher)
+    val duree = if (lever != null && coucher != null && coucher > lever) coucher - lever else null
+    val part = duree?.let { (t.toSecondOfDay() / 60 - lever!!).toFloat() / it }
+    Row(verticalAlignment = Alignment.Bottom) {
+        Column { Text(lg.t(R.string.sunrise), fontSize = 11.sp); Text(w.lever) }
+        Column(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Canvas(Modifier.fillMaxWidth().height(40.dp)) {
+                val marge = 6.dp.toPx()
+                val h = size.height - marge
+                val arc = Path().apply {
+                    moveTo(0f, size.height)
+                    quadraticBezierTo(size.width / 2, marge - h, size.width, size.height)
+                }
+                drawPath(arc, CouleurSoleil, style = Stroke(2.dp.toPx()))
+                if (part != null && part in 0f..1f) {
+                    val y = size.height - 4 * part * (1 - part) * h
+                    drawCircle(CouleurSoleil, marge, Offset(part * size.width, y))
+                }
             }
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                IconeMeteo(p.codeMeteo, true, taille)
-                Text(libelle, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 2)
-            }
+            if (duree != null) Text("%d h %02d".format(duree / 60, duree % 60), fontSize = 12.sp)
         }
+        Column { Text(lg.t(R.string.sunset), fontSize = 11.sp); Text(w.coucher) }
     }
 }
 
-/** Une ligne « libellé ........ valeur » réutilisable dans les blocs. */
+private val CouleurSoleil = Color(0xFFE4A64A)
+
+/** Une ligne « libellé ........ valeur » réutilisable. */
 @Composable
 fun Ligne(libelle: String, valeur: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(libelle, fontSize = 18.sp)
         Text(valeur, fontSize = 18.sp, fontWeight = FontWeight.Medium)
     }
-}
-
-/** Date et heure locales de la ville affichée, à la minute, seulement quand l'écran est visible. */
-@Composable
-fun DateHeure(fuseau: String) {
-    val lg = LocalLangue.current
-    val zone = remember(fuseau) {
-        runCatching { ZoneId.of(fuseau) }.getOrDefault(ZoneId.systemDefault())
-    }
-    var maintenant by remember(zone) { mutableStateOf(LocalDateTime.now(zone)) }
-    val cycleDeVie = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(cycleDeVie, zone) {
-        cycleDeVie.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) {
-                val t = LocalDateTime.now(zone)
-                maintenant = t
-                // attend le début de la minute suivante
-                delay(60_000L - t.second * 1000L - t.nano / 1_000_000L + 50L)
-            }
-        }
-    }
-    val formatDate = remember(lg) { DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", lg.locale) }
-    Text(
-        maintenant.format(formatDate).replaceFirstChar { it.uppercase() },
-        fontSize = 18.sp
-    )
-    Text(lg.t(R.string.local_time), fontSize = 13.sp)
-    Text(maintenant.format(FORMAT_HEURE), fontSize = 48.sp, fontWeight = FontWeight.Medium)
 }

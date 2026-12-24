@@ -93,4 +93,6 @@
     <string name="local_time">"Heure locale"</string>
     <string name="my_position_name">"Ma position"</string>
     <string name="current_position">"Position actuelle"</string>
+    <string name="show_charts">Voir les graphiques</string>
+    <string name="hide_charts">Masquer les graphiques</string>
 </resources>
