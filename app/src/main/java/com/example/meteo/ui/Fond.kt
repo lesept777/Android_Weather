@@ -16,9 +16,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import com.example.meteo.R
 import com.example.meteo.Ville
-import kotlin.math.abs
 
-/** Décor : Paris (jour en thème clair, nuit en sombre), dégradé selon le ciel ailleurs, globe pour Climat. */
+/** Décor : tour Eiffel (jour en thème clair, nuit en sombre), globe pour Climat. */
 @Composable
 fun Fond(ville: Ville, code: Int, climat: Boolean) {
     val fond = MaterialTheme.colorScheme.background
@@ -32,7 +31,7 @@ fun Fond(ville: Ville, code: Int, climat: Boolean) {
         if (climat) {
             Image(painterResource(if (sombre) R.drawable.terre_nuit else R.drawable.terre_jour), null,
                 Modifier.align(Alignment.TopEnd).fillMaxWidth(.75f).aspectRatio(1f))
-        } else if (abs(ville.lat - 48.8566) < .2 && abs(ville.lon - 2.3522) < .3) {
+        } else {
             Box(Modifier.fillMaxWidth().aspectRatio(907f / 864f)) {
                 Image(painterResource(if (sombre) R.drawable.paris_nuit else R.drawable.paris_jour), null,
                     Modifier.fillMaxSize(), contentScale = ContentScale.Crop)

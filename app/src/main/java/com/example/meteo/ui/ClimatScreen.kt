@@ -87,7 +87,7 @@ fun ClimatScreen(ville: Ville, reglages: Reglages, fuseau: String) {
             }
         }
         val b = etat.bilan.takeIf { etat.cle == ville.cle }
-        if (b != null && vue == 2) CarteCanicules(b.canicules, reglages, b.station)
+        if (b != null && vue == 2) CarteCanicules(b.canicules, reglages, b.station, ville)
         else if (b != null) Resultats(b, vue == 1, reglages)
         else if (etat.erreur) {
             Text(lg.t(R.string.climat_erreur))
@@ -156,7 +156,7 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
     Carte(lg.t(R.string.c_tendance)) {
         Text(ecart(p.delta), fontSize = 28.sp, color = Ambre, fontWeight = FontWeight.Bold)
         Text(lg.t(R.string.c_moyennes) + " ${p.lastYear - 59}-${p.lastYear - 30} vs ${p.lastYear - 29}-${p.lastYear}", fontSize = 13.sp)
-        if (p.verdict != ClimateAnalysis.Verdict.INSUFFISANTE) DeuxValeurs(temp(p.oldMean), "  →  ", temp(p.newMean))
+        if (p.verdict != ClimateAnalysis.Verdict.INSUFFISANTE) Text("${temp(p.oldMean)}  →  ${temp(p.newMean)}", fontSize = 15.sp, color = Cyan, fontWeight = FontWeight.Bold)
         Text(lg.t(when (p.verdict) {
             ClimateAnalysis.Verdict.INSUFFISANTE -> R.string.climat_insuffisant
             ClimateAnalysis.Verdict.PEU_NETTE -> R.string.climat_peu_net
@@ -167,7 +167,7 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
     val avant = v.valeurs.getOrNull(v.annees.indexOf(y - 30)) ?: Double.NaN
     Carte(lg.t(R.string.climat_il_y_a_30_ans)) {
         Text(ecart(v.actuelle - avant), fontSize = 28.sp, color = Ambre, fontWeight = FontWeight.Bold)
-        DeuxValeurs("${y - 30} : ${temp(avant)}", "   ·   ", "$y : ${temp(v.actuelle)}")
+        Text("${y - 30} : ${temp(avant)}   ·   $y : ${temp(v.actuelle)}", fontSize = 15.sp, color = Cyan, fontWeight = FontWeight.Bold)
         Text(lg.t(R.string.climat_anecdote), fontSize = 12.sp)
     }
     if (!annuel) Text(lg.t(R.string.climat_periode, debut.format(format), b.fin.format(format)), fontSize = 12.sp)
@@ -276,14 +276,4 @@ private fun CourbeClimat(v: Vue, fahrenheit: Boolean) {
         }
         if (derniere.isFinite()) drawCircle(Ambre, 4.dp.toPx(), Offset(x(v.annees.size - 1), y(derniere)))
     }
-}
-
-/** Première valeur en orange, seconde en bleu. */
-@Composable
-private fun DeuxValeurs(premiere: String, separateur: String, seconde: String) {
-    Text(buildAnnotatedString {
-        withStyle(SpanStyle(color = Ambre)) { append(premiere) }
-        append(separateur)
-        withStyle(SpanStyle(color = Cyan)) { append(seconde) }
-    }, fontSize = 15.sp, fontWeight = FontWeight.Bold)
 }

@@ -42,4 +42,6 @@
     <string name="c_annee_record">"Record year"</string>
     <string name="c_tmax">"Highest heatwave temperature"</string>
     <string name="c_comparer">"Compare two decades (days per year)"</string>
+    <string name="c_seuil_jour">"Day threshold"</string>
+    <string name="c_seuil_nuit">"Night threshold"</string>
 </resources>

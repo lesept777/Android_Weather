@@ -42,4 +42,6 @@
     <string name="c_annee_record">"Année record"</string>
     <string name="c_tmax">"Maximale en canicule"</string>
     <string name="c_comparer">"Comparer deux décennies (jours par an)"</string>
+    <string name="c_seuil_jour">"Seuil de jour"</string>
+    <string name="c_seuil_nuit">"Seuil de nuit"</string>
 </resources>

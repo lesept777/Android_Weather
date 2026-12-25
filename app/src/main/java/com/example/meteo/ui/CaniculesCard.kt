@@ -17,6 +17,15 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.meteo.R
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlin.math.roundToInt
+import java.time.LocalDate
+import com.example.meteo.climate.Jour
+import com.example.meteo.climate.ClimatStore
+import com.example.meteo.Ville
+import androidx.compose.ui.platform.LocalContext
 import com.example.meteo.climate.AnneeCanicule
 import com.example.meteo.climate.Canicules
 import com.example.meteo.data.Reglages
@@ -26,8 +35,38 @@ private val Orange = Color(0xFFE4A64A)
 
 /** Canicules locales : jours par an, ou moyennes par 5 et 10 ans. */
 @Composable
-fun CarteCanicules(annees: List<AnneeCanicule>, r: Reglages, station: String?) {
+fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, ville: Ville) {
     val lg = LocalLangue.current
+    val contexte = LocalContext.current
+    val prefs = remember { contexte.getSharedPreferences("canicules", 0) }
+    var jour by remember { mutableStateOf(prefs.getInt("jour", 35)) }
+    var nuit by remember { mutableStateOf(prefs.getInt("nuit", 20)) }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp)) {
+            Seuil(R.string.c_seuil_jour, jour, 30, 40, r) { jour = it; prefs.edit().putInt("jour", it).apply() }
+            Seuil(R.string.c_seuil_nuit, nuit, 15, 25, r) { nuit = it; prefs.edit().putInt("nuit", it).apply() }
+        }
+    }
+    val quotidien by produceState<Map<LocalDate, Jour>?>(null, ville.cle, station) {
+        value = try {
+            ClimatStore.quotidien(contexte, ville, station != null)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+    }
+    val calcul by produceState<List<AnneeCanicule>?>(null, quotidien, jour, nuit) {
+        val data = quotidien ?: return@produceState
+        value = withContext(Dispatchers.Default) {
+            Canicules.annuel(data, 50, jour.toDouble(), nuit.toDouble())
+        }
+    }
+    val annees = calcul ?: if (jour == 35 && nuit == 20) defaut else null
+    if (annees == null) {
+        CircularProgressIndicator()
+        return
+    }
     if (annees.isEmpty()) {
         Text(lg.t(R.string.climat_insuffisant))
         return
@@ -40,7 +79,7 @@ fun CarteCanicules(annees: List<AnneeCanicule>, r: Reglages, station: String?) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(lg.t(R.string.c_jours_an), fontWeight = FontWeight.Bold)
-            Text("${r.tempTxt(Canicules.SEUIL_JOUR, 0)} / ${r.tempTxt(Canicules.SEUIL_NUIT, 0)} · ${annees.first().annee}-${annees.last().annee}", fontSize = 12.sp)
+            Text("${r.tempTxt(jour.toDouble(), 0)} / ${r.tempTxt(nuit.toDouble(), 0)} · ${annees.first().annee}-${annees.last().annee}", fontSize = 12.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(1 to R.string.c_annuel, 5 to R.string.c_5ans, 10 to R.string.c_10ans).forEach { (n, nom) ->
                     FilterChip(pas == n, { pas = n }, { Text(lg.t(nom)) })
@@ -73,6 +112,20 @@ fun CarteCanicules(annees: List<AnneeCanicule>, r: Reglages, station: String?) {
             }
         }
     }
+}
+
+@Composable
+private fun Seuil(nom: Int, valeur: Int, min: Int, max: Int, r: Reglages, choisir: (Int) -> Unit) {
+    val lg = LocalLangue.current
+    var position by remember(valeur) { mutableStateOf(valeur.toFloat()) }
+    Text("${lg.t(nom)} : ${r.tempTxt(position.roundToInt().toDouble(), 0)}", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+    Slider(
+        value = position,
+        onValueChange = { position = it },
+        onValueChangeFinished = { choisir(position.roundToInt()) },
+        valueRange = min.toFloat()..max.toFloat(),
+        steps = max - min - 1
+    )
 }
 
 @Composable

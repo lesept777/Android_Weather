@@ -48,6 +48,14 @@ object ClimatStore {
         }
     }
 
+    /** Températures quotidiennes de la source utilisée pour les canicules. */
+    suspend fun quotidien(contexte: Context, ville: Ville, station: Boolean): Map<LocalDate, Jour> =
+        withContext(Dispatchers.IO) {
+            val dossier = File(contexte.filesDir, "climat")
+            if (station) Stations.proche(dossier, ville.lat, ville.lon)!!.data
+            else ClimateDataManager(dossier).historique(ville.lat, ville.lon) {}
+        }
+
     private fun vue(serie: Map<Int, Double?>, dernier: Int): Vue {
         val ans = serie.keys.filter { it <= dernier }.sorted()
         val mobile = ClimateAnalysis.movingAverage(serie)
