@@ -1,0 +1,28 @@
+name: Données des stations
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 2 * *"
+
+permissions:
+  contents: write
+
+jobs:
+  stations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/preparer_stations.py "$RUNNER_TEMP/donnees"
+      - name: Publier sur la branche donnees
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/donnees"
+          git init -q -b donnees
+          git add .
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Stations"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" donnees

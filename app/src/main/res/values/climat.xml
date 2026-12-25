@@ -34,7 +34,8 @@
     <string name="c_annuel">"Annuel"</string>
     <string name="c_5ans">"5 ans"</string>
     <string name="c_10ans">"10 ans"</string>
-    <string name="c_estimation">"Estimation sur grille ERA5-Land, à valider avec des stations"</string>
+    <string name="c_estimation">"Estimation sur grille ERA5-Land : sous-estime probablement les canicules."</string>
+    <string name="c_station">"Mesures Météo-France, station %1$s. Les longues séries peuvent contenir des ruptures."</string>
     <string name="c_aucune">"Aucune canicule détectée avec ces seuils"</string>
     <string name="c_total">"Jours / épisodes"</string>
     <string name="c_plus_longue">"Plus longue canicule (jours)"</string>

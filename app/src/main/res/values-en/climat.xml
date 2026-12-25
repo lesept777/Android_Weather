@@ -34,7 +34,8 @@
     <string name="c_annuel">"Yearly"</string>
     <string name="c_5ans">"5 years"</string>
     <string name="c_10ans">"10 years"</string>
-    <string name="c_estimation">"ERA5-Land grid estimate, not yet validated against stations"</string>
+    <string name="c_estimation">"ERA5-Land grid estimate: probably underestimates heatwaves."</string>
+    <string name="c_station">"Météo-France measurements, station %1$s. Long records may contain breaks."</string>
     <string name="c_aucune">"No heatwave detected with these thresholds"</string>
     <string name="c_total">"Days / episodes"</string>
     <string name="c_plus_longue">"Longest heatwave (days)"</string>

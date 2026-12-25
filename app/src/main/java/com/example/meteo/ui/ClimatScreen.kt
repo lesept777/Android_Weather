@@ -81,7 +81,7 @@ fun ClimatScreen(ville: Ville, reglages: Reglages, fuseau: String) {
             }
         }
         val b = etat.bilan.takeIf { etat.cle == ville.cle }
-        if (b != null && vue == 2) CarteCanicules(b.canicules, reglages)
+        if (b != null && vue == 2) CarteCanicules(b.canicules, reglages, b.station)
         else if (b != null) Resultats(b, vue == 1, reglages)
         else if (etat.erreur) {
             Text(lg.t(R.string.climat_erreur))

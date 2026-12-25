@@ -8,6 +8,8 @@ android {
     compileSdk = 34
 
     defaultConfig {
+        // dépôt qui publie les données des stations (fourni par GitHub Actions)
+        buildConfigField("String", "DEPOT", "\"${System.getenv("GITHUB_REPOSITORY") ?: ""}\"")
         applicationId = "com.example.meteo"
         minSdk = 26          // Android 8.0
         targetSdk = 34
@@ -40,6 +42,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.14"

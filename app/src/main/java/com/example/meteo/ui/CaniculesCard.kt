@@ -26,7 +26,7 @@ private val Orange = Color(0xFFE4A64A)
 
 /** Canicules locales : jours par an, ou moyennes par 5 et 10 ans. */
 @Composable
-fun CarteCanicules(annees: List<AnneeCanicule>, r: Reglages) {
+fun CarteCanicules(annees: List<AnneeCanicule>, r: Reglages, station: String?) {
     val lg = LocalLangue.current
     if (annees.isEmpty()) {
         Text(lg.t(R.string.climat_insuffisant))
@@ -47,7 +47,7 @@ fun CarteCanicules(annees: List<AnneeCanicule>, r: Reglages) {
                 }
             }
             Barres(barres, pas)
-            Text(lg.t(R.string.c_estimation), fontSize = 11.sp)
+            Text(if (station != null) lg.t(R.string.c_station, station) else lg.t(R.string.c_estimation), fontSize = 11.sp)
         }
     }
     val record = annees.maxByOrNull { it.jours }!!

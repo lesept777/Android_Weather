@@ -15,7 +15,7 @@ class Vue(val annees: List<Int>, val valeurs: List<Double>, val mobile: List<Dou
           val pente: Double, val marge: Double, val periodes: ClimateAnalysis.Periods)
 
 class Bilan(val calcul: LocalDate, val fin: LocalDate, val jours: Vue, val annee: Vue,
-            val canicules: List<AnneeCanicule>)
+            val canicules: List<AnneeCanicule>, val station: String?)
 
 data class EtatClimat(val cle: String = "", val bilan: Bilan? = null, val chargement: Int? = null, val erreur: Boolean = false)
 
@@ -29,12 +29,16 @@ object ClimatStore {
         var courant = etat.value.takeIf { it.cle == ville.cle }?.bilan
             ?: withContext(Dispatchers.IO) { runCatching { lire(fichier.readText()) }.getOrNull() }
         etat.value = EtatClimat(ville.cle, courant)
-        if (courant?.calcul == LocalDate.now()) return
+        // sans station, on réessaie : les fichiers ont pu être publiés entre-temps
+        if (courant?.calcul == LocalDate.now() && courant.station != null) return
         try {
             val data = ClimateDataManager(dossier).historique(ville.lat, ville.lon) {
                 etat.value = EtatClimat(ville.cle, courant, it)
             }
-            courant = withContext(Dispatchers.Default) { calculer(data) }
+            val station = withContext(Dispatchers.IO) {
+                runCatching { Stations.proche(dossier, ville.lat, ville.lon) }.getOrNull()
+            }
+            courant = withContext(Dispatchers.Default) { calculer(data, station) }
             withContext(Dispatchers.IO) { runCatching { fichier.writeText(ecrire(courant!!)) } }
             etat.value = EtatClimat(ville.cle, courant)
         } catch (e: CancellationException) {
@@ -54,13 +58,13 @@ object ClimatStore {
             t.slopePerDecade, t.halfWidth95, ClimateAnalysis.periods(serie, dernier))
     }
 
-    private fun calculer(complet: Map<LocalDate, Jour>): Bilan {
+    private fun calculer(complet: Map<LocalDate, Jour>, station: Stations.Resultat?): Bilan {
         val data = complet.mapValues { it.value.tmax }
         val fin = data.keys.maxOf { it }
         return Bilan(LocalDate.now(), fin,
             vue(ClimateAnalysis.windowSeries(data, fin), fin.year),
             vue(ClimateAnalysis.annualSeries(data, fin), ClimateAnalysis.lastFullYear(fin)),
-            Canicules.annuel(complet))
+            Canicules.annuel(station?.data ?: complet), station?.libelle)
     }
 
     private fun JSONObject.num(k: String, v: Double) = apply { if (v.isFinite()) put(k, v) }
@@ -85,7 +89,7 @@ object ClimatStore {
     private fun ecrire(b: Bilan) = JSONObject().put("calcul", b.calcul.toString()).put("fin", b.fin.toString())
         .put("can", b.canicules.joinToString(";") {
             "${it.annee},${it.jours},${it.episodes},${it.plusLongue},${it.tmaxRecord ?: ""},${it.cumul}"
-        }).put("j", json(b.jours)).put("an", json(b.annee)).toString()
+        }).put("st", b.station ?: "").put("j", json(b.jours)).put("an", json(b.annee)).toString()
 
     private fun lire(s: String) = JSONObject(s).let {
         Bilan(LocalDate.parse(it.getString("calcul")), LocalDate.parse(it.getString("fin")),
@@ -93,6 +97,6 @@ object ClimatStore {
             it.getString("can").split(";").filter { l -> l.isNotEmpty() }.map { l ->
                 val c = l.split(",")
                 AnneeCanicule(c[0].toInt(), c[1].toInt(), c[2].toInt(), c[3].toInt(), c[4].toDoubleOrNull(), c[5].toDouble())
-            })
+            }, it.optString("st").ifEmpty { null })
     }
 }

@@ -34,7 +34,8 @@
     <string name="c_annuel">"Anual"</string>
     <string name="c_5ans">"5 años"</string>
     <string name="c_10ans">"10 años"</string>
-    <string name="c_estimation">"Estimación ERA5-Land, sin validar con estaciones"</string>
+    <string name="c_estimation">"Estimación ERA5-Land: probablemente subestima las olas de calor."</string>
+    <string name="c_station">"Mediciones de Météo-France, estación %1$s. Las series largas pueden tener rupturas."</string>
     <string name="c_aucune">"Ninguna ola de calor con estos umbrales"</string>
     <string name="c_total">"Días / episodios"</string>
     <string name="c_plus_longue">"Ola más larga (días)"</string>

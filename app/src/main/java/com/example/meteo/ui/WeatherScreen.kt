@@ -358,7 +358,15 @@ fun WeatherContent(w: Weather, etat: UiState) {
 
 @Composable
 private fun Bloc(contenu: @Composable () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+    // en thème clair, plus transparent pour laisser voir la photo
+    val clair = MaterialTheme.colorScheme.background.red > .5f
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+        colors = if (clair) androidx.compose.material3.CardDefaults.cardColors(
+            containerColor = Color.White.copy(alpha = .55f),
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ) else androidx.compose.material3.CardDefaults.cardColors()
+    ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { contenu() }
     }
 }

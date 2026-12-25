@@ -44,3 +44,6 @@ Copyright Erik Flowers. Le code du projet est sous licence MIT ; la documentatio
 
 ## Globe (onglet Climat)
 Images NASA (Blue Marble, lumières nocturnes), tirées des exemples du paquet npm three-globe, reprojetées.
+
+## Stations (canicules)
+Météo-France, données climatologiques quotidiennes, Licence Ouverte 2.0.
