@@ -14,7 +14,8 @@ class Vue(val annees: List<Int>, val valeurs: List<Double>, val mobile: List<Dou
           val normale: Double, val actuelle: Double, val dixAns: Double,
           val pente: Double, val marge: Double, val periodes: ClimateAnalysis.Periods)
 
-class Bilan(val calcul: LocalDate, val fin: LocalDate, val jours: Vue, val annee: Vue)
+class Bilan(val calcul: LocalDate, val fin: LocalDate, val jours: Vue, val annee: Vue,
+            val canicules: List<AnneeCanicule>)
 
 data class EtatClimat(val cle: String = "", val bilan: Bilan? = null, val chargement: Int? = null, val erreur: Boolean = false)
 
@@ -53,11 +54,13 @@ object ClimatStore {
             t.slopePerDecade, t.halfWidth95, ClimateAnalysis.periods(serie, dernier))
     }
 
-    private fun calculer(data: Map<LocalDate, Double>): Bilan {
+    private fun calculer(complet: Map<LocalDate, Jour>): Bilan {
+        val data = complet.mapValues { it.value.tmax }
         val fin = data.keys.maxOf { it }
         return Bilan(LocalDate.now(), fin,
             vue(ClimateAnalysis.windowSeries(data, fin), fin.year),
-            vue(ClimateAnalysis.annualSeries(data, fin), ClimateAnalysis.lastFullYear(fin)))
+            vue(ClimateAnalysis.annualSeries(data, fin), ClimateAnalysis.lastFullYear(fin)),
+            Canicules.annuel(complet))
     }
 
     private fun JSONObject.num(k: String, v: Double) = apply { if (v.isFinite()) put(k, v) }
@@ -80,10 +83,16 @@ object ClimatStore {
     }
 
     private fun ecrire(b: Bilan) = JSONObject().put("calcul", b.calcul.toString()).put("fin", b.fin.toString())
-        .put("j", json(b.jours)).put("an", json(b.annee)).toString()
+        .put("can", b.canicules.joinToString(";") {
+            "${it.annee},${it.jours},${it.episodes},${it.plusLongue},${it.tmaxRecord ?: ""},${it.cumul}"
+        }).put("j", json(b.jours)).put("an", json(b.annee)).toString()
 
     private fun lire(s: String) = JSONObject(s).let {
         Bilan(LocalDate.parse(it.getString("calcul")), LocalDate.parse(it.getString("fin")),
-            vue(it.getJSONObject("j")), vue(it.getJSONObject("an")))
+            vue(it.getJSONObject("j")), vue(it.getJSONObject("an")),
+            it.getString("can").split(";").filter { l -> l.isNotEmpty() }.map { l ->
+                val c = l.split(",")
+                AnneeCanicule(c[0].toInt(), c[1].toInt(), c[2].toInt(), c[3].toInt(), c[4].toDoubleOrNull(), c[5].toDouble())
+            })
     }
 }

@@ -58,7 +58,7 @@ private val Cyan = Color(0xFF3C9BD6)
 
 /** Onglet Climat : affiche les statistiques déjà calculées par ClimatStore. */
 @Composable
-fun ClimatScreen(ville: Ville, reglages: Reglages) {
+fun ClimatScreen(ville: Ville, reglages: Reglages, fuseau: String) {
     val lg = LocalLangue.current
     val contexte = LocalContext.current
     val portee = rememberCoroutineScope()
@@ -69,8 +69,12 @@ fun ClimatScreen(ville: Ville, reglages: Reglages) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(lg.t(R.string.climat_onglet_climat), fontSize = 28.sp, fontWeight = FontWeight.Bold)
-        Text(ville.nom)
+        Column {
+            Text(ville.nom, maxLines = 1, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            SousTitre(fuseau)
+        }
+        // laisse voir le fond
+        androidx.compose.foundation.layout.Spacer(Modifier.height(48.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(!annuel, { annuel = false }, { Text(lg.t(R.string.c_jours)) })
             FilterChip(annuel, { annuel = true }, { Text(lg.t(R.string.c_annee)) })
@@ -222,6 +226,23 @@ private fun CourbeClimat(v: Vue, fahrenheit: Boolean) {
         courbe(valeurs, Cyan, 1.dp.toPx())
         courbe(v.mobile.map(::conv), Ambre, 3.dp.toPx())
         val derniere = conv(v.actuelle)
+        val mobile = v.mobile.map(::conv)
+        // première année où la moyenne 10 ans dépasse la moyenne 1991-2020
+        val premier = mobile.indexOfFirst { normale.isFinite() && it.isFinite() && it > normale }
+        if (premier >= 0) {
+            drawLine(Ambre, Offset(x(premier), y(mobile[premier])), Offset(x(premier), base), 1.dp.toPx())
+            drawCircle(Ambre, 3.dp.toPx(), Offset(x(premier), y(mobile[premier])))
+            val txt = mesure.measure(v.annees[premier].toString(), style.copy(color = Ambre, fontWeight = FontWeight.Bold))
+            drawText(txt, topLeft = Offset((x(premier) - txt.size.width - 3.dp.toPx()).coerceAtLeast(gauche),
+                base - txt.size.height))
+        }
+        val fin = mobile.indexOfLast { it.isFinite() }
+        if (fin >= 0) {
+            val txt = mesure.measure(String.format(langue.locale, "%.1f %s", mobile[fin], if (fahrenheit) "°F" else "°C"),
+                style.copy(color = Ambre, fontWeight = FontWeight.Bold))
+            drawText(txt, topLeft = Offset(x(fin) - txt.size.width,
+                (y(mobile[fin]) - txt.size.height - 6.dp.toPx()).coerceAtLeast(0f)))
+        }
         if (derniere.isFinite()) drawCircle(Ambre, 4.dp.toPx(), Offset(x(v.annees.size - 1), y(derniere)))
     }
 }

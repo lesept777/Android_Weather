@@ -124,8 +124,8 @@ fun WeatherScreen(vm: WeatherViewModel) {
                 colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = {
                     Column {
-                        Text(etat.ville.nom, maxLines = 1, fontSize = 20.sp)
-                        etat.weather?.let { SousTitre(it.fuseau) }
+                        Text(etat.ville.nom, maxLines = 1, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                        SousTitre(etat.weather?.fuseau ?: "")
                     }
                 },
                 actions = {
@@ -388,14 +388,13 @@ private fun maintenantA(fuseau: String): LocalDateTime {
     return maintenant
 }
 
-/** Date sous le nom de la ville ; l'heure locale n'apparaît que si elle diffère de celle du téléphone. */
+/** Date sous le nom de la ville ; avec l'heure locale. */
 @Composable
-private fun SousTitre(fuseau: String) {
+internal fun SousTitre(fuseau: String) {
     val lg = LocalLangue.current
     val t = maintenantA(fuseau)
     val date = t.format(DateTimeFormatter.ofPattern("EEE d MMM", lg.locale)).replaceFirstChar { it.uppercase() }
-    val ailleurs = java.time.Duration.between(t, LocalDateTime.now()).abs().toMinutes() > 5
-    val heure = if (ailleurs) " · ${t.format(FORMAT_HEURE)} (${lg.t(R.string.local_time)})" else ""
+    val heure = " · ${t.format(FORMAT_HEURE)} (${lg.t(R.string.local_time)})"
     Text(date + heure, fontSize = 12.sp, maxLines = 1)
 }
 

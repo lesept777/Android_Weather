@@ -14,16 +14,19 @@ import java.util.Locale
 /** Historique ERA5-Land (maximales quotidiennes) via Open-Meteo, gardé dans un fichier par lieu. */
 class ClimateDataManager(private val dossier: File) {
 
-    suspend fun historique(lat: Double, lon: Double, progres: (Int) -> Unit): Map<LocalDate, Double> =
+    suspend fun historique(lat: Double, lon: Double, progres: (Int) -> Unit): Map<LocalDate, Jour> =
         withContext(Dispatchers.IO) {
             dossier.mkdirs()
-            val fichier = File(dossier, String.format(Locale.US, "%.2f_%.2f.csv", lat, lon))
-            val data = sortedMapOf<LocalDate, Double>()
+            val fichier = File(dossier, String.format(Locale.US, "%.2f_%.2f_v2.csv", lat, lon))
+            // ancien cache sans les minimales
+            File(dossier, String.format(Locale.US, "%.2f_%.2f.csv", lat, lon)).delete()
+            val data = sortedMapOf<LocalDate, Jour>()
             if (fichier.exists()) {
                 fichier.forEachLine { ligne ->
                     val champs = ligne.split(",")
                     val valeur = champs.getOrNull(1)?.toDoubleOrNull()
-                    if (valeur != null) data[LocalDate.parse(champs[0])] = valeur
+                    val mini = champs.getOrNull(2)?.toDoubleOrNull()
+                    if (valeur != null && mini != null) data[LocalDate.parse(champs[0])] = Jour(valeur, mini)
                 }
             }
             val hier = LocalDate.now().minusDays(1)
@@ -38,7 +41,7 @@ class ClimateDataManager(private val dossier: File) {
                     val recu = telecharger(lat, lon, debut, fin)
                     data.putAll(recu)
                     // enregistré à chaque tranche : un échec ne fait pas tout recommencer
-                    fichier.appendText(recu.entries.joinToString("") { "${it.key},${it.value}\n" })
+                    fichier.appendText(recu.entries.joinToString("") { "${it.key},${it.value.tmax},${it.value.tmin}\n" })
                     debut = fin.plusDays(1)
                 }
             } catch (e: IOException) {
@@ -50,10 +53,10 @@ class ClimateDataManager(private val dossier: File) {
 
     private suspend fun telecharger(
         lat: Double, lon: Double, debut: LocalDate, fin: LocalDate
-    ): Map<LocalDate, Double> {
+    ): Map<LocalDate, Jour> {
         val url = URL(
             "https://archive-api.open-meteo.com/v1/archive?latitude=$lat&longitude=$lon" +
-                "&start_date=$debut&end_date=$fin&daily=temperature_2m_max" +
+                "&start_date=$debut&end_date=$fin&daily=temperature_2m_max,temperature_2m_min" +
                 "&models=era5_land&timezone=auto"
         )
         var essais = 0
@@ -68,9 +71,11 @@ class ClimateDataManager(private val dossier: File) {
                     val jour = JSONObject(texte).getJSONObject("daily")
                     val dates = jour.getJSONArray("time")
                     val maxi = jour.getJSONArray("temperature_2m_max")
-                    val resultat = LinkedHashMap<LocalDate, Double>()
+                    val mini = jour.getJSONArray("temperature_2m_min")
+                    val resultat = LinkedHashMap<LocalDate, Jour>()
                     for (i in 0 until dates.length()) {
-                        if (!maxi.isNull(i)) resultat[LocalDate.parse(dates.getString(i))] = maxi.getDouble(i)
+                        if (!maxi.isNull(i) && !mini.isNull(i)) resultat[LocalDate.parse(dates.getString(i))] =
+                            Jour(maxi.getDouble(i), mini.getDouble(i))
                     }
                     return resultat
                 }

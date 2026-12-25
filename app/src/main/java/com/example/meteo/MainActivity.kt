@@ -133,7 +133,7 @@ class MainActivity : ComponentActivity() {
                         }) { marges ->
                             Box(Modifier.padding(marges).consumeWindowInsets(marges)) {
                                 if (onglet == 0) WeatherScreen(vm)
-                                else ClimatScreen(etat.ville, etat.reglages)
+                                else ClimatScreen(etat.ville, etat.reglages, etat.weather?.fuseau ?: "")
                             }
                         }
                         AnimatedVisibility(visible = splash, exit = fadeOut(tween(400))) {
