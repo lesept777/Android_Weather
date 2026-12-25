@@ -22,6 +22,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.meteo.R
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import kotlin.math.ceil
+import kotlin.math.floor
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
@@ -106,7 +111,7 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
                 Text(lg.t(R.string.c_decennie), fontSize = 12.sp)
             }
         }
-        CourbeClimat(v, ::temp)
+        CourbeClimat(v, r.uTemp == UniteTemp.F)
         Text("● " + lg.t(R.string.c_valeur), color = Cyan, fontSize = 12.sp)
         Text("━ " + lg.t(R.string.c_mobile), color = Ambre, fontSize = 12.sp)
         Text("┄ " + lg.t(R.string.c_normale), fontSize = 12.sp)
@@ -167,28 +172,55 @@ private fun Carte(titre: String, contenu: @Composable () -> Unit) {
 }
 
 @Composable
-private fun CourbeClimat(v: Vue, temp: (Double) -> String) {
-    val connues = (v.valeurs + v.normale).filter { it.isFinite() }
+private fun CourbeClimat(v: Vue, fahrenheit: Boolean) {
+    fun conv(c: Double) = if (fahrenheit) c * 1.8 + 32 else c
+    val valeurs = v.valeurs.map(::conv)
+    val normale = conv(v.normale)
+    val connues = (valeurs + normale).filter { it.isFinite() }
     if (connues.isEmpty()) return
-    val bas = connues.minOf { it }
-    val haut = connues.maxOf { it }
+    val min = connues.minOf { it }
+    val max = connues.maxOf { it }
+    // pas « rond » donnant environ quatre graduations
+    val pas = listOf(.5, 1.0, 2.0, 5.0, 10.0).firstOrNull { (max - min) / it <= 4 } ?: 20.0
+    val bas = floor(min / pas) * pas
+    val haut = maxOf(ceil(max / pas) * pas, bas + pas)
     val gris = MaterialTheme.colorScheme.onSurfaceVariant
-    Text(temp(haut), fontSize = 11.sp)
-    Canvas(Modifier.fillMaxWidth().height(120.dp)) {
-        fun x(i: Int) = size.width * i / (v.annees.size - 1).coerceAtLeast(1)
-        fun y(t: Double) = (size.height * (1 - (t - bas) / (haut - bas).coerceAtLeast(.1))).toFloat()
+    val mesure = rememberTextMeasurer()
+    val style = TextStyle(fontSize = 10.sp, color = gris)
+    val langue = LocalLangue.current
+
+    Text(if (fahrenheit) "°F" else "°C", fontSize = 10.sp)
+    Canvas(Modifier.fillMaxWidth().height(150.dp)) {
+        val gauche = 24.dp.toPx()
+        val marge = 6.dp.toPx()
+        val base = size.height - 16.dp.toPx()
+        fun x(i: Int) = gauche + (size.width - gauche - marge) * i / (v.annees.size - 1).coerceAtLeast(1)
+        fun y(t: Double) = (marge + (base - marge) * (haut - t) / (haut - bas)).toFloat()
+
+        var t = bas
+        while (t <= haut + pas / 10) {
+            drawLine(gris.copy(alpha = .2f), Offset(gauche, y(t)), Offset(size.width, y(t)))
+            val txt = mesure.measure(String.format(langue.locale, if (pas < 1) "%.1f" else "%.0f", t), style)
+            drawText(txt, topLeft = Offset(0f, y(t) - txt.size.height / 2))
+            t += pas
+        }
+        v.annees.forEachIndexed { i, an ->
+            if (an % 20 == 0) {
+                drawLine(gris.copy(alpha = .2f), Offset(x(i), marge), Offset(x(i), base))
+                val txt = mesure.measure(an.toString(), style)
+                val gaucheTxt = (x(i) - txt.size.width / 2).coerceAtMost(size.width - txt.size.width)
+                drawText(txt, topLeft = Offset(gaucheTxt, base + 2.dp.toPx()))
+            }
+        }
         fun courbe(l: List<Double>, c: Color, epais: Float) {
             for (i in 1 until l.size) if (l[i - 1].isFinite() && l[i].isFinite())
                 drawLine(c, Offset(x(i - 1), y(l[i - 1])), Offset(x(i), y(l[i])), epais)
         }
-        if (v.normale.isFinite()) drawLine(gris, Offset(0f, y(v.normale)), Offset(size.width, y(v.normale)),
+        if (normale.isFinite()) drawLine(gris, Offset(gauche, y(normale)), Offset(x(v.annees.size - 1), y(normale)),
             1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 10f)))
-        courbe(v.valeurs, Cyan, 1.dp.toPx())
-        courbe(v.mobile, Ambre, 3.dp.toPx())
-        if (v.actuelle.isFinite()) drawCircle(Ambre, 5.dp.toPx(), Offset(size.width, y(v.actuelle)))
-    }
-    Row {
-        Text(temp(bas) + "  " + v.annees.first(), Modifier.weight(1f), fontSize = 11.sp)
-        Text("${v.annees.last()}", fontSize = 11.sp)
+        courbe(valeurs, Cyan, 1.dp.toPx())
+        courbe(v.mobile.map(::conv), Ambre, 3.dp.toPx())
+        val derniere = conv(v.actuelle)
+        if (derniere.isFinite()) drawCircle(Ambre, 4.dp.toPx(), Offset(x(v.annees.size - 1), y(derniere)))
     }
 }

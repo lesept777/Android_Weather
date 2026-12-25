@@ -35,11 +35,11 @@ fun Fond(ville: Ville, code: Int, climat: Boolean) {
             drawCircle(Brush.linearGradient(listOf(Color(0xFF69B9E9), Color(0xFF173B60)),
                 Offset(c.x - r, c.y - r), c), r, c)
         } else if (abs(ville.lat - 48.8566) < .2 && abs(ville.lon - 2.3522) < .3) {
-            Box(Modifier.fillMaxWidth().aspectRatio(1.2f)) {
+            Box(Modifier.fillMaxWidth().aspectRatio(907f / 864f)) {
                 Image(painterResource(if (sombre) R.drawable.paris_nuit else R.drawable.paris_jour), null,
                     Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 Box(Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(0f to Color.Transparent, .75f to Color.Transparent, 1f to fond)))
+                    Brush.verticalGradient(0f to fond.copy(alpha = .75f), .3f to Color.Transparent, .75f to Color.Transparent, 1f to fond)))
             }
         }
     }
