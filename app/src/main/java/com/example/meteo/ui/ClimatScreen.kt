@@ -22,6 +22,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.meteo.R
+import kotlin.math.roundToInt
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -150,7 +156,7 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
     Carte(lg.t(R.string.c_tendance)) {
         Text(ecart(p.delta), fontSize = 28.sp, color = Ambre, fontWeight = FontWeight.Bold)
         Text(lg.t(R.string.c_moyennes) + " ${p.lastYear - 59}-${p.lastYear - 30} vs ${p.lastYear - 29}-${p.lastYear}", fontSize = 13.sp)
-        if (p.verdict != ClimateAnalysis.Verdict.INSUFFISANTE) Text("${temp(p.oldMean)} → ${temp(p.newMean)}", fontSize = 15.sp, color = Ambre, fontWeight = FontWeight.Bold)
+        if (p.verdict != ClimateAnalysis.Verdict.INSUFFISANTE) DeuxValeurs(temp(p.oldMean), "  →  ", temp(p.newMean))
         Text(lg.t(when (p.verdict) {
             ClimateAnalysis.Verdict.INSUFFISANTE -> R.string.climat_insuffisant
             ClimateAnalysis.Verdict.PEU_NETTE -> R.string.climat_peu_net
@@ -161,7 +167,7 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
     val avant = v.valeurs.getOrNull(v.annees.indexOf(y - 30)) ?: Double.NaN
     Carte(lg.t(R.string.climat_il_y_a_30_ans)) {
         Text(ecart(v.actuelle - avant), fontSize = 28.sp, color = Ambre, fontWeight = FontWeight.Bold)
-        Text("${y - 30} : ${temp(avant)}   ·   $y : ${temp(v.actuelle)}", fontSize = 15.sp, color = Ambre, fontWeight = FontWeight.Bold)
+        DeuxValeurs("${y - 30} : ${temp(avant)}", "   ·   ", "$y : ${temp(v.actuelle)}")
         Text(lg.t(R.string.climat_anecdote), fontSize = 12.sp)
     }
     if (!annuel) Text(lg.t(R.string.climat_periode, debut.format(format), b.fin.format(format)), fontSize = 12.sp)
@@ -196,8 +202,26 @@ private fun CourbeClimat(v: Vue, fahrenheit: Boolean) {
     val style = TextStyle(fontSize = 10.sp, color = gris)
     val langue = LocalLangue.current
 
-    Text(if (fahrenheit) "°F" else "°C", fontSize = 10.sp)
-    Canvas(Modifier.fillMaxWidth().height(150.dp)) {
+    var choisi by remember(v) { mutableStateOf(-1) }
+    val unite = if (fahrenheit) "°F" else "°C"
+    fun texte(c: Double) = if (c.isFinite()) String.format(langue.locale, "%.1f %s", conv(c), unite) else "—"
+    if (choisi in v.annees.indices) {
+        Text(buildAnnotatedString {
+            append("${v.annees[choisi]}   ")
+            withStyle(SpanStyle(color = Cyan)) { append("● " + texte(v.valeurs[choisi])) }
+            append("   ")
+            withStyle(SpanStyle(color = Ambre)) { append("━ " + texte(v.mobile[choisi])) }
+        }, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+    } else Text(unite, fontSize = 14.sp)
+    Canvas(Modifier.fillMaxWidth().height(150.dp).pointerInput(v) {
+        detectTapGestures { point ->
+            val gauche = 24.dp.toPx()
+            val largeur = size.width - gauche - 6.dp.toPx()
+            val i = ((point.x - gauche) / largeur * (v.annees.size - 1)).roundToInt()
+                .coerceIn(0, v.annees.size - 1)
+            choisi = if (choisi == i) -1 else i
+        }
+    }) {
         val gauche = 24.dp.toPx()
         val marge = 6.dp.toPx()
         val base = size.height - 16.dp.toPx()
@@ -245,6 +269,21 @@ private fun CourbeClimat(v: Vue, fahrenheit: Boolean) {
             drawText(txt, topLeft = Offset(x(fin) - txt.size.width,
                 (y(mobile[fin]) - txt.size.height - 6.dp.toPx()).coerceAtLeast(0f)))
         }
+        if (choisi in v.annees.indices) {
+            drawLine(gris, Offset(x(choisi), marge), Offset(x(choisi), base), 1.dp.toPx())
+            if (valeurs[choisi].isFinite()) drawCircle(Cyan, 5.dp.toPx(), Offset(x(choisi), y(valeurs[choisi])))
+            if (mobile[choisi].isFinite()) drawCircle(Ambre, 5.dp.toPx(), Offset(x(choisi), y(mobile[choisi])))
+        }
         if (derniere.isFinite()) drawCircle(Ambre, 4.dp.toPx(), Offset(x(v.annees.size - 1), y(derniere)))
     }
+}
+
+/** Première valeur en orange, seconde en bleu. */
+@Composable
+private fun DeuxValeurs(premiere: String, separateur: String, seconde: String) {
+    Text(buildAnnotatedString {
+        withStyle(SpanStyle(color = Ambre)) { append(premiere) }
+        append(separateur)
+        withStyle(SpanStyle(color = Cyan)) { append(seconde) }
+    }, fontSize = 15.sp, fontWeight = FontWeight.Bold)
 }

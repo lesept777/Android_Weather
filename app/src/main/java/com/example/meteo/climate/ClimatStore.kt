@@ -30,7 +30,7 @@ object ClimatStore {
             ?: withContext(Dispatchers.IO) { runCatching { lire(fichier.readText()) }.getOrNull() }
         etat.value = EtatClimat(ville.cle, courant)
         // sans station, on réessaie : les fichiers ont pu être publiés entre-temps
-        if (courant?.calcul == LocalDate.now() && courant.station != null) return
+        if (courant?.station != null && courant?.calcul == LocalDate.now()) return
         try {
             val data = ClimateDataManager(dossier).historique(ville.lat, ville.lon) {
                 etat.value = EtatClimat(ville.cle, courant, it)
