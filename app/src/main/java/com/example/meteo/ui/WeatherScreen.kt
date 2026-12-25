@@ -264,6 +264,8 @@ fun WeatherContent(w: Weather, etat: UiState) {
     var graphiques by rememberSaveable { mutableStateOf(false) }
     val aujourdhui = w.previsions.firstOrNull()
 
+    androidx.compose.foundation.layout.Spacer(Modifier.height(36.dp))
+
     Bloc {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -284,10 +286,6 @@ fun WeatherContent(w: Weather, etat: UiState) {
         Row(Modifier.fillMaxWidth()) {
             Mesure(lg.t(R.string.wind), "${r.ventTxt(w.ventKmh)} ${directionVent(w.ventDegres, lg)}")
             Mesure(lg.t(R.string.pressure), r.pressionTxt(w.pressionHpa))
-        }
-        if (etat.majMillis > 0) {
-            val maj = Instant.ofEpochMilli(etat.majMillis).atZone(ZoneId.systemDefault()).format(FORMAT_HEURE)
-            Text(lg.t(R.string.updated_at_maj, maj), fontSize = 10.sp)
         }
     }
 
@@ -352,6 +350,10 @@ fun WeatherContent(w: Weather, etat: UiState) {
             GraphiquePrecipitations(w.previsions.take(7))
         }
     }
+        if (etat.majMillis > 0) {
+            val maj = Instant.ofEpochMilli(etat.majMillis).atZone(ZoneId.systemDefault()).format(FORMAT_HEURE)
+            Text(lg.t(R.string.updated_at_maj, maj), fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+        }
 }
 
 @Composable

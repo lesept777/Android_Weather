@@ -63,7 +63,7 @@ fun ClimatScreen(ville: Ville, reglages: Reglages, fuseau: String) {
     val contexte = LocalContext.current
     val portee = rememberCoroutineScope()
     val etat by ClimatStore.etat.collectAsState()
-    var annuel by rememberSaveable { mutableStateOf(false) }
+    var vue by rememberSaveable { mutableStateOf(0) }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
@@ -74,13 +74,15 @@ fun ClimatScreen(ville: Ville, reglages: Reglages, fuseau: String) {
             SousTitre(fuseau)
         }
         // laisse voir le fond
-        androidx.compose.foundation.layout.Spacer(Modifier.height(48.dp))
+        androidx.compose.foundation.layout.Spacer(Modifier.height(36.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(!annuel, { annuel = false }, { Text(lg.t(R.string.c_jours)) })
-            FilterChip(annuel, { annuel = true }, { Text(lg.t(R.string.c_annee)) })
+            listOf(R.string.c_jours, R.string.c_annee, R.string.c_canicules).forEachIndexed { i, nom ->
+                FilterChip(vue == i, { vue = i }, { Text(lg.t(nom)) })
+            }
         }
         val b = etat.bilan.takeIf { etat.cle == ville.cle }
-        if (b != null) Resultats(b, annuel, reglages)
+        if (b != null && vue == 2) CarteCanicules(b.canicules, reglages)
+        else if (b != null) Resultats(b, vue == 1, reglages)
         else if (etat.erreur) {
             Text(lg.t(R.string.climat_erreur))
             Button(onClick = { portee.launch { ClimatStore.charger(contexte, ville) } }) {
@@ -146,9 +148,9 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
     }
     val p = v.periodes
     Carte(lg.t(R.string.c_tendance)) {
-        Text(ecart(p.delta), fontSize = 28.sp)
+        Text(ecart(p.delta), fontSize = 28.sp, color = Ambre, fontWeight = FontWeight.Bold)
         Text(lg.t(R.string.c_moyennes) + " ${p.lastYear - 59}-${p.lastYear - 30} vs ${p.lastYear - 29}-${p.lastYear}", fontSize = 13.sp)
-        if (p.verdict != ClimateAnalysis.Verdict.INSUFFISANTE) Text("${temp(p.oldMean)} → ${temp(p.newMean)}", fontSize = 13.sp)
+        if (p.verdict != ClimateAnalysis.Verdict.INSUFFISANTE) Text("${temp(p.oldMean)} → ${temp(p.newMean)}", fontSize = 15.sp, color = Ambre, fontWeight = FontWeight.Bold)
         Text(lg.t(when (p.verdict) {
             ClimateAnalysis.Verdict.INSUFFISANTE -> R.string.climat_insuffisant
             ClimateAnalysis.Verdict.PEU_NETTE -> R.string.climat_peu_net
@@ -158,8 +160,8 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
     val y = v.annees.last()
     val avant = v.valeurs.getOrNull(v.annees.indexOf(y - 30)) ?: Double.NaN
     Carte(lg.t(R.string.climat_il_y_a_30_ans)) {
-        Text(ecart(v.actuelle - avant), fontSize = 28.sp)
-        Text("${y - 30} : ${temp(avant)}   ·   $y : ${temp(v.actuelle)}", fontSize = 13.sp)
+        Text(ecart(v.actuelle - avant), fontSize = 28.sp, color = Ambre, fontWeight = FontWeight.Bold)
+        Text("${y - 30} : ${temp(avant)}   ·   $y : ${temp(v.actuelle)}", fontSize = 15.sp, color = Ambre, fontWeight = FontWeight.Bold)
         Text(lg.t(R.string.climat_anecdote), fontSize = 12.sp)
     }
     if (!annuel) Text(lg.t(R.string.climat_periode, debut.format(format), b.fin.format(format)), fontSize = 12.sp)
@@ -230,11 +232,11 @@ private fun CourbeClimat(v: Vue, fahrenheit: Boolean) {
         // première année où la moyenne 10 ans dépasse la moyenne 1991-2020
         val premier = mobile.indexOfFirst { normale.isFinite() && it.isFinite() && it > normale }
         if (premier >= 0) {
-            drawLine(Ambre, Offset(x(premier), y(mobile[premier])), Offset(x(premier), base), 1.dp.toPx())
+            drawLine(Ambre, Offset(x(premier), y(mobile[premier])), Offset(x(premier), 0f), 1.dp.toPx())
             drawCircle(Ambre, 3.dp.toPx(), Offset(x(premier), y(mobile[premier])))
             val txt = mesure.measure(v.annees[premier].toString(), style.copy(color = Ambre, fontWeight = FontWeight.Bold))
             drawText(txt, topLeft = Offset((x(premier) - txt.size.width - 3.dp.toPx()).coerceAtLeast(gauche),
-                base - txt.size.height))
+                0f))
         }
         val fin = mobile.indexOfLast { it.isFinite() }
         if (fin >= 0) {

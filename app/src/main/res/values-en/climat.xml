@@ -29,4 +29,16 @@
     <string name="c_confiance">"on the trend, 95%"</string>
     <string name="c_tendance">"Climate trend"</string>
     <string name="c_moyennes">Averages</string>
+    <string name="c_canicules">"Heatwaves"</string>
+    <string name="c_jours_an">"Heatwave days per year"</string>
+    <string name="c_annuel">"Yearly"</string>
+    <string name="c_5ans">"5 years"</string>
+    <string name="c_10ans">"10 years"</string>
+    <string name="c_estimation">"ERA5-Land grid estimate, not yet validated against stations"</string>
+    <string name="c_aucune">"No heatwave detected with these thresholds"</string>
+    <string name="c_total">"Days / episodes"</string>
+    <string name="c_plus_longue">"Longest heatwave (days)"</string>
+    <string name="c_annee_record">"Record year"</string>
+    <string name="c_tmax">"Highest heatwave temperature"</string>
+    <string name="c_comparer">"Compare two decades (days per year)"</string>
 </resources>

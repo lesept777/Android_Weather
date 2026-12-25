@@ -29,4 +29,16 @@
     <string name="c_confiance">"de la tendencia, 95 %"</string>
     <string name="c_tendance">"Tendencia climática"</string>
     <string name="c_moyennes">Medias</string>
+    <string name="c_canicules">"Olas de calor"</string>
+    <string name="c_jours_an">"Días de ola de calor al año"</string>
+    <string name="c_annuel">"Anual"</string>
+    <string name="c_5ans">"5 años"</string>
+    <string name="c_10ans">"10 años"</string>
+    <string name="c_estimation">"Estimación ERA5-Land, sin validar con estaciones"</string>
+    <string name="c_aucune">"Ninguna ola de calor con estos umbrales"</string>
+    <string name="c_total">"Días / episodios"</string>
+    <string name="c_plus_longue">"Ola más larga (días)"</string>
+    <string name="c_annee_record">"Año récord"</string>
+    <string name="c_tmax">"Máxima en ola de calor"</string>
+    <string name="c_comparer">"Comparar dos décadas (días al año)"</string>
 </resources>

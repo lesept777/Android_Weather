@@ -29,4 +29,16 @@
     <string name="c_confiance">"sur la tendance, à 95 %"</string>
     <string name="c_tendance">"Tendance climatique"</string>
     <string name="c_moyennes">Moyennes</string>
+    <string name="c_canicules">"Canicules"</string>
+    <string name="c_jours_an">"Jours de canicule par an"</string>
+    <string name="c_annuel">"Annuel"</string>
+    <string name="c_5ans">"5 ans"</string>
+    <string name="c_10ans">"10 ans"</string>
+    <string name="c_estimation">"Estimation sur grille ERA5-Land, à valider avec des stations"</string>
+    <string name="c_aucune">"Aucune canicule détectée avec ces seuils"</string>
+    <string name="c_total">"Jours / épisodes"</string>
+    <string name="c_plus_longue">"Plus longue canicule (jours)"</string>
+    <string name="c_annee_record">"Année record"</string>
+    <string name="c_tmax">"Maximale en canicule"</string>
+    <string name="c_comparer">"Comparer deux décennies (jours par an)"</string>
 </resources>
