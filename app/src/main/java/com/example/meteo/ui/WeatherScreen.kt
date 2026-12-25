@@ -117,8 +117,11 @@ fun WeatherScreen(vm: WeatherViewModel) {
     }
 
     Scaffold(
+        containerColor = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
             TopAppBar(
+                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = {
                     Column {
                         Text(etat.ville.nom, maxLines = 1, fontSize = 20.sp)

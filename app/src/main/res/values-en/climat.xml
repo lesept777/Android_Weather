@@ -16,4 +16,16 @@
     <string name="climat_peu_net">"The data cannot settle this."</string>
     <string name="climat_insuffisant">"Not enough data."</string>
     <string name="climat_source">"Source: ERA5-Land (Open-Meteo), about 11 km grid. Reanalysis, not station measurements."</string>
+    <string name="c_jours">"31 days"</string>
+    <string name="c_annee">"Year"</string>
+    <string name="c_moyenne">"Average high"</string>
+    <string name="c_decennie">"per decade"</string>
+    <string name="c_valeur">"Each year"</string>
+    <string name="c_mobile">"10-year average"</string>
+    <string name="c_normale">"1991-2020 average"</string>
+    <string name="c_comparaison">"Comparison"</string>
+    <string name="c_dix">"vs previous 10 years"</string>
+    <string name="c_incertitude">"Uncertainty"</string>
+    <string name="c_confiance">"on the trend, 95%"</string>
+    <string name="c_tendance">"Climate trend"</string>
 </resources>

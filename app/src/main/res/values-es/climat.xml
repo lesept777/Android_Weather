@@ -16,4 +16,16 @@
     <string name="climat_peu_net">"Los datos no permiten concluir."</string>
     <string name="climat_insuffisant">"Datos insuficientes."</string>
     <string name="climat_source">"Fuente: ERA5-Land (Open-Meteo), malla de unos 11 km. Reanálisis, no mediciones de estación."</string>
+    <string name="c_jours">"31 días"</string>
+    <string name="c_annee">"Año"</string>
+    <string name="c_moyenne">"Máxima media"</string>
+    <string name="c_decennie">"por década"</string>
+    <string name="c_valeur">"Cada año"</string>
+    <string name="c_mobile">"Media de 10 años"</string>
+    <string name="c_normale">"Media 1991-2020"</string>
+    <string name="c_comparaison">"Comparación"</string>
+    <string name="c_dix">"vs 10 años anteriores"</string>
+    <string name="c_incertitude">"Incertidumbre"</string>
+    <string name="c_confiance">"de la tendencia, 95 %"</string>
+    <string name="c_tendance">"Tendencia climática"</string>
 </resources>

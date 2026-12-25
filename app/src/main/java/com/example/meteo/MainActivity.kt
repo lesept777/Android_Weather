@@ -31,6 +31,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.res.painterResource
+import com.example.meteo.R
 import androidx.compose.ui.graphics.Color
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,7 +53,7 @@ private val Sombre = darkColorScheme(
     background = Color(0xFF101923),
     surface = Color(0xFF101923),
     surfaceContainer = Color(0xFF162230),
-    surfaceContainerHighest = Color(0xFF1C2938),
+    surfaceContainerHighest = Color(0xD01C2938),
     onSurface = Color(0xFFEAF1F8),
     onBackground = Color(0xFFEAF1F8),
     onSurfaceVariant = Color(0xFFD6DFE8),
@@ -59,7 +64,7 @@ private val Clair = lightColorScheme(
     background = Color(0xFFF2F6FA),
     surface = Color(0xFFF2F6FA),
     surfaceContainer = Color(0xFFFFFFFF),
-    surfaceContainerHighest = Color(0xFFFFFFFF),
+    surfaceContainerHighest = Color(0xD8FFFFFF),
     onSurface = Color(0xFF173B60),
     onBackground = Color(0xFF173B60),
     onSurfaceVariant = Color(0xFF566B80),
@@ -83,10 +88,12 @@ class MainActivity : ComponentActivity() {
                 ThemeChoix.SOMBRE -> true
                 ThemeChoix.SYSTEME -> isSystemInDarkTheme()
             }
-            MaterialTheme(colorScheme = if (sombre) Sombre else Clair) {
+            MaterialTheme(colorScheme = if (sombre) Sombre else Clair,
+                shapes = androidx.compose.material3.Shapes(medium = androidx.compose.foundation.shape.RoundedCornerShape(18.dp))) {
                 CompositionLocalProvider(
                     LocalPackIcones provides etat.reglages.icones,
-                    LocalLangue provides etat.reglages.langue
+                    LocalLangue provides etat.reglages.langue,
+                    LocalTextStyle provides LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
                 ) {
                     // Splash SkyPulse : affiché seulement s'il n'y a pas encore de météo (premier lancement
                     // ou aucune donnée enregistrée), 1,2 s au minimum, 10 s au maximum.
@@ -106,16 +113,20 @@ class MainActivity : ComponentActivity() {
 
                     Box(Modifier.fillMaxSize()) {
                         var onglet by rememberSaveable { mutableIntStateOf(0) }
-                        Scaffold(bottomBar = {
+                        LaunchedEffect(etat.ville.cle) {
+                            com.example.meteo.climate.ClimatStore.charger(applicationContext, etat.ville)
+                        }
+                        com.example.meteo.ui.Fond(etat.ville, etat.weather?.codeMeteo ?: 0, onglet == 1)
+                        Scaffold(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, bottomBar = {
                             NavigationBar {
                                 NavigationBarItem(
                                     selected = onglet == 0, onClick = { onglet = 0 },
-                                    icon = { Text("⛅") },
+                                    icon = { Icon(painterResource(R.drawable.ic_nav_meteo), null) },
                                     label = { Text(etat.reglages.langue.t(R.string.climat_onglet_meteo)) }
                                 )
                                 NavigationBarItem(
                                     selected = onglet == 1, onClick = { onglet = 1 },
-                                    icon = { Text("📈") },
+                                    icon = { Icon(painterResource(R.drawable.ic_nav_climat), null) },
                                     label = { Text(etat.reglages.langue.t(R.string.climat_onglet_climat)) }
                                 )
                             }

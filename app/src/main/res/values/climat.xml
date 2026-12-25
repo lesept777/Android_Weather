@@ -16,4 +16,16 @@
     <string name="climat_peu_net">"Les données ne permettent pas de trancher."</string>
     <string name="climat_insuffisant">"Données insuffisantes."</string>
     <string name="climat_source">"Source : ERA5-Land (Open-Meteo), maille d'environ 11 km. Réanalyse, et non mesure de station."</string>
+    <string name="c_jours">"31 jours"</string>
+    <string name="c_annee">"Année"</string>
+    <string name="c_moyenne">"Maximale moyenne"</string>
+    <string name="c_decennie">"par décennie"</string>
+    <string name="c_valeur">"Chaque année"</string>
+    <string name="c_mobile">"Moyenne 10 ans"</string>
+    <string name="c_normale">"Moyenne 1991-2020"</string>
+    <string name="c_comparaison">"Comparaison"</string>
+    <string name="c_dix">"vs 10 ans précédents"</string>
+    <string name="c_incertitude">"Incertitude"</string>
+    <string name="c_confiance">"sur la tendance, à 95 %"</string>
+    <string name="c_tendance">"Tendance climatique"</string>
 </resources>
