@@ -28,4 +28,5 @@
     <string name="c_incertitude">"Uncertainty"</string>
     <string name="c_confiance">"on the trend, 95%"</string>
     <string name="c_tendance">"Climate trend"</string>
+    <string name="c_moyennes">Averages</string>
 </resources>

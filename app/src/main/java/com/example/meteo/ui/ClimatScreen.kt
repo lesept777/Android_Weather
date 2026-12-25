@@ -114,11 +114,11 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
         CourbeClimat(v, r.uTemp == UniteTemp.F)
         Text("● " + lg.t(R.string.c_valeur), color = Cyan, fontSize = 12.sp)
         Text("━ " + lg.t(R.string.c_mobile), color = Ambre, fontSize = 12.sp)
-        Text("┄ " + lg.t(R.string.c_normale), fontSize = 12.sp)
+        Text("┄ " + lg.t(R.string.c_normale) + " : " + temp(v.normale), fontSize = 12.sp)
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.weight(1f)) {
-            Carte(lg.t(R.string.c_comparaison)) {
+            Carte(lg.t(R.string.c_comparaison) + " " + v.annees.last()) {
                 Text("vs 1991-2020", fontSize = 12.sp)
                 Text(ecart(v.actuelle - v.normale), fontSize = 22.sp, color = Ambre)
                 Text(lg.t(R.string.c_dix), fontSize = 12.sp)
@@ -143,7 +143,8 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
     val p = v.periodes
     Carte(lg.t(R.string.c_tendance)) {
         Text(ecart(p.delta), fontSize = 28.sp)
-        Text("${p.lastYear - 59}-${p.lastYear - 30} → ${p.lastYear - 29}-${p.lastYear}", fontSize = 12.sp)
+        Text(lg.t(R.string.c_moyennes) + " ${p.lastYear - 59}-${p.lastYear - 30} vs ${p.lastYear - 29}-${p.lastYear}", fontSize = 13.sp)
+        if (p.verdict != ClimateAnalysis.Verdict.INSUFFISANTE) Text("${temp(p.oldMean)} → ${temp(p.newMean)}", fontSize = 13.sp)
         Text(lg.t(when (p.verdict) {
             ClimateAnalysis.Verdict.INSUFFISANTE -> R.string.climat_insuffisant
             ClimateAnalysis.Verdict.PEU_NETTE -> R.string.climat_peu_net

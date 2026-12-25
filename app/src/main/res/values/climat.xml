@@ -28,4 +28,5 @@
     <string name="c_incertitude">"Incertitude"</string>
     <string name="c_confiance">"sur la tendance, à 95 %"</string>
     <string name="c_tendance">"Tendance climatique"</string>
+    <string name="c_moyennes">Moyennes</string>
 </resources>

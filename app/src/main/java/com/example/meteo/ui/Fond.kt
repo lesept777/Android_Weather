@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -28,12 +29,9 @@ fun Fond(ville: Ville, code: Int, climat: Boolean) {
         else -> if (sombre) 0xFF12336A else 0xFF8EC5F7
     })
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(haut, fond, fond)))) {
-        if (climat) Canvas(Modifier.fillMaxSize()) {
-            val c = Offset(size.width, size.width * .55f)
-            val r = size.width * .5f
-            drawCircle(Brush.radialGradient(listOf(Color(0x8869B9E9), Color.Transparent), c, r * 1.25f), r * 1.25f, c)
-            drawCircle(Brush.linearGradient(listOf(Color(0xFF69B9E9), Color(0xFF173B60)),
-                Offset(c.x - r, c.y - r), c), r, c)
+        if (climat) {
+            Image(painterResource(if (sombre) R.drawable.terre_nuit else R.drawable.terre_jour), null,
+                Modifier.align(Alignment.TopEnd).fillMaxWidth(.75f).aspectRatio(1f))
         } else if (abs(ville.lat - 48.8566) < .2 && abs(ville.lon - 2.3522) < .3) {
             Box(Modifier.fillMaxWidth().aspectRatio(907f / 864f)) {
                 Image(painterResource(if (sombre) R.drawable.paris_nuit else R.drawable.paris_jour), null,

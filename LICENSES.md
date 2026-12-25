@@ -41,3 +41,6 @@ Copyright Erik Flowers. Le code du projet est sous licence MIT ; la documentatio
   Vérifier les conditions de la licence Magnific avant toute diffusion de l'appli.
 - Les images ont été extraites des fichiers EPS fournis (fond retiré, redimensionnées en WebP).
   La lune et la nuit nuageuse du jeu « Réaliste » ont été dessinées pour compléter le jeu.
+
+## Globe (onglet Climat)
+Images NASA (Blue Marble, lumières nocturnes), tirées des exemples du paquet npm three-globe, reprojetées.
