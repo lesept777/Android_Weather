@@ -44,4 +44,24 @@
     <string name="c_comparer">"Comparar dos décadas (días al año)"</string>
     <string name="c_seuil_jour">"Umbral diurno"</string>
     <string name="c_seuil_nuit">"Umbral nocturno"</string>
+    <string name="c_france">"Francia"</string>
+    <string name="c_plus">"Aumento local mayor que el nacional"</string>
+    <string name="c_moins">"Aumento local menor que el nacional"</string>
+    <string name="c_proche">"Aumento local similar al nacional"</string>
+    <string name="c_methode">"Cambio entre los 10 primeros y últimos años, días por año. Francia: estaciones Météo-France, ponderadas por población."</string>
+    <string name="c_france_absente">"Datos nacionales aún no publicados"</string>
+    <string name="l_nouvelle">"Luna nueva"</string>
+    <string name="l_premier_croissant">"Luna creciente"</string>
+    <string name="l_premier_quartier">"Cuarto creciente"</string>
+    <string name="l_gibbeuse_croissante">"Gibosa creciente"</string>
+    <string name="l_pleine">"Luna llena"</string>
+    <string name="l_gibbeuse_decroissante">"Gibosa menguante"</string>
+    <string name="l_dernier_quartier">"Cuarto menguante"</string>
+    <string name="l_dernier_croissant">"Luna menguante"</string>
+    <string name="l_eclairee">"Iluminación"</string>
+    <string name="l_age">"Edad (días)"</string>
+    <string name="l_lever">"Salida"</string>
+    <string name="l_coucher">"Puesta"</string>
+    <string name="l_prochaine_pleine">"Próxima luna llena"</string>
+    <string name="l_prochaine_nouvelle">"Próxima luna nueva"</string>
 </resources>

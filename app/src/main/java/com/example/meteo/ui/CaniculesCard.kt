@@ -17,6 +17,11 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.meteo.R
+import java.io.File
+import com.example.meteo.climate.Stations
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
@@ -32,6 +37,7 @@ import com.example.meteo.data.Reglages
 import kotlin.math.ceil
 
 private val Orange = Color(0xFFE4A64A)
+private val Bleu = Color(0xFF3C9BD6)
 
 /** Canicules locales : jours par an, ou moyennes par 5 et 10 ans. */
 @Composable
@@ -72,9 +78,17 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
         return
     }
     var pas by rememberSaveable { mutableStateOf(5) }
-    val barres: List<Pair<Int, Double>> =
-        if (pas == 1) annees.map { it.annee to it.jours.toDouble() }
-        else Canicules.parPeriodes(annees, pas).map { it.debut to it.jours }
+    val france by produceState<Map<Int, Double>?>(null, station, jour, nuit) {
+        value = if (station == null) null else withContext(Dispatchers.IO) {
+            runCatching { Stations.national(File(contexte.filesDir, "climat"), jour, nuit) }.getOrNull()
+        }
+    }
+    val groupes = annees.drop(annees.size % pas).chunked(pas)
+    val barres = groupes.map { g -> g.first().annee to g.map { it.jours }.average() }
+    val nationales = groupes.map { g ->
+        val v = g.mapNotNull { france?.get(it.annee) }
+        if (v.isEmpty()) null else v.average()
+    }
 
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -85,7 +99,29 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
                     FilterChip(pas == n, { pas = n }, { Text(lg.t(nom)) })
                 }
             }
-            Barres(barres, pas)
+            Barres(barres, nationales, pas)
+            if (france != null) {
+                Text("■ " + ville.nom, color = Orange, fontSize = 12.sp)
+                Text("■ " + lg.t(R.string.c_france), color = Bleu, fontSize = 12.sp)
+                // hausse entre les 10 premières et les 10 dernières années communes
+                val communes = annees.filter { france?.containsKey(it.annee) == true }
+                if (communes.size >= 20) {
+                    fun hausse(f: (AnneeCanicule) -> Double) =
+                        communes.takeLast(10).map(f).average() - communes.take(10).map(f).average()
+                    val local = hausse { it.jours.toDouble() }
+                    val pays = hausse { france?.get(it.annee) ?: 0.0 }
+                    Text(
+                        String.format(lg.locale, "%s : %+.1f · %s : %+.1f", ville.nom, local, lg.t(R.string.c_france), pays),
+                        fontSize = 13.sp
+                    )
+                    Text(lg.t(when {
+                        local - pays > 1 -> R.string.c_plus
+                        pays - local > 1 -> R.string.c_moins
+                        else -> R.string.c_proche
+                    }), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
+                Text(lg.t(R.string.c_methode), fontSize = 11.sp)
+            } else if (station != null) Text(lg.t(R.string.c_france_absente), fontSize = 11.sp)
             Text(if (station != null) lg.t(R.string.c_station, station) else lg.t(R.string.c_estimation), fontSize = 11.sp)
         }
     }
@@ -117,15 +153,32 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
 @Composable
 private fun Seuil(nom: Int, valeur: Int, min: Int, max: Int, r: Reglages, choisir: (Int) -> Unit) {
     val lg = LocalLangue.current
-    var position by remember(valeur) { mutableStateOf(valeur.toFloat()) }
-    Text("${lg.t(nom)} : ${r.tempTxt(position.roundToInt().toDouble(), 0)}", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-    Slider(
-        value = position,
-        onValueChange = { position = it },
-        onValueChangeFinished = { choisir(position.roundToInt()) },
-        valueRange = min.toFloat()..max.toFloat(),
-        steps = max - min - 1
-    )
+    var position by remember { mutableStateOf(valeur.toFloat()) }
+    val valider by rememberUpdatedState(choisir)
+    val rail = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .3f)
+    Text("${lg.t(nom)} : ${r.tempTxt(position.roundToInt().toDouble(), 0)}", fontSize = 13.sp)
+    Canvas(
+        Modifier.fillMaxWidth().height(28.dp)
+            .pointerInput(min, max) {
+                detectTapGestures { p ->
+                    position = (min + (max - min) * p.x / size.width).coerceIn(min.toFloat(), max.toFloat())
+                    valider(position.roundToInt())
+                }
+            }
+            .pointerInput(min, max) {
+                detectHorizontalDragGestures(onDragEnd = { valider(position.roundToInt()) }) { change, _ ->
+                    position = (min + (max - min) * change.position.x / size.width)
+                        .coerceIn(min.toFloat(), max.toFloat())
+                }
+            }
+    ) {
+        val rayon = 7.dp.toPx()
+        val milieu = size.height / 2
+        val x = rayon + (size.width - 2 * rayon) * (position.roundToInt() - min) / (max - min)
+        drawLine(rail, Offset(rayon, milieu), Offset(size.width - rayon, milieu), 3.dp.toPx())
+        drawLine(Orange, Offset(rayon, milieu), Offset(x, milieu), 3.dp.toPx())
+        drawCircle(Orange, rayon, Offset(x, milieu))
+    }
 }
 
 @Composable
@@ -151,13 +204,13 @@ private fun Choix(annees: List<AnneeCanicule>, i: Int, changer: (Int) -> Unit) {
 }
 
 @Composable
-private fun Barres(barres: List<Pair<Int, Double>>, pas: Int) {
+private fun Barres(barres: List<Pair<Int, Double>>, france: List<Double?>, pas: Int) {
     val lg = LocalLangue.current
     val gris = MaterialTheme.colorScheme.onSurfaceVariant
     val mesure = rememberTextMeasurer()
     val style = TextStyle(fontSize = 9.sp, color = gris)
     // échelle : au moins 4 jours, multiple de 4 pour des graduations entières
-    val haut = (ceil(barres.maxOf { it.second } / 4).toInt() * 4).coerceAtLeast(4)
+    val haut = (ceil(maxOf(barres.maxOf { it.second }, france.maxOfOrNull { it ?: 0.0 } ?: 0.0) / 4).toInt() * 4).coerceAtLeast(4)
     Canvas(Modifier.fillMaxWidth().height(170.dp)) {
         val gauche = 22.dp.toPx()
         val sommet = 14.dp.toPx()
@@ -172,8 +225,11 @@ private fun Barres(barres: List<Pair<Int, Double>>, pas: Int) {
         val large = (size.width - gauche) / barres.size
         barres.forEachIndexed { i, (an, v) ->
             val x = gauche + i * large
-            drawRect(Orange, Offset(x + large * .15f, y(v)), Size(large * .7f, base - y(v)))
-            if (pas > 1 && v > 0) {
+            val pays = france.getOrNull(i)
+            val epaisseur = if (pays == null) .7f else .38f
+            drawRect(Orange, Offset(x + large * .1f, y(v)), Size(large * epaisseur, base - y(v)))
+            if (pays != null) drawRect(Bleu, Offset(x + large * .52f, y(pays)), Size(large * .38f, base - y(pays)))
+            if (pas > 1 && v > 0 && pays == null) {
                 val t = mesure.measure(String.format(lg.locale, "%.1f", v), style)
                 drawText(t, topLeft = Offset(x + (large - t.size.width) / 2, y(v) - t.size.height))
             }

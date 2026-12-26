@@ -41,6 +41,13 @@ object Stations {
         return 6371 * sqrt(x * x + y * y)
     }
 
+    /** Jours de canicule par an en France pour ces seuils ; null si le fichier manque. */
+    fun national(dossier: File, jour: Int, nuit: Int): Map<Int, Double>? =
+        fichier(dossier, "national.csv").readLines()
+            .firstOrNull { it.startsWith("$jour;$nuit;") }
+            ?.substringAfterLast(";")?.split(",")
+            ?.associate { it.substringBefore(":").toInt() to it.substringAfter(":").toDouble() }
+
     /** null hors couverture. À appeler hors du fil principal. */
     fun proche(dossier: File, lat: Double, lon: Double): Resultat? {
         val (champs, km) = fichier(dossier, "index.csv").readLines()

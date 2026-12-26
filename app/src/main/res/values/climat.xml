@@ -44,4 +44,24 @@
     <string name="c_comparer">"Comparer deux décennies (jours par an)"</string>
     <string name="c_seuil_jour">"Seuil de jour"</string>
     <string name="c_seuil_nuit">"Seuil de nuit"</string>
+    <string name="c_france">"France"</string>
+    <string name="c_plus">"Hausse locale supérieure à celle du pays"</string>
+    <string name="c_moins">"Hausse locale inférieure à celle du pays"</string>
+    <string name="c_proche">"Hausse locale proche de celle du pays"</string>
+    <string name="c_methode">"Variation entre les 10 premières et 10 dernières années, en jours par an. France : stations Météo-France, départements pondérés par la population."</string>
+    <string name="c_france_absente">"Données France pas encore publiées (workflow des stations à relancer)"</string>
+    <string name="l_nouvelle">"Nouvelle lune"</string>
+    <string name="l_premier_croissant">"Premier croissant"</string>
+    <string name="l_premier_quartier">"Premier quartier"</string>
+    <string name="l_gibbeuse_croissante">"Gibbeuse croissante"</string>
+    <string name="l_pleine">"Pleine lune"</string>
+    <string name="l_gibbeuse_decroissante">"Gibbeuse décroissante"</string>
+    <string name="l_dernier_quartier">"Dernier quartier"</string>
+    <string name="l_dernier_croissant">"Dernier croissant"</string>
+    <string name="l_eclairee">"Surface éclairée"</string>
+    <string name="l_age">"Âge (jours)"</string>
+    <string name="l_lever">"Lever"</string>
+    <string name="l_coucher">"Coucher"</string>
+    <string name="l_prochaine_pleine">"Prochaine pleine lune"</string>
+    <string name="l_prochaine_nouvelle">"Prochaine nouvelle lune"</string>
 </resources>

@@ -350,6 +350,7 @@ fun WeatherContent(w: Weather, etat: UiState) {
             GraphiquePrecipitations(w.previsions.take(7))
         }
     }
+    CarteLune(etat.ville, w.fuseau)
         if (etat.majMillis > 0) {
             val maj = Instant.ofEpochMilli(etat.majMillis).atZone(ZoneId.systemDefault()).format(FORMAT_HEURE)
             Text(lg.t(R.string.updated_at_maj, maj), fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)

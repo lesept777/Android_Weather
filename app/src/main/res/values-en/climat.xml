@@ -44,4 +44,24 @@
     <string name="c_comparer">"Compare two decades (days per year)"</string>
     <string name="c_seuil_jour">"Day threshold"</string>
     <string name="c_seuil_nuit">"Night threshold"</string>
+    <string name="c_france">"France"</string>
+    <string name="c_plus">"Local increase above the national one"</string>
+    <string name="c_moins">"Local increase below the national one"</string>
+    <string name="c_proche">"Local increase close to the national one"</string>
+    <string name="c_methode">"Change between the first and last 10 years, days per year. France: Météo-France stations, population-weighted departments."</string>
+    <string name="c_france_absente">"National data not published yet (run the stations workflow again)"</string>
+    <string name="l_nouvelle">"New moon"</string>
+    <string name="l_premier_croissant">"Waxing crescent"</string>
+    <string name="l_premier_quartier">"First quarter"</string>
+    <string name="l_gibbeuse_croissante">"Waxing gibbous"</string>
+    <string name="l_pleine">"Full moon"</string>
+    <string name="l_gibbeuse_decroissante">"Waning gibbous"</string>
+    <string name="l_dernier_quartier">"Last quarter"</string>
+    <string name="l_dernier_croissant">"Waning crescent"</string>
+    <string name="l_eclairee">"Illumination"</string>
+    <string name="l_age">"Age (days)"</string>
+    <string name="l_lever">"Moonrise"</string>
+    <string name="l_coucher">"Moonset"</string>
+    <string name="l_prochaine_pleine">"Next full moon"</string>
+    <string name="l_prochaine_nouvelle">"Next new moon"</string>
 </resources>
