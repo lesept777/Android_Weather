@@ -41,14 +41,8 @@ def era5(lat, lon, debut, fin):
             if x is not None and n is not None}
 
 def canicules(data, jour, nuit):
-    """Même règle que Canicules.kt : moyennes sur 3 jours consécutifs."""
-    marques = set()
-    for d in data:
-        f = [d + timedelta(k) for k in range(3)]
-        if all(x in data for x in f) and sum(data[x][0] for x in f) >= 3 * jour - 1e-9 \
-                and sum(data[x][1] for x in f) >= 3 * nuit - 1e-9:
-            marques.update(f)
-    return marques
+    """Même règle que Canicules.kt : les deux seuils atteints le même jour."""
+    return {d for d, (x, n) in data.items() if x >= jour - 1e-9 and n >= nuit - 1e-9}
 
 def main():
     p = argparse.ArgumentParser()

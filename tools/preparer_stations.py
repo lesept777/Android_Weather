@@ -1,5 +1,6 @@
 """Prépare les fichiers par station (Météo-France, Licence Ouverte 2.0) lus par l'appli."""
 import csv, gzip, io, json, os, sys
+from collections import Counter
 from datetime import date, timedelta
 from valider_canicules import lire_url, stations
 
@@ -7,47 +8,54 @@ def complet(jours, an):
     """Saison chaude presque complète : 145 jours sur 153 de mai à septembre."""
     return sum(d.year == an and 5 <= d.month <= 9 for d in jours) >= 145
 
-def candidats(obs, annees):
-    """Fenêtres de 3 jours assez chaudes pour au moins le seuil le plus bas."""
-    res = []
-    for d in obs:
-        f = [d + timedelta(k) for k in range(3)]
-        if d.year in annees and all(x in obs for x in f):
-            x, n = sum(obs[j][0] for j in f), sum(obs[j][1] for j in f)
-            if x >= 90 - 1e-9 and n >= 45 - 1e-9:
-                res.append((x, n, f))
+SEUILS = [(j, n) for j in range(30, 41) for n in range(15, 26)]
+# MASQUES[a][b] : bits des couples de seuils atteints par a seuils de jour et b seuils de nuit
+MASQUES = [[sum(1 << (i * 11 + k) for i in range(a) for k in range(b)) for b in range(12)] for a in range(12)]
+
+def masques(obs, annees):
+    """{jour: bits des couples de seuils atteints le même jour (maximale ET minimale)}."""
+    res = {}
+    for d, (x, n) in obs.items():
+        a = min(11, int(x + 1e-6) - 29)
+        b = min(11, int(n + 1e-6) - 14)
+        if a > 0 and b > 0 and d.year in annees:
+            res[d] = MASQUES[a][b]
     return res
+
+def ecrire(chemin, annees, valeur):
+    with open(chemin, "w") as f:
+        for i, (jour, nuit) in enumerate(SEUILS):
+            f.write(f"{jour};{nuit};{','.join(f'{a}:{valeur(i, a)}' for a in annees)}\n")
+
+def ecrire_national(sortie, suffixe, groupes, poids, annees):
+    """Deux fichiers : moyenne pondérée des groupes, et jours où au moins une station dépasse."""
+    stations = [s for l in groupes.values() for s in l]
+    couvertes = sorted(set().union(*(c for _, c in stations)) & set(annees))
+    pays = {}
+    for jours, _ in stations:
+        for d, m in jours.items():
+            pays[d] = pays.get(d, 0) | m
+    union = Counter((d.year, m) for d, m in pays.items())
+    tables = {g: [(Counter((d.year, m) for d, m in j.items()), c) for j, c in l] for g, l in groupes.items()}
+
+    def compte(h, i, an):
+        return sum(n for (a, m), n in h.items() if a == an and m >> i & 1)
+
+    def moyenne(i, an):
+        total = masse = 0
+        for g, liste in tables.items():
+            v = [compte(h, i, an) for h, complets in liste if an in complets]
+            if v:
+                total += poids[g] * sum(v) / len(v)
+                masse += poids[g]
+        return f"{total / masse:.3f}"
+
+    ecrire(os.path.join(sortie, f"national2_moy{suffixe}.csv"), couvertes, moyenne)
+    ecrire(os.path.join(sortie, f"national2_jours{suffixe}.csv"), couvertes, lambda i, an: compte(union, i, an))
 
 def population(dep):
     url = f"https://geo.api.gouv.fr/departements/{dep}/communes?fields=population"
     return sum(c.get("population", 0) for c in json.loads(lire_url(url)))
-
-def national(sortie, deps, annees):
-    """Jours de canicule par an : moyenne des stations par département, puis pondérée par la population."""
-    try:
-        poids = {d: population(d) for d in deps}
-    except Exception as e:
-        print("Populations indisponibles, départements à poids égal :", e)
-        poids = {d: 1 for d in deps}
-    with open(os.path.join(sortie, "national.csv"), "w") as f:
-        for jour in range(30, 41):
-            for nuit in range(15, 26):
-                valeurs = []
-                for an in annees:
-                    total = masse = 0
-                    for dep, liste in deps.items():
-                        nb = []
-                        for cand, complets in liste:
-                            if an in complets:
-                                marques = {j for x, n, fen in cand
-                                           if x >= 3 * jour - 1e-9 and n >= 3 * nuit - 1e-9 for j in fen}
-                                nb.append(sum(j.year == an for j in marques))
-                        if nb:
-                            total += poids[dep] * sum(nb) / len(nb)
-                            masse += poids[dep]
-                    if masse:
-                        valeurs.append(f"{an}:{total / masse:.3f}")
-                f.write(f"{jour};{nuit};{','.join(valeurs)}\n")
 
 def main(sortie):
     os.makedirs(sortie, exist_ok=True)
@@ -70,12 +78,17 @@ def main(sortie):
                 f.writelines(f"{d},{x},{m}\n" for d, (x, m) in sorted(obs.items()))
             index.append([ident, nom, lat, lon])
             complets = {a for a in annees if complet(obs, a)}
-            deps.setdefault(dep, []).append((candidats(obs, complets), complets))
+            deps.setdefault(dep, []).append((masques(obs, complets), complets))
     if len(index) < 50:
         raise SystemExit(f"Seulement {len(index)} stations : publication annulée.")
     with open(os.path.join(sortie, "index.csv"), "w", encoding="utf-8", newline="") as f:
         csv.writer(f, delimiter=";").writerows(index)
-    national(sortie, deps, annees)
+    try:
+        poids = {d: population(d) for d in deps}
+    except Exception as e:
+        print("Populations indisponibles, départements à poids égal :", e)
+        poids = {d: 1 for d in deps}
+    ecrire_national(sortie, "", deps, poids, annees)
     print(len(index), "stations")
 
 if __name__ == "__main__":

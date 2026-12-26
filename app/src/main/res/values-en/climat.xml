@@ -48,7 +48,7 @@
     <string name="c_plus">"Local increase above the national one"</string>
     <string name="c_moins">"Local increase below the national one"</string>
     <string name="c_proche">"Local increase close to the national one"</string>
-    <string name="c_methode">"Change between the first and last 10 years, days per year, from stations in the country."</string>
+    <string name="c_methode">"Days when at least one station in the country exceeds both thresholds. Not directly comparable to a single city."</string>
     <string name="c_france_absente">"No national curve available for this country"</string>
     <string name="l_nouvelle">"New moon"</string>
     <string name="l_premier_croissant">"Waxing crescent"</string>
@@ -68,4 +68,11 @@
     <string name="c_moyenne_an">"Yearly average"</string>
     <string name="c_total_periode">"Period total"</string>
     <string name="c_station_ghcn">"NOAA GHCN-Daily measurements, station %1$s. Records are not homogenised."</string>
+    <string name="c_seuils">"Thresholds"</string>
+    <string name="c_records">"Days, episodes and records"</string>
+    <string name="c_regle">"A day counts if both its maximum AND its minimum reach the thresholds."</string>
+    <string name="c_methode_pond">"Blue: population-weighted average of departments (outside France, by geographic area)."</string>
+    <string name="c_info_titre">"How heatwaves are computed"</string>
+    <string name="c_info_texte">"Heatwave day: both the maximum AND the minimum of the same day reach the thresholds set with the sliders.\n\nEpisode: run of consecutive heatwave days (a single day counts as one episode).\n\nYears: the last 50 with a nearly complete May to September season (145 days out of 153).\n\nPeriods: groups of 5 or 10 years. Yearly average: total divided by the number of years. Total: sum of days in the period.\n\nCity (orange): nearest station within 50 km (Météo-France in France, NOAA GHCN-Daily elsewhere). Otherwise an ERA5-Land estimate, which may underestimate heatwaves.\n\nWeighted country (blue): station average per department, then departments weighted by population. Outside France: 2-degree areas with equal weight. Totals are rounded.\n\nUnweighted country (second chart): a day counts if at least one station exceeds both thresholds. Not comparable to a single city.\n\nStations used: still active, with at least 40 years out of 50. Outside France, national curves need at least 10 stations.\n\nIncrease: average of the last 10 years minus that of the first 10. It is close to the country if the gap is at most one day per year."</string>
+    <string name="c_fermer">"Close"</string>
 </resources>

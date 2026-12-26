@@ -17,6 +17,8 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.meteo.R
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import java.io.File
 import com.example.meteo.climate.Stations
 import androidx.compose.ui.input.pointer.pointerInput
@@ -49,6 +51,8 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
     var nuit by remember { mutableStateOf(prefs.getInt("nuit", 20)) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
+            Text(lg.t(R.string.c_seuils), fontWeight = FontWeight.Bold)
+            Text(lg.t(R.string.c_regle), fontSize = 12.sp)
             Seuil(R.string.c_seuil_jour, jour, 30, 40, r) { jour = it; prefs.edit().putInt("jour", it).apply() }
             Seuil(R.string.c_seuil_nuit, nuit, 15, 25, r) { nuit = it; prefs.edit().putInt("nuit", it).apply() }
         }
@@ -86,7 +90,13 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
     val france by produceState<Map<Int, Double>?>(null, station, jour, nuit) {
         value = null
         value = if (station == null) null else withContext(Dispatchers.IO) {
-            runCatching { Stations.national(File(contexte.filesDir, "climat"), pays, jour, nuit) }.getOrNull()
+            runCatching { Stations.national(File(contexte.filesDir, "climat"), pays, jour, nuit, "moy") }.getOrNull()
+        }
+    }
+    val union by produceState<Map<Int, Double>?>(null, station, jour, nuit) {
+        value = null
+        value = if (station == null) null else withContext(Dispatchers.IO) {
+            runCatching { Stations.national(File(contexte.filesDir, "climat"), pays, jour, nuit, "jours") }.getOrNull()
         }
     }
     val groupes = annees.drop(annees.size % pas).chunked(pas)
@@ -95,8 +105,7 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
     }
     val nationales = groupes.map { g ->
         val v = g.mapNotNull { france?.get(it.annee) }
-        // total : moyenne nationale ramenée au nombre d'années de la période
-        if (v.isEmpty()) null else v.average() * (if (cumul) g.size else 1)
+                if (v.isEmpty()) null else if (cumul) v.sum() else v.average()
     }
 
     Card(Modifier.fillMaxWidth()) {
@@ -108,45 +117,74 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
                     FilterChip(pas == n, { pas = n }, { Text(lg.t(nom)) })
                 }
             }
-            if (pas > 1) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(!total, { total = false }, { Text(lg.t(R.string.c_moyenne_an)) })
-                FilterChip(total, { total = true }, { Text(lg.t(R.string.c_total_periode)) })
+            var infos by rememberSaveable { mutableStateOf(false) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (pas > 1) {
+                    FilterChip(!total, { total = false }, { Text(lg.t(R.string.c_moyenne_an)) })
+                    FilterChip(total, { total = true }, { Text(lg.t(R.string.c_total_periode)) })
+                }
+                Spacer(Modifier.weight(1f))
+                IconButton({ infos = true }, Modifier.size(32.dp)) { Text("ⓘ", fontSize = 22.sp, color = Bleu) }
             }
+            if (infos) AlertDialog(
+                onDismissRequest = { infos = false },
+                title = { Text(lg.t(R.string.c_info_titre)) },
+                text = {
+                    Text(
+                        lg.t(R.string.c_info_texte),
+                        Modifier.verticalScroll(rememberScrollState()), fontSize = 14.sp
+                    )
+                },
+                confirmButton = { TextButton({ infos = false }) { Text(lg.t(R.string.c_fermer)) } }
+            )
             Barres(barres, groupes.map { it.last().annee }, nationales, pas, ville.nom, nomPays, cumul)
             if (france != null) {
                 Text("■ " + ville.nom, color = Orange, fontSize = 12.sp)
                 Text("■ " + nomPays, color = Bleu, fontSize = 12.sp)
-                // hausse entre les 10 premières et les 10 dernières années communes
                 val communes = annees.filter { france?.containsKey(it.annee) == true }
                 if (communes.size >= 20) {
+                    // hausse entre les 10 premières et les 10 dernières années, en jours par an
                     fun hausse(f: (AnneeCanicule) -> Double) =
                         communes.takeLast(10).map(f).average() - communes.take(10).map(f).average()
                     val local = hausse { it.jours.toDouble() }
-                    val hausseNationale = hausse { france?.get(it.annee) ?: 0.0 }
-                    Text(
-                        String.format(lg.locale, "%s : %+.1f · %s : %+.1f", ville.nom, local, nomPays, hausseNationale),
-                        fontSize = 13.sp
-                    )
+                    val national = hausse { france?.get(it.annee) ?: 0.0 }
+                    Text(String.format(lg.locale, "%s : %+.1f · %s : %+.1f", ville.nom, local, nomPays, national), fontSize = 13.sp)
                     Text(lg.t(when {
-                        local - hausseNationale > 1 -> R.string.c_plus
-                        hausseNationale - local > 1 -> R.string.c_moins
+                        local - national > 1 -> R.string.c_plus
+                        national - local > 1 -> R.string.c_moins
                         else -> R.string.c_proche
                     }), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
-                Text(lg.t(R.string.c_methode), fontSize = 11.sp)
+                Text(lg.t(R.string.c_methode_pond), fontSize = 11.sp)
             } else if (station != null) Text(lg.t(R.string.c_france_absente), fontSize = 11.sp)
             Text(if (station != null) lg.t(if (pays == "FR") R.string.c_station else R.string.c_station_ghcn, station.substringAfter('|')) else lg.t(R.string.c_estimation), fontSize = 11.sp)
+        }
+    }
+    union?.let { u ->
+        val valeurs = groupes.map { g ->
+            val v = g.mapNotNull { u[it.annee] }
+            g.first().annee to if (v.isEmpty()) 0.0 else if (cumul) v.sum() else v.average()
+        }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("$nomPays · " + lg.t(if (cumul) R.string.c_jours_total else R.string.c_jours_an), fontWeight = FontWeight.Bold)
+                Barres(valeurs, groupes.map { it.last().annee }, emptyList(), pas, nomPays, nomPays, cumul, Bleu)
+                Text(lg.t(R.string.c_methode), fontSize = 11.sp)
+            }
         }
     }
     val record = annees.maxByOrNull { it.jours }!!
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
+            Text(lg.t(R.string.c_records), fontWeight = FontWeight.Bold)
             if (record.jours == 0) Text(lg.t(R.string.c_aucune))
             else {
-                Chiffre(lg.t(R.string.c_total), "${annees.sumOf { it.jours }} / ${annees.sumOf { it.episodes }}")
-                Chiffre(lg.t(R.string.c_plus_longue), "${annees.maxOf { it.plusLongue }}")
-                Chiffre(lg.t(R.string.c_annee_record), "${record.annee} (${record.jours})")
-                annees.mapNotNull { it.tmaxRecord }.maxOrNull()?.let { Chiffre(lg.t(R.string.c_tmax), r.tempTxt(it)) }
+                Chiffre(lg.t(R.string.c_total), "${annees.sumOf { it.jours }}", Orange,
+                    "${annees.sumOf { it.episodes }}")
+                Chiffre(lg.t(R.string.c_plus_longue), "${annees.maxOf { it.plusLongue }}", Bleu)
+                Chiffre(lg.t(R.string.c_annee_record), "${record.annee} (${record.jours})", Orange)
+                annees.mapNotNull { it.tmaxRecord }.maxOrNull()
+                    ?.let { Chiffre(lg.t(R.string.c_tmax), r.tempTxt(it), Bleu) }
             }
         }
     }
@@ -195,10 +233,14 @@ private fun Seuil(nom: Int, valeur: Int, min: Int, max: Int, r: Reglages, choisi
 }
 
 @Composable
-private fun Chiffre(libelle: String, valeur: String) {
+private fun Chiffre(libelle: String, valeur: String, couleur: Color, seconde: String? = null) {
     Row(Modifier.fillMaxWidth()) {
         Text(libelle, Modifier.weight(1f), fontSize = 14.sp)
-        Text(valeur, color = Orange, fontWeight = FontWeight.Bold)
+        Text(valeur, color = couleur, fontWeight = FontWeight.Bold)
+        if (seconde != null) {
+            Text(" / ")
+            Text(seconde, color = Bleu, fontWeight = FontWeight.Bold)
+        }
     }
 }
 
@@ -219,6 +261,7 @@ private fun Choix(annees: List<AnneeCanicule>, i: Int, changer: (Int) -> Unit) {
 @Composable
 private fun Barres(
     barres: List<Pair<Int, Double>>, fins: List<Int>, france: List<Double?>, pas: Int, nom: String, nomPays: String, cumul: Boolean,
+    couleur: Color = Orange,
 ) {
     val lg = LocalLangue.current
     val gris = MaterialTheme.colorScheme.onSurfaceVariant
@@ -231,10 +274,10 @@ private fun Barres(
         val (an, v) = barres[choisi]
         val periode = if (pas == 1) "$an" else "$an-${fins[choisi]}"
         val format = if (pas == 1 || cumul) "%.0f" else "%.1f"
-        Text("$periode · $nom : ${String.format(lg.locale, format, v)}", color = Orange,
+        Text("$periode · $nom : ${String.format(lg.locale, format, v)}", color = couleur,
             fontSize = 14.sp, fontWeight = FontWeight.Bold)
         france.getOrNull(choisi)?.let {
-            Text("$periode · $nomPays : ${String.format(lg.locale, "%.1f", it)}", color = Bleu,
+            Text("$periode · $nomPays : ${String.format(lg.locale, if (cumul) "%.0f" else "%.1f", it)}", color = Bleu,
                 fontSize = 14.sp, fontWeight = FontWeight.Bold)
         }
     }
@@ -263,7 +306,7 @@ private fun Barres(
             if (i == choisi) drawRect(gris.copy(alpha = .18f), Offset(x, sommet), Size(large, base - sommet))
             val pays = france.getOrNull(i)
             val epaisseur = if (pays == null) .7f else .38f
-            drawRect(Orange, Offset(x + large * .1f, y(v)), Size(large * epaisseur, base - y(v)))
+            drawRect(couleur, Offset(x + large * .1f, y(v)), Size(large * epaisseur, base - y(v)))
             if (pays != null) drawRect(Bleu, Offset(x + large * .52f, y(pays)), Size(large * .38f, base - y(pays)))
             if (pas > 1 && v > 0 && pays == null) {
                 val t = mesure.measure(String.format(lg.locale, if (cumul) "%.0f" else "%.1f", v), style)

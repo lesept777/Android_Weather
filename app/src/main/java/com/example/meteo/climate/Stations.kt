@@ -42,8 +42,9 @@ object Stations {
     }
 
     /** Jours de canicule par an dans le pays (code ISO) ; null si le fichier manque. */
-    fun national(dossier: File, pays: String, jour: Int, nuit: Int): Map<Int, Double>? =
-        fichier(dossier, if (pays == "FR") "national.csv" else "national_$pays.csv").readLines()
+    /** [type] : « moy » (moyenne pondérée) ou « jours » (au moins une station). */
+    fun national(dossier: File, pays: String, jour: Int, nuit: Int, type: String): Map<Int, Double>? =
+        fichier(dossier, if (pays == "FR") "national2_$type.csv" else "national2_${type}_$pays.csv").readLines()
             .firstOrNull { it.startsWith("$jour;$nuit;") }
             ?.substringAfterLast(";")?.split(",")
             ?.associate { it.substringBefore(":").toInt() to it.substringAfter(":").toDouble() }

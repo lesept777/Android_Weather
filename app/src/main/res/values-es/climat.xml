@@ -48,7 +48,7 @@
     <string name="c_plus">"Aumento local mayor que el nacional"</string>
     <string name="c_moins">"Aumento local menor que el nacional"</string>
     <string name="c_proche">"Aumento local similar al nacional"</string>
-    <string name="c_methode">"Cambio entre los 10 primeros y últimos años, días por año, según las estaciones del país."</string>
+    <string name="c_methode">"Días en que al menos una estación del país supera ambos umbrales. No comparable directamente con una sola ciudad."</string>
     <string name="c_france_absente">"No hay curva nacional para este país"</string>
     <string name="l_nouvelle">"Luna nueva"</string>
     <string name="l_premier_croissant">"Luna creciente"</string>
@@ -68,4 +68,11 @@
     <string name="c_moyenne_an">"Media anual"</string>
     <string name="c_total_periode">"Total del periodo"</string>
     <string name="c_station_ghcn">"Mediciones NOAA GHCN-Daily, estación %1$s. Series no homogeneizadas."</string>
+    <string name="c_seuils">"Umbrales"</string>
+    <string name="c_records">"Días, episodios y récords"</string>
+    <string name="c_regle">"Un día cuenta si la máxima Y la mínima de ese día alcanzan los umbrales."</string>
+    <string name="c_methode_pond">"Azul: media ponderada por población de los departamentos (fuera de Francia, por zona geográfica)."</string>
+    <string name="c_info_titre">"Cómo se calculan las olas de calor"</string>
+    <string name="c_info_texte">"Día de ola de calor: la máxima Y la mínima del mismo día alcanzan los umbrales elegidos.\n\nEpisodio: días consecutivos de ola de calor (un día aislado cuenta como un episodio).\n\nAños: los últimos 50 con la temporada de mayo a septiembre casi completa (145 días de 153).\n\nPeriodos: grupos de 5 o 10 años. Media anual: total dividido por el número de años. Total: suma de días del periodo.\n\nCiudad (naranja): estación más cercana, a 50 km como máximo (Météo-France en Francia, NOAA GHCN-Daily en otros países). Si no, estimación ERA5-Land, que puede subestimar las olas de calor.\n\nPaís ponderado (azul): media de las estaciones de cada departamento, ponderada por población. Fuera de Francia: zonas de 2 grados con igual peso. Totales redondeados.\n\nPaís sin ponderar (segundo gráfico): un día cuenta si al menos una estación supera ambos umbrales. No comparable con una sola ciudad.\n\nEstaciones: activas, con al menos 40 años de 50. Fuera de Francia, las curvas nacionales requieren 10 estaciones.\n\nAumento: media de los 10 últimos años menos la de los 10 primeros. Es similar al país si la diferencia es de un día por año como máximo."</string>
+    <string name="c_fermer">"Cerrar"</string>
 </resources>

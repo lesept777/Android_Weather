@@ -1,9 +1,9 @@
 """Stations hors de France (NOAA GHCN-Daily) : une par case de 0,5 degré, et courbes nationales."""
 import csv, gzip, io, math, os, sys, time, urllib.request
-from collections import Counter, defaultdict
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
-from preparer_stations import candidats, complet
+from preparer_stations import complet, ecrire_national, masques
 
 BASE = "https://www.ncei.noaa.gov/pub/data/ghcn/daily/"
 # code GHCN (FIPS) -> code ISO
@@ -11,7 +11,6 @@ PAYS = dict(p.split(":") for p in (
     "US:US CH:CN AL:AL AU:AT BE:BE BK:BA BO:BY BU:BG CY:CY DA:DK EI:IE EN:EE EZ:CZ FI:FI GM:DE GR:GR "
     "HR:HR HU:HU IC:IS IT:IT LG:LV LH:LT LO:SK LU:LU MD:MD MJ:ME MK:MK MT:MT NL:NL NO:NO PL:PL PO:PT "
     "RI:RS RO:RO SI:SI SP:ES SW:SE SZ:CH UK:GB UP:UA").split())
-SEUILS = [(j, n) for j in range(30, 41) for n in range(15, 26)]
 
 def lire(nom):
     for essai in range(3):
@@ -45,27 +44,8 @@ def meilleure(groupe, sortie, annees):
             continue
         with gzip.open(os.path.join(sortie, ident + ".csv.gz"), "wt") as f:
             f.writelines(f"{d},{x},{m}\n" for d, (x, m) in sorted(obs.items()))
-        cand, table = candidats(obs, complets), {}
-        for j, n in SEUILS:
-            jours = {d for x, m, fen in cand if x >= 3 * j - 1e-9 and m >= 3 * n - 1e-9 for d in fen}
-            table[j, n] = Counter(d.year for d in jours)
-        return [ident, nom, lat, lon, PAYS[ident[:2]]], complets, table
+        return [ident, nom, lat, lon, PAYS[ident[:2]]], masques(obs, complets), complets
     return None
-
-def national(sortie, pays, stations, annees):
-    """Moyenne par case de 2 degrés, puis moyenne des cases."""
-    with open(os.path.join(sortie, f"national_{pays}.csv"), "w") as f:
-        for seuil in SEUILS:
-            valeurs = []
-            for an in annees:
-                cases = defaultdict(list)
-                for (_, _, lat, lon, _), complets, table in stations:
-                    if an in complets:
-                        cases[math.floor(lat / 2), math.floor(lon / 2)].append(table[seuil][an])
-                if cases:
-                    moyenne = sum(sum(v) / len(v) for v in cases.values()) / len(cases)
-                    valeurs.append(f"{an}:{moyenne:.3f}")
-            f.write(f"{seuil[0]};{seuil[1]};{','.join(valeurs)}\n")
 
 def main(sortie):
     os.makedirs(sortie, exist_ok=True)
@@ -93,7 +73,10 @@ def main(sortie):
         par_pays[r[0][4]].append(r)
     for pays, stations in par_pays.items():
         if len(stations) >= 10:
-            national(sortie, pays, stations, annees)
+            cases2 = defaultdict(list)    # cases de 2 degrés, à poids égal
+            for (_, _, lat, lon, _), jours, complets in stations:
+                cases2[math.floor(lat / 2), math.floor(lon / 2)].append((jours, complets))
+            ecrire_national(sortie, f"_{pays}", cases2, {c: 1 for c in cases2}, annees)
         print(pays, len(stations), "stations")
     with open(os.path.join(sortie, "index_ghcn.csv"), "w", encoding="utf-8", newline="") as f:
         csv.writer(f, delimiter=";").writerows(r[0] for r in retenues)

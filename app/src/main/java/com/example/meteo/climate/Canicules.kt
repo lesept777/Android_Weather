@@ -14,26 +14,14 @@ data class AnneeCanicule(
 /** Moyenne annuelle de jours de canicule sur une période. */
 data class Periode(val debut: Int, val fin: Int, val jours: Double)
 
-/**
- * Canicule : moyennes sur 3 jours consécutifs des minimales ET des maximales
- * au moins égales aux seuils. Les 3 jours de la fenêtre sont comptés.
- */
+/** Jour de canicule : la maximale ET la minimale du jour atteignent les seuils. */
 object Canicules {
     const val SEUIL_JOUR = 35.0
     const val SEUIL_NUIT = 20.0
 
     fun joursCaniculaires(data: Map<LocalDate, Jour>, seuilJour: Double = SEUIL_JOUR,
                           seuilNuit: Double = SEUIL_NUIT): Set<LocalDate> {
-        val marques = sortedSetOf<LocalDate>()
-        for (d in data.keys) {
-            val fenetre = (0L..2L).map { d.plusDays(it) }
-            val jours = fenetre.mapNotNull { data[it] }
-            // une journée manquante interrompt la fenêtre
-            if (jours.size == 3 && jours.sumOf { it.tmax } >= 3 * seuilJour - 1e-9 &&
-                jours.sumOf { it.tmin } >= 3 * seuilNuit - 1e-9
-            ) marques.addAll(fenetre)
-        }
-        return marques
+        return data.filterValues { it.tmax >= seuilJour - 1e-9 && it.tmin >= seuilNuit - 1e-9 }.keys
     }
 
     /** Les [duree] dernières années complètes (saison chaude complète). */

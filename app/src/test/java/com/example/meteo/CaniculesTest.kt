@@ -17,12 +17,12 @@ class CaniculesTest {
     @Test fun nuitsFraiches() =
         assertEquals(0, Canicules.joursCaniculaires(serie(38.0 to 18.0, 38.0 to 18.0, 38.0 to 18.0)).size)
 
-    @Test fun moyenneSurTroisJours() =
-        assertEquals(3, Canicules.joursCaniculaires(serie(34.0 to 21.0, 37.0 to 19.0, 34.0 to 20.0)).size)
+    @Test fun chaqueJourSepare() =
+        assertEquals(1, Canicules.joursCaniculaires(serie(34.0 to 21.0, 37.0 to 19.0, 36.0 to 20.0)).size)
 
     @Test fun jourManquant() {
         val s = serie(36.0 to 22.0, 36.0 to 22.0, 36.0 to 22.0) - debut.plusDays(1)
-        assertEquals(0, Canicules.joursCaniculaires(s).size)
+        assertEquals(2, Canicules.joursCaniculaires(s).size)
     }
 
     @Test fun annuelEtPeriodes() {
