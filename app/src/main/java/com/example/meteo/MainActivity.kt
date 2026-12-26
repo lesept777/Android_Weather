@@ -31,6 +31,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
@@ -95,10 +97,9 @@ class MainActivity : ComponentActivity() {
                     LocalLangue provides etat.reglages.langue,
                     LocalTextStyle provides LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
                 ) {
-                    // Splash SkyPulse : affiché seulement s'il n'y a pas encore de météo (premier lancement
-                    // ou aucune donnée enregistrée), 1,2 s au minimum, 10 s au maximum.
+                    // Splash à chaque lancement, jusqu'à l'écran météo : 1,2 s au minimum, 10 s au maximum.
                     val debut = remember { SystemClock.elapsedRealtime() }
-                    var splash by remember { mutableStateOf(vm.state.value.weather == null) }
+                    var splash by rememberSaveable { mutableStateOf(true) }
                     val pret = etat.weather != null || etat.erreur != null
                     LaunchedEffect(pret) {
                         if (pret && splash) {
@@ -131,7 +132,16 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                         }) { marges ->
-                            Box(Modifier.padding(marges).consumeWindowInsets(marges)) {
+                            Box(Modifier.fillMaxSize().padding(marges).consumeWindowInsets(marges).pointerInput(Unit) {
+                                var trajet = 0f
+                                detectHorizontalDragGestures(
+                                    onDragStart = { trajet = 0f },
+                                    onDragEnd = {
+                                        if (trajet < -80.dp.toPx()) onglet = 1
+                                        else if (trajet > 80.dp.toPx()) onglet = 0
+                                    }
+                                ) { _, dx -> trajet += dx }
+                            }) {
                                 if (onglet == 0) WeatherScreen(vm)
                                 else ClimatScreen(etat.ville, etat.reglages, etat.weather?.fuseau ?: "")
                             }

@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.meteo.R
+import androidx.compose.foundation.horizontalScroll
 import kotlin.math.roundToInt
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -81,14 +82,18 @@ fun ClimatScreen(ville: Ville, reglages: Reglages, fuseau: String) {
         }
         // laisse voir le fond
         androidx.compose.foundation.layout.Spacer(Modifier.height(36.dp))
-        BoutonEvenements()
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(R.string.c_jours, R.string.c_annee, R.string.c_canicules).forEachIndexed { i, nom ->
-                FilterChip(vue == i, { vue = i }, { Text(lg.t(nom)) })
-            }
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            listOf(R.string.c_jours, R.string.c_annee, R.string.c_canicules, R.string.e_evenements)
+                .forEachIndexed { i, nom ->
+                    FilterChip(vue == i, { vue = i }, { Text(lg.t(nom), fontSize = 12.sp, maxLines = 1) })
+                }
         }
         val b = etat.bilan.takeIf { etat.cle == ville.cle }
-        if (b != null && vue == 2) CarteCanicules(b.canicules, reglages, b.station, ville)
+        if (vue == 3) Evenements()
+        else if (b != null && vue == 2) CarteCanicules(b.canicules, reglages, b.station, ville)
         else if (b != null) Resultats(b, vue == 1, reglages)
         else if (etat.erreur) {
             Text(lg.t(R.string.climat_erreur))

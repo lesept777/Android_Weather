@@ -3,7 +3,7 @@ import csv, gzip, io, math, os, sys, time, urllib.request
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
-from preparer_stations import complet, ecrire_national, masques
+from preparer_stations import complet, ecrire_national, extremes, masques
 
 BASE = "https://www.ncei.noaa.gov/pub/data/ghcn/daily/"
 # code GHCN (FIPS) -> code ISO
@@ -44,7 +44,7 @@ def meilleure(groupe, sortie, annees):
             continue
         with gzip.open(os.path.join(sortie, ident + ".csv.gz"), "wt") as f:
             f.writelines(f"{d},{x},{m}\n" for d, (x, m) in sorted(obs.items()))
-        return [ident, nom, lat, lon, PAYS[ident[:2]]], masques(obs, complets), complets
+        return [ident, nom, lat, lon, PAYS[ident[:2]]], masques(obs, complets), complets, extremes(obs, complets)
     return None
 
 def main(sortie):
@@ -74,8 +74,8 @@ def main(sortie):
     for pays, stations in par_pays.items():
         if len(stations) >= 10:
             cases2 = defaultdict(list)    # cases de 2 degrés, à poids égal
-            for (_, _, lat, lon, _), jours, complets in stations:
-                cases2[math.floor(lat / 2), math.floor(lon / 2)].append((jours, complets))
+            for (_, _, lat, lon, _), jours, complets, ext in stations:
+                cases2[math.floor(lat / 2), math.floor(lon / 2)].append((jours, complets, ext))
             ecrire_national(sortie, f"_{pays}", cases2, {c: 1 for c in cases2}, annees)
         print(pays, len(stations), "stations")
     with open(os.path.join(sortie, "index_ghcn.csv"), "w", encoding="utf-8", newline="") as f:

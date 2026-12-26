@@ -76,9 +76,7 @@ fun CarteLune(ville: Ville, fuseau: String) {
                     Texte(lg.t(noms[(e.phase * 8).roundToInt() % 8]), FontWeight.Medium)
                     Texte(lg.t(R.string.l_eclairee) + " : ${(e.eclairee * 100).roundToInt()} %")
                     Texte(lg.t(R.string.l_age) + " : " + String.format(lg.locale, "%.1f", e.phase * 29.53))
-                    Texte("${(e.distanceKm / 1000).roundToInt()} 000 km")
-                    Texte(lg.t(R.string.l_prochaine_pleine) + " : " + pleine.atZone(zone).format(date))
-                    Texte(lg.t(R.string.l_prochaine_nouvelle) + " : " + nouvelle.atZone(zone).format(date))
+                    Texte(lg.t(R.string.l_distance) + " : ${(e.distanceKm / 1000).roundToInt()} 000 km")
                 }
                 DessinLune(e.phase, ville.lat < 0)
             }
@@ -111,6 +109,8 @@ fun CarteLune(ville: Ville, fuseau: String) {
                     Texte(heureDe(coucher))
                 }
             }
+            Texte(lg.t(R.string.l_prochaine_pleine) + " : " + pleine.atZone(zone).format(date))
+            Texte(lg.t(R.string.l_prochaine_nouvelle) + " : " + nouvelle.atZone(zone).format(date))
         }
     }
 }

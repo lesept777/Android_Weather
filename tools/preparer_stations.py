@@ -22,6 +22,10 @@ def masques(obs, annees):
             res[d] = MASQUES[a][b]
     return res
 
+def extremes(obs, annees):
+    """Jours assez chauds pour au moins un des seuils les plus bas."""
+    return {d: v for d, v in obs.items() if (v[0] >= 30 or v[1] >= 15) and d.year in annees}
+
 def ecrire(chemin, annees, valeur):
     with open(chemin, "w") as f:
         for i, (jour, nuit) in enumerate(SEUILS):
@@ -29,14 +33,22 @@ def ecrire(chemin, annees, valeur):
 
 def ecrire_national(sortie, suffixe, groupes, poids, annees):
     """Deux fichiers : moyenne pondérée des groupes, et jours où au moins une station dépasse."""
-    stations = [s for l in groupes.values() for s in l]
+    complet_un = [s for l in groupes.values() for s in l]
+    maxi = {}    # par jour : plus haute maximale et plus haute minimale du pays
+    for _, complets, ext in complet_un:
+        for d, (x, n) in ext.items():
+            a, b = maxi.get(d, (-99, -99))
+            maxi[d] = (max(a, x), max(b, n))
+    histo = Counter((d.year, max(0, min(11, int(x + 1e-6) - 29)), max(0, min(11, int(n + 1e-6) - 14)))
+                    for d, (x, n) in maxi.items())
+    stations = [(j, c) for j, c, _ in complet_un]
     couvertes = sorted(set().union(*(c for _, c in stations)) & set(annees))
     pays = {}
     for jours, _ in stations:
         for d, m in jours.items():
             pays[d] = pays.get(d, 0) | m
     union = Counter((d.year, m) for d, m in pays.items())
-    tables = {g: [(Counter((d.year, m) for d, m in j.items()), c) for j, c in l] for g, l in groupes.items()}
+    tables = {g: [(Counter((d.year, m) for d, m in j.items()), c) for j, c, _ in l] for g, l in groupes.items()}
 
     def compte(h, i, an):
         return sum(n for (a, m), n in h.items() if a == an and m >> i & 1)
@@ -52,6 +64,11 @@ def ecrire_national(sortie, suffixe, groupes, poids, annees):
 
     ecrire(os.path.join(sortie, f"national2_moy{suffixe}.csv"), couvertes, moyenne)
     ecrire(os.path.join(sortie, f"national2_jours{suffixe}.csv"), couvertes, lambda i, an: compte(union, i, an))
+
+    def un_seuil(i, an):
+        return sum(k for (y, a, b), k in histo.items() if y == an and (a > i // 11 or b > i % 11))
+
+    ecrire(os.path.join(sortie, f"national2_un{suffixe}.csv"), couvertes, un_seuil)
 
 def population(dep):
     url = f"https://geo.api.gouv.fr/departements/{dep}/communes?fields=population"
@@ -78,7 +95,7 @@ def main(sortie):
                 f.writelines(f"{d},{x},{m}\n" for d, (x, m) in sorted(obs.items()))
             index.append([ident, nom, lat, lon])
             complets = {a for a in annees if complet(obs, a)}
-            deps.setdefault(dep, []).append((masques(obs, complets), complets))
+            deps.setdefault(dep, []).append((masques(obs, complets), complets, extremes(obs, complets)))
     if len(index) < 50:
         raise SystemExit(f"Seulement {len(index)} stations : publication annulée.")
     with open(os.path.join(sortie, "index.csv"), "w", encoding="utf-8", newline="") as f:

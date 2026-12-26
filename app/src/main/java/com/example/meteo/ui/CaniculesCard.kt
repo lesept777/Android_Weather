@@ -40,6 +40,7 @@ import kotlin.math.ceil
 
 private val Orange = Color(0xFFE4A64A)
 private val Bleu = Color(0xFF3C9BD6)
+private val Jaune = Color(0xFFF2C12E)
 
 /** Canicules locales : jours par an, ou moyennes par 5 et 10 ans. */
 @Composable
@@ -53,8 +54,8 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
         Column(Modifier.padding(12.dp)) {
             Text(lg.t(R.string.c_seuils), fontWeight = FontWeight.Bold)
             Text(lg.t(R.string.c_regle), fontSize = 12.sp)
-            Seuil(R.string.c_seuil_jour, jour, 30, 40, r) { jour = it; prefs.edit().putInt("jour", it).apply() }
-            Seuil(R.string.c_seuil_nuit, nuit, 15, 25, r) { nuit = it; prefs.edit().putInt("nuit", it).apply() }
+            Seuil(R.string.c_seuil_jour, jour, 30, 40, r, Jaune) { jour = it; prefs.edit().putInt("jour", it).apply() }
+            Seuil(R.string.c_seuil_nuit, nuit, 15, 25, r, Bleu) { nuit = it; prefs.edit().putInt("nuit", it).apply() }
         }
     }
     val quotidien by produceState<Map<LocalDate, Jour>?>(null, ville.cle, station) {
@@ -99,6 +100,12 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
         value = null
         value = if (station == null) null else withContext(Dispatchers.IO) {
             runCatching { Stations.national(File(contexte.filesDir, "climat"), pays, jour, nuit, "jours") }.getOrNull()
+        }
+    }
+    val unSeuil by produceState<Map<Int, Double>?>(null, station, jour, nuit) {
+        value = null
+        value = if (station == null) null else withContext(Dispatchers.IO) {
+            runCatching { Stations.national(File(contexte.filesDir, "climat"), pays, jour, nuit, "un") }.getOrNull()
         }
     }
     val groupes = annees.drop(annees.size % pas).chunked(pas)
@@ -152,6 +159,11 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
                     val local = hausse { it.jours.toDouble() }
                     val national = hausse { france?.get(it.annee) ?: 0.0 }
                     Text(String.format(lg.locale, "%s : %+.1f · %s : %+.1f", ville.nom, local, nomPays, national), fontSize = 13.sp)
+                    Text(
+                        lg.t(R.string.c_hausse_ref, communes.takeLast(10).first().annee, communes.last().annee,
+                            communes.first().annee, communes.take(10).last().annee),
+                        fontSize = 11.sp
+                    )
                     Text(lg.t(when {
                         local - national > 1 -> R.string.c_plus
                         national - local > 1 -> R.string.c_moins
@@ -171,7 +183,14 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("$nomPays · " + lg.t(if (cumul) R.string.c_jours_total else R.string.c_jours_an), fontWeight = FontWeight.Bold)
-                Barres(valeurs, groupes.map { it.last().annee }, emptyList(), pas, nomPays, nomPays, cumul, Bleu,
+                val auMoinsUn = groupes.map { g ->
+                    val v = g.mapNotNull { unSeuil?.get(it.annee) }
+                    if (v.isEmpty()) null else if (cumul) v.sum() else v.average()
+                }
+                Text("■ " + lg.t(R.string.c_deux), color = Orange, fontSize = 12.sp)
+                if (unSeuil != null) Text("■ " + lg.t(R.string.c_un), color = Bleu, fontSize = 12.sp)
+                Barres(valeurs, groupes.map { it.last().annee }, auMoinsUn, pas,
+                    lg.t(R.string.c_deux), lg.t(R.string.c_un), cumul, Orange,
                     choisi = choisi, choisir = { choisi = it })
                 Text(lg.t(R.string.c_methode), fontSize = 11.sp)
             }
@@ -226,7 +245,7 @@ private fun Records(periode: String, annees: List<AnneeCanicule>, r: Reglages) {
 }
 
 @Composable
-private fun Seuil(nom: Int, valeur: Int, min: Int, max: Int, r: Reglages, choisir: (Int) -> Unit) {
+private fun Seuil(nom: Int, valeur: Int, min: Int, max: Int, r: Reglages, couleur: Color, choisir: (Int) -> Unit) {
     val lg = LocalLangue.current
     var position by remember { mutableStateOf(valeur.toFloat()) }
     val valider by rememberUpdatedState(choisir)
@@ -251,8 +270,8 @@ private fun Seuil(nom: Int, valeur: Int, min: Int, max: Int, r: Reglages, choisi
         val milieu = size.height / 2
         val x = rayon + (size.width - 2 * rayon) * (position.roundToInt() - min) / (max - min)
         drawLine(rail, Offset(rayon, milieu), Offset(size.width - rayon, milieu), 3.dp.toPx())
-        drawLine(Bleu, Offset(rayon, milieu), Offset(x, milieu), 3.dp.toPx())
-        drawCircle(Bleu, rayon, Offset(x, milieu))
+        drawLine(couleur, Offset(rayon, milieu), Offset(x, milieu), 3.dp.toPx())
+        drawCircle(couleur, rayon, Offset(x, milieu))
     }
 }
 
