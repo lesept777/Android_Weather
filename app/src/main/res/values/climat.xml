@@ -48,8 +48,8 @@
     <string name="c_plus">"Hausse locale supérieure à celle du pays"</string>
     <string name="c_moins">"Hausse locale inférieure à celle du pays"</string>
     <string name="c_proche">"Hausse locale proche de celle du pays"</string>
-    <string name="c_methode">"Variation entre les 10 premières et 10 dernières années, en jours par an. France : stations Météo-France, départements pondérés par la population."</string>
-    <string name="c_france_absente">"Données France pas encore publiées (workflow des stations à relancer)"</string>
+    <string name="c_methode">"Variation entre les 10 premières et 10 dernières années, en jours par an, d’après les stations du pays."</string>
+    <string name="c_france_absente">"Pas de courbe nationale disponible pour ce pays"</string>
     <string name="l_nouvelle">"Nouvelle lune"</string>
     <string name="l_premier_croissant">"Premier croissant"</string>
     <string name="l_premier_quartier">"Premier quartier"</string>
@@ -64,4 +64,8 @@
     <string name="l_coucher">"Coucher"</string>
     <string name="l_prochaine_pleine">"Prochaine pleine lune"</string>
     <string name="l_prochaine_nouvelle">"Prochaine nouvelle lune"</string>
+    <string name="c_jours_total">"Jours de canicule au total"</string>
+    <string name="c_moyenne_an">"Moyenne par an"</string>
+    <string name="c_total_periode">"Total sur la période"</string>
+    <string name="c_station_ghcn">"Mesures NOAA GHCN-Daily, station %1$s. Séries non homogénéisées."</string>
 </resources>

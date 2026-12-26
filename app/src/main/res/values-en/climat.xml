@@ -48,8 +48,8 @@
     <string name="c_plus">"Local increase above the national one"</string>
     <string name="c_moins">"Local increase below the national one"</string>
     <string name="c_proche">"Local increase close to the national one"</string>
-    <string name="c_methode">"Change between the first and last 10 years, days per year. France: Météo-France stations, population-weighted departments."</string>
-    <string name="c_france_absente">"National data not published yet (run the stations workflow again)"</string>
+    <string name="c_methode">"Change between the first and last 10 years, days per year, from stations in the country."</string>
+    <string name="c_france_absente">"No national curve available for this country"</string>
     <string name="l_nouvelle">"New moon"</string>
     <string name="l_premier_croissant">"Waxing crescent"</string>
     <string name="l_premier_quartier">"First quarter"</string>
@@ -64,4 +64,8 @@
     <string name="l_coucher">"Moonset"</string>
     <string name="l_prochaine_pleine">"Next full moon"</string>
     <string name="l_prochaine_nouvelle">"Next new moon"</string>
+    <string name="c_jours_total">"Total heatwave days"</string>
+    <string name="c_moyenne_an">"Yearly average"</string>
+    <string name="c_total_periode">"Period total"</string>
+    <string name="c_station_ghcn">"NOAA GHCN-Daily measurements, station %1$s. Records are not homogenised."</string>
 </resources>

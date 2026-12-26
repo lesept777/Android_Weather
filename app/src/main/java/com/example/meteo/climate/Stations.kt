@@ -8,7 +8,7 @@ import java.time.LocalDate
 import java.util.zip.GZIPInputStream
 import kotlin.math.*
 
-/** Températures mesurées par la station Météo-France la plus proche (50 km au plus). */
+/** Températures mesurées par la station la plus proche (50 km au plus). */
 object Stations {
     class Resultat(val libelle: String, val data: Map<LocalDate, Jour>)
 
@@ -41,25 +41,32 @@ object Stations {
         return 6371 * sqrt(x * x + y * y)
     }
 
-    /** Jours de canicule par an en France pour ces seuils ; null si le fichier manque. */
-    fun national(dossier: File, jour: Int, nuit: Int): Map<Int, Double>? =
-        fichier(dossier, "national.csv").readLines()
+    /** Jours de canicule par an dans le pays (code ISO) ; null si le fichier manque. */
+    fun national(dossier: File, pays: String, jour: Int, nuit: Int): Map<Int, Double>? =
+        fichier(dossier, if (pays == "FR") "national.csv" else "national_$pays.csv").readLines()
             .firstOrNull { it.startsWith("$jour;$nuit;") }
             ?.substringAfterLast(";")?.split(",")
             ?.associate { it.substringBefore(":").toInt() to it.substringAfter(":").toDouble() }
 
-    /** null hors couverture. À appeler hors du fil principal. */
-    fun proche(dossier: File, lat: Double, lon: Double): Resultat? {
-        val (champs, km) = fichier(dossier, "index.csv").readLines()
+    private fun plusProche(dossier: File, index: String, lat: Double, lon: Double) =
+        fichier(dossier, index).readLines()
             .map { it.split(";") }.filter { it.size >= 4 }
             .map { it to distance(lat, lon, it[2].toDouble(), it[3].toDouble()) }
-            .minByOrNull { it.second } ?: return null
-        if (km > 50) return null
+            .minByOrNull { it.second }?.takeIf { it.second <= 50 }
+
+    /**
+     * Station à 50 km au plus, Météo-France en priorité ; null hors couverture.
+     * Le libellé est « PAYS|nom (distance) ». À appeler hors du fil principal.
+     */
+    fun proche(dossier: File, lat: Double, lon: Double): Resultat? {
+        val (champs, km) = runCatching { plusProche(dossier, "index.csv", lat, lon) }.getOrNull()
+            ?: plusProche(dossier, "index_ghcn.csv", lat, lon)
+            ?: return null
         val data = GZIPInputStream(fichier(dossier, champs[0] + ".csv.gz").inputStream())
             .bufferedReader().useLines { lignes ->
                 lignes.map { it.split(",") }
                     .associate { LocalDate.parse(it[0]) to Jour(it[1].toDouble(), it[2].toDouble()) }
             }
-        return Resultat("${champs[1]} (${km.roundToInt()} km)", data)
+        return Resultat("${champs.getOrElse(4) { "FR" }}|${champs[1]} (${km.roundToInt()} km)", data)
     }
 }

@@ -36,12 +36,13 @@ object Canicules {
         return marques
     }
 
-    /** Les [duree] dernières années complètes (au plus 5 jours manquants). */
+    /** Les [duree] dernières années complètes (saison chaude complète). */
     fun annuel(data: Map<LocalDate, Jour>, duree: Int = 50, seuilJour: Double = SEUIL_JOUR,
                seuilNuit: Double = SEUIL_NUIT): List<AnneeCanicule> {
         val marques = joursCaniculaires(data, seuilJour, seuilNuit).groupBy { it.year }
-        return data.keys.groupingBy { it.year }.eachCount()
-            .filter { (an, n) -> n >= LocalDate.of(an, 12, 31).dayOfYear - 5 }
+        // saison chaude presque complète : 145 jours sur 153 de mai à septembre
+        return data.keys.filter { it.monthValue in 5..9 }.groupingBy { it.year }.eachCount()
+            .filter { (_, n) -> n >= 145 }
             .keys.sorted().takeLast(duree).map { an ->
                 val jours = marques[an].orEmpty().sorted()
                 var episodes = 0

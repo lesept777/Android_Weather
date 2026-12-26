@@ -48,8 +48,8 @@
     <string name="c_plus">"Aumento local mayor que el nacional"</string>
     <string name="c_moins">"Aumento local menor que el nacional"</string>
     <string name="c_proche">"Aumento local similar al nacional"</string>
-    <string name="c_methode">"Cambio entre los 10 primeros y últimos años, días por año. Francia: estaciones Météo-France, ponderadas por población."</string>
-    <string name="c_france_absente">"Datos nacionales aún no publicados"</string>
+    <string name="c_methode">"Cambio entre los 10 primeros y últimos años, días por año, según las estaciones del país."</string>
+    <string name="c_france_absente">"No hay curva nacional para este país"</string>
     <string name="l_nouvelle">"Luna nueva"</string>
     <string name="l_premier_croissant">"Luna creciente"</string>
     <string name="l_premier_quartier">"Cuarto creciente"</string>
@@ -64,4 +64,8 @@
     <string name="l_coucher">"Puesta"</string>
     <string name="l_prochaine_pleine">"Próxima luna llena"</string>
     <string name="l_prochaine_nouvelle">"Próxima luna nueva"</string>
+    <string name="c_jours_total">"Total de días de ola de calor"</string>
+    <string name="c_moyenne_an">"Media anual"</string>
+    <string name="c_total_periode">"Total del periodo"</string>
+    <string name="c_station_ghcn">"Mediciones NOAA GHCN-Daily, estación %1$s. Series no homogeneizadas."</string>
 </resources>

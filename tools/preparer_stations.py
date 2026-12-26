@@ -4,7 +4,8 @@ from datetime import date, timedelta
 from valider_canicules import lire_url, stations
 
 def complet(jours, an):
-    return sum(d.year == an for d in jours) >= 360
+    """Saison chaude presque complète : 145 jours sur 153 de mai à septembre."""
+    return sum(d.year == an and 5 <= d.month <= 9 for d in jours) >= 145
 
 def candidats(obs, annees):
     """Fenêtres de 3 jours assez chaudes pour au moins le seuil le plus bas."""

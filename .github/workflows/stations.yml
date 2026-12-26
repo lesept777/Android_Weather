@@ -17,6 +17,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: python tools/preparer_stations.py "$RUNNER_TEMP/donnees"
+      # un échec ici ne bloque pas la publication des stations françaises
+      - run: python tools/preparer_ghcn.py "$RUNNER_TEMP/donnees"
+        continue-on-error: true
       - name: Publier sur la branche donnees
         env:
           TOKEN: ${{ github.token }}
