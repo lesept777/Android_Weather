@@ -75,4 +75,11 @@
     <string name="c_info_titre">"How heatwaves are computed"</string>
     <string name="c_info_texte">"Heatwave day: both the maximum AND the minimum of the same day reach the thresholds set with the sliders.\n\nEpisode: run of consecutive heatwave days (a single day counts as one episode).\n\nYears: the last 50 with a nearly complete May to September season (145 days out of 153).\n\nPeriods: groups of 5 or 10 years. Yearly average: total divided by the number of years. Total: sum of days in the period.\n\nCity (orange): nearest station within 50 km (Météo-France in France, NOAA GHCN-Daily elsewhere). Otherwise an ERA5-Land estimate, which may underestimate heatwaves.\n\nWeighted country (blue): station average per department, then departments weighted by population. Outside France: 2-degree areas with equal weight. Totals are rounded.\n\nUnweighted country (second chart): a day counts if at least one station exceeds both thresholds. Not comparable to a single city.\n\nStations used: still active, with at least 40 years out of 50. Outside France, national curves need at least 10 stations.\n\nIncrease: average of the last 10 years minus that of the first 10. It is close to the country if the gap is at most one day per year."</string>
     <string name="c_fermer">"Close"</string>
+    <string name="e_evenements">"Events"</string>
+    <string name="e_incendies">"Wildfires · France"</string>
+    <string name="e_nombre">"Count"</string>
+    <string name="e_foret">"Forest (ha)"</string>
+    <string name="e_surface">"Total (ha)"</string>
+    <string name="e_source">"Source: BDIFF, Open Licence. 2006-2025."</string>
+    <string name="e_info">"Count: fires recorded in the year. Forest: forest area burnt. Total: all area burnt. 5 and 10 year views: yearly average or total. Fires also depend on human activity and prevention: a change is not due to climate alone."</string>
 </resources>

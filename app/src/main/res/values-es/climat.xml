@@ -75,4 +75,11 @@
     <string name="c_info_titre">"Cómo se calculan las olas de calor"</string>
     <string name="c_info_texte">"Día de ola de calor: la máxima Y la mínima del mismo día alcanzan los umbrales elegidos.\n\nEpisodio: días consecutivos de ola de calor (un día aislado cuenta como un episodio).\n\nAños: los últimos 50 con la temporada de mayo a septiembre casi completa (145 días de 153).\n\nPeriodos: grupos de 5 o 10 años. Media anual: total dividido por el número de años. Total: suma de días del periodo.\n\nCiudad (naranja): estación más cercana, a 50 km como máximo (Météo-France en Francia, NOAA GHCN-Daily en otros países). Si no, estimación ERA5-Land, que puede subestimar las olas de calor.\n\nPaís ponderado (azul): media de las estaciones de cada departamento, ponderada por población. Fuera de Francia: zonas de 2 grados con igual peso. Totales redondeados.\n\nPaís sin ponderar (segundo gráfico): un día cuenta si al menos una estación supera ambos umbrales. No comparable con una sola ciudad.\n\nEstaciones: activas, con al menos 40 años de 50. Fuera de Francia, las curvas nacionales requieren 10 estaciones.\n\nAumento: media de los 10 últimos años menos la de los 10 primeros. Es similar al país si la diferencia es de un día por año como máximo."</string>
     <string name="c_fermer">"Cerrar"</string>
+    <string name="e_evenements">"Eventos"</string>
+    <string name="e_incendies">"Incendios · Francia"</string>
+    <string name="e_nombre">"Número"</string>
+    <string name="e_foret">"Bosque (ha)"</string>
+    <string name="e_surface">"Total (ha)"</string>
+    <string name="e_source">"Fuente: BDIFF, Licencia Abierta. 2006-2025."</string>
+    <string name="e_info">"Número: incendios registrados en el año. Bosque: superficie forestal quemada. Total: toda la superficie recorrida. Vistas de 5 y 10 años: media anual o total. Los incendios también dependen de la actividad humana y la prevención."</string>
 </resources>

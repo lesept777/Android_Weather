@@ -75,4 +75,11 @@
     <string name="c_info_titre">"Comment sont calculées les canicules"</string>
     <string name="c_info_texte">"Jour de canicule : la maximale ET la minimale du même jour atteignent les seuils choisis avec les curseurs.\n\nÉpisode : suite de jours de canicule consécutifs (un jour isolé compte pour un épisode).\n\nAnnées : les 50 dernières dont la période de mai à septembre est presque complète (145 jours sur 153).\n\nPériodes : groupes de 5 ou 10 années. Moyenne par an : total divisé par le nombre d’années. Total : somme des jours de la période.\n\nVille (orange) : station la plus proche, à 50 km au plus (Météo-France en France, NOAA GHCN-Daily ailleurs). À défaut, estimation ERA5-Land, qui peut sous-estimer les canicules.\n\nPays pondéré (bleu) : moyenne des stations de chaque département, puis moyenne des départements selon leur population. Hors de France : zones de 2 degrés à poids égal. Total arrondi à l’entier.\n\nPays sans pondération (second graphe) : un jour compte si au moins une station dépasse les deux seuils. Il n’est pas comparable à une seule ville.\n\nStations retenues : encore actives, avec au moins 40 années sur 50. Hors de France, les courbes nationales demandent au moins 10 stations.\n\nHausse : moyenne des 10 dernières années moins celle des 10 premières. Elle est dite proche du pays si l’écart est d’un jour par an au plus."</string>
     <string name="c_fermer">"Fermer"</string>
+    <string name="e_evenements">"Événements"</string>
+    <string name="e_incendies">"Incendies · France"</string>
+    <string name="e_nombre">"Nombre"</string>
+    <string name="e_foret">"Forêt (ha)"</string>
+    <string name="e_surface">"Total (ha)"</string>
+    <string name="e_source">"Source : BDIFF, Licence Ouverte. 2006-2025."</string>
+    <string name="e_info">"Nombre : incendies recensés dans l’année. Forêt : surface de forêt brûlée. Total : toute la surface parcourue par le feu. Vues 5 et 10 ans : moyenne par an ou total. Les incendies dépendent aussi des activités humaines et de la prévention : une évolution n’est pas due au seul climat."</string>
 </resources>

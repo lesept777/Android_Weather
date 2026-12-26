@@ -50,3 +50,6 @@ Météo-France, données climatologiques quotidiennes, Licence Ouverte 2.0.
 
 ## Stations hors de France
 NOAA GHCN-Daily (vérifier les restrictions de certaines données nationales avant tout usage commercial).
+
+## Incendies
+BDIFF (bdiff.agriculture.gouv.fr), Licence Ouverte 2.0.

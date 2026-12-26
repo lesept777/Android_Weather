@@ -81,6 +81,7 @@ fun ClimatScreen(ville: Ville, reglages: Reglages, fuseau: String) {
         }
         // laisse voir le fond
         androidx.compose.foundation.layout.Spacer(Modifier.height(36.dp))
+        BoutonEvenements()
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(R.string.c_jours, R.string.c_annee, R.string.c_canicules).forEachIndexed { i, nom ->
                 FilterChip(vue == i, { vue = i }, { Text(lg.t(nom)) })
