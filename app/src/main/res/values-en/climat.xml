@@ -82,4 +82,5 @@
     <string name="e_surface">"Total (ha)"</string>
     <string name="e_source">"Source: BDIFF, Open Licence. 2006-2025."</string>
     <string name="e_info">"Count: fires recorded in the year. Forest: forest area burnt. Total: all area burnt. 5 and 10 year views: yearly average or total. Fires also depend on human activity and prevention: a change is not due to climate alone."</string>
+    <string name="c_toucher">"Tap a bar of the chart to see that period."</string>
 </resources>

@@ -83,6 +83,8 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
     }
     var pas by rememberSaveable { mutableStateOf(5) }
     var total by rememberSaveable { mutableStateOf(false) }
+    // colonne touchée ; oubliée quand on change de découpage
+    var choisi by remember(pas) { mutableStateOf(-1) }
     val cumul = total && pas > 1
     // « PAYS|station » ; les anciens résultats sans pays sont français
     val pays = station?.let { if ('|' in it) it.substringBefore('|') else "FR" } ?: ""
@@ -137,7 +139,8 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
                 },
                 confirmButton = { TextButton({ infos = false }) { Text(lg.t(R.string.c_fermer)) } }
             )
-            Barres(barres, groupes.map { it.last().annee }, nationales, pas, ville.nom, nomPays, cumul)
+            Barres(barres, groupes.map { it.last().annee }, nationales, pas, ville.nom, nomPays, cumul,
+                choisi = choisi, choisir = { choisi = it })
             if (france != null) {
                 Text("■ " + ville.nom, color = Orange, fontSize = 12.sp)
                 Text("■ " + nomPays, color = Bleu, fontSize = 12.sp)
@@ -168,23 +171,23 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("$nomPays · " + lg.t(if (cumul) R.string.c_jours_total else R.string.c_jours_an), fontWeight = FontWeight.Bold)
-                Barres(valeurs, groupes.map { it.last().annee }, emptyList(), pas, nomPays, nomPays, cumul, Bleu)
+                Barres(valeurs, groupes.map { it.last().annee }, emptyList(), pas, nomPays, nomPays, cumul, Bleu,
+                    choisi = choisi, choisir = { choisi = it })
                 Text(lg.t(R.string.c_methode), fontSize = 11.sp)
             }
         }
     }
-    val record = annees.maxByOrNull { it.jours }!!
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp)) {
-            Text(lg.t(R.string.c_records), fontWeight = FontWeight.Bold)
-            if (record.jours == 0) Text(lg.t(R.string.c_aucune))
-            else {
-                Chiffre(lg.t(R.string.c_total), "${annees.sumOf { it.jours }}", Orange,
-                    "${annees.sumOf { it.episodes }}")
-                Chiffre(lg.t(R.string.c_plus_longue), "${annees.maxOf { it.plusLongue }}", Bleu)
-                Chiffre(lg.t(R.string.c_annee_record), "${record.annee} (${record.jours})", Orange)
-                annees.mapNotNull { it.tmaxRecord }.maxOrNull()
-                    ?.let { Chiffre(lg.t(R.string.c_tmax), r.tempTxt(it), Bleu) }
+    Records("${annees.first().annee}-${annees.last().annee}", annees, r)
+    val selection = groupes.getOrNull(choisi)
+    if (selection != null) {
+        val debut = selection.first().annee
+        val fin = selection.last().annee
+        Records(if (debut == fin) "$debut" else "$debut-$fin", selection, r)
+    } else {
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp)) {
+                Text(lg.t(R.string.c_records), fontWeight = FontWeight.Bold)
+                Text(lg.t(R.string.c_toucher), fontSize = 14.sp)
             }
         }
     }
@@ -196,6 +199,27 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
                 Text(lg.t(R.string.c_comparer), fontWeight = FontWeight.Bold)
                 Choix(annees, a.coerceIn(0, annees.size - 10)) { a = it }
                 Choix(annees, b.coerceIn(0, annees.size - 10)) { b = it }
+            }
+        }
+    }
+}
+
+/** Jours, épisodes et records des années données. */
+@Composable
+private fun Records(periode: String, annees: List<AnneeCanicule>, r: Reglages) {
+    val lg = LocalLangue.current
+    val record = annees.maxByOrNull { it.jours } ?: return
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp)) {
+            Text(lg.t(R.string.c_records) + " · " + periode, fontWeight = FontWeight.Bold)
+            if (record.jours == 0) Text(lg.t(R.string.c_aucune))
+            else {
+                Chiffre(lg.t(R.string.c_total), "${annees.sumOf { it.jours }}", Orange,
+                    "${annees.sumOf { it.episodes }}")
+                Chiffre(lg.t(R.string.c_plus_longue), "${annees.maxOf { it.plusLongue }}", Bleu)
+                Chiffre(lg.t(R.string.c_annee_record), "${record.annee} (${record.jours})", Orange)
+                annees.mapNotNull { it.tmaxRecord }.maxOrNull()
+                    ?.let { Chiffre(lg.t(R.string.c_tmax), r.tempTxt(it), Bleu) }
             }
         }
     }
@@ -262,6 +286,7 @@ private fun Choix(annees: List<AnneeCanicule>, i: Int, changer: (Int) -> Unit) {
 private fun Barres(
     barres: List<Pair<Int, Double>>, fins: List<Int>, france: List<Double?>, pas: Int, nom: String, nomPays: String, cumul: Boolean,
     couleur: Color = Orange,
+    choisi: Int, choisir: (Int) -> Unit,
 ) {
     val lg = LocalLangue.current
     val gris = MaterialTheme.colorScheme.onSurfaceVariant
@@ -269,7 +294,9 @@ private fun Barres(
     val style = TextStyle(fontSize = 9.sp, color = gris)
     // échelle : au moins 4 jours, multiple de 4 pour des graduations entières
     val haut = (ceil(maxOf(barres.maxOf { it.second }, france.maxOfOrNull { it ?: 0.0 } ?: 0.0) / 4).toInt() * 4).coerceAtLeast(4)
-    var choisi by remember(barres) { mutableStateOf(-1) }
+    // le détecteur de toucher doit lire la sélection à jour
+    val courant by rememberUpdatedState(choisi)
+    val changer by rememberUpdatedState(choisir)
     if (choisi in barres.indices) {
         val (an, v) = barres[choisi]
         val periode = if (pas == 1) "$an" else "$an-${fins[choisi]}"
@@ -286,7 +313,7 @@ private fun Barres(
             val gauche = 22.dp.toPx()
             val i = ((p.x - gauche) / ((size.width - gauche) / barres.size)).toInt()
                 .coerceIn(0, barres.size - 1)
-            choisi = if (choisi == i) -1 else i
+            changer(if (courant == i) -1 else i)
         }
     }) {
         val gauche = 22.dp.toPx()

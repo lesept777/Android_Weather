@@ -82,4 +82,5 @@
     <string name="e_surface">"Total (ha)"</string>
     <string name="e_source">"Source : BDIFF, Licence Ouverte. 2006-2025."</string>
     <string name="e_info">"Nombre : incendies recensés dans l’année. Forêt : surface de forêt brûlée. Total : toute la surface parcourue par le feu. Vues 5 et 10 ans : moyenne par an ou total. Les incendies dépendent aussi des activités humaines et de la prévention : une évolution n’est pas due au seul climat."</string>
+    <string name="c_toucher">"Touche une colonne du graphe pour voir le détail de la période."</string>
 </resources>

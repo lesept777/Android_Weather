@@ -82,4 +82,5 @@
     <string name="e_surface">"Total (ha)"</string>
     <string name="e_source">"Fuente: BDIFF, Licencia Abierta. 2006-2025."</string>
     <string name="e_info">"Número: incendios registrados en el año. Bosque: superficie forestal quemada. Total: toda la superficie recorrida. Vistas de 5 y 10 años: media anual o total. Los incendios también dependen de la actividad humana y la prevención."</string>
+    <string name="c_toucher">"Toca una barra del gráfico para ver ese periodo."</string>
 </resources>
