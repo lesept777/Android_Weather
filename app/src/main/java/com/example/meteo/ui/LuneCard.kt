@@ -11,6 +11,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,34 +32,95 @@ fun CarteLune(ville: Ville, fuseau: String) {
     val jour = maintenant.atZone(zone).toLocalDate()
     val heure = maintenant.epochSecond / 3600
     val e = remember(heure) { Lune.etat(maintenant) }
-    val (lever, coucher) = remember(jour, ville.lat, ville.lon) { Lune.leverCoucher(jour, zone, ville.lat, ville.lon) }
+    val evenements = remember(jour, ville.lat, ville.lon) {
+        (-1L..2L).map { Lune.leverCoucher(jour.plusDays(it), zone, ville.lat, ville.lon) }
+    }
+    val levers = evenements.mapNotNull { it.first }.sorted()
+    val couchers = evenements.mapNotNull { it.second }.sorted()
+    val prochainCoucher = couchers.firstOrNull { it.isAfter(maintenant) }
+    val dernierLever = levers.lastOrNull { !it.isAfter(maintenant) }
+    // levée : le dernier lever est plus récent que le dernier coucher
+    val levee = dernierLever != null &&
+        couchers.none { it.isAfter(dernierLever) && !it.isAfter(maintenant) }
+    val lever = if (levee) dernierLever else levers.firstOrNull { it.isAfter(maintenant) }
+    val coucher = if (levee) prochainCoucher else couchers.firstOrNull { lever != null && it.isAfter(lever) }
+    val part = if (levee && lever != null && coucher != null)
+        (maintenant.epochSecond - lever.epochSecond).toFloat() / (coucher.epochSecond - lever.epochSecond) else null
     val pleine = remember(heure) { Lune.prochaine(maintenant, 0.5) }
     val nouvelle = remember(heure) { Lune.prochaine(maintenant, 0.0) }
     val h = DateTimeFormatter.ofPattern("HH:mm")
     val date = DateTimeFormatter.ofPattern("EEE d MMM", lg.locale)
-    fun heureDe(t: Instant?) = t?.atZone(zone)?.format(h) ?: "—"
+    // le jour est précisé quand l'événement n'est pas aujourd'hui
+    val court = DateTimeFormatter.ofPattern("EEE HH:mm", lg.locale)
+    fun heureDe(t: Instant?): String {
+        val z = t?.atZone(zone) ?: return "—"
+        return z.format(if (z.toLocalDate() == jour) h else court)
+    }
     // 8 phases, chacune centrée sur sa valeur exacte
     val noms = listOf(R.string.l_nouvelle, R.string.l_premier_croissant, R.string.l_premier_quartier,
         R.string.l_gibbeuse_croissante, R.string.l_pleine, R.string.l_gibbeuse_decroissante,
         R.string.l_dernier_quartier, R.string.l_dernier_croissant)
 
-    Card(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+    // même transparence que les autres blocs en thème clair
+    val clair = MaterialTheme.colorScheme.background.red > .5f
+    Card(
+        Modifier.fillMaxWidth().padding(bottom = 8.dp),
+        colors = if (clair) CardDefaults.cardColors(
+            containerColor = Color.White.copy(alpha = .55f),
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ) else CardDefaults.cardColors()
+    ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Texte(lg.t(noms[(e.phase * 8).roundToInt() % 8]), FontWeight.Medium)
+                    Texte(lg.t(R.string.l_eclairee) + " : ${(e.eclairee * 100).roundToInt()} %")
+                    Texte(lg.t(R.string.l_age) + " : " + String.format(lg.locale, "%.1f", e.phase * 29.53))
+                    Texte("${(e.distanceKm / 1000).roundToInt()} 000 km")
+                    Texte(lg.t(R.string.l_prochaine_pleine) + " : " + pleine.atZone(zone).format(date))
+                    Texte(lg.t(R.string.l_prochaine_nouvelle) + " : " + nouvelle.atZone(zone).format(date))
+                }
                 DessinLune(e.phase, ville.lat < 0)
-                Column(Modifier.padding(start = 16.dp)) {
-                    Text(lg.t(noms[(e.phase * 8).roundToInt() % 8]), fontWeight = FontWeight.Bold)
-                    Text(lg.t(R.string.l_eclairee) + " : ${(e.eclairee * 100).roundToInt()} %", fontSize = 13.sp)
-                    Text(lg.t(R.string.l_age) + " : " + String.format(lg.locale, "%.1f", e.phase * 29.53), fontSize = 13.sp)
-                    Text("${(e.distanceKm / 1000).roundToInt()} 000 km", fontSize = 13.sp)
+            }
+            Row(verticalAlignment = Alignment.Bottom) {
+                Column {
+                    Texte(lg.t(R.string.l_lever))
+                    Texte(heureDe(lever))
+                }
+                Column(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Canvas(Modifier.fillMaxWidth().height(40.dp)) {
+                        val marge = 6.dp.toPx()
+                        val haut = size.height - marge
+                        val arc = Path().apply {
+                            moveTo(0f, size.height)
+                            quadraticBezierTo(size.width / 2, marge - haut, size.width, size.height)
+                        }
+                        drawPath(arc, CouleurArc, style = Stroke(2.dp.toPx()))
+                        if (part != null && part in 0f..1f) {
+                            val y = size.height - 4 * part * (1 - part) * haut
+                            drawCircle(CouleurArc, marge, Offset(part * size.width, y))
+                        }
+                    }
+                    if (lever != null && coucher != null) {
+                        val minutes = (coucher.epochSecond - lever.epochSecond) / 60
+                        Texte("%d h %02d".format(minutes / 60, minutes % 60))
+                    }
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Texte(lg.t(R.string.l_coucher))
+                    Texte(heureDe(coucher))
                 }
             }
-            Text(lg.t(R.string.l_lever) + " : ${heureDe(lever)}   ·   " + lg.t(R.string.l_coucher) + " : ${heureDe(coucher)}", fontSize = 14.sp)
-            Text(lg.t(R.string.l_prochaine_pleine) + " : " + pleine.atZone(zone).format(date), fontSize = 13.sp)
-            Text(lg.t(R.string.l_prochaine_nouvelle) + " : " + nouvelle.atZone(zone).format(date), fontSize = 13.sp)
         }
     }
 }
+
+private val CouleurArc = Color(0xFF9DB4D8)
+
+/** Une seule taille pour tous les textes du bloc. */
+@Composable
+private fun Texte(t: String, graisse: FontWeight = FontWeight.Normal) =
+    Text(t, fontSize = 14.sp, fontWeight = graisse)
 
 @Composable
 private fun DessinLune(phase: Double, austral: Boolean) {
