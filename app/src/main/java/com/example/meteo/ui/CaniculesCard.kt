@@ -99,7 +99,7 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
                     FilterChip(pas == n, { pas = n }, { Text(lg.t(nom)) })
                 }
             }
-            Barres(barres, nationales, pas)
+            Barres(barres, groupes.map { it.last().annee }, nationales, pas, ville.nom)
             if (france != null) {
                 Text("■ " + ville.nom, color = Orange, fontSize = 12.sp)
                 Text("■ " + lg.t(R.string.c_france), color = Bleu, fontSize = 12.sp)
@@ -176,8 +176,8 @@ private fun Seuil(nom: Int, valeur: Int, min: Int, max: Int, r: Reglages, choisi
         val milieu = size.height / 2
         val x = rayon + (size.width - 2 * rayon) * (position.roundToInt() - min) / (max - min)
         drawLine(rail, Offset(rayon, milieu), Offset(size.width - rayon, milieu), 3.dp.toPx())
-        drawLine(Orange, Offset(rayon, milieu), Offset(x, milieu), 3.dp.toPx())
-        drawCircle(Orange, rayon, Offset(x, milieu))
+        drawLine(Bleu, Offset(rayon, milieu), Offset(x, milieu), 3.dp.toPx())
+        drawCircle(Bleu, rayon, Offset(x, milieu))
     }
 }
 
@@ -204,17 +204,38 @@ private fun Choix(annees: List<AnneeCanicule>, i: Int, changer: (Int) -> Unit) {
 }
 
 @Composable
-private fun Barres(barres: List<Pair<Int, Double>>, france: List<Double?>, pas: Int) {
+private fun Barres(
+    barres: List<Pair<Int, Double>>, fins: List<Int>, france: List<Double?>, pas: Int, nom: String,
+) {
     val lg = LocalLangue.current
     val gris = MaterialTheme.colorScheme.onSurfaceVariant
     val mesure = rememberTextMeasurer()
     val style = TextStyle(fontSize = 9.sp, color = gris)
     // échelle : au moins 4 jours, multiple de 4 pour des graduations entières
     val haut = (ceil(maxOf(barres.maxOf { it.second }, france.maxOfOrNull { it ?: 0.0 } ?: 0.0) / 4).toInt() * 4).coerceAtLeast(4)
-    Canvas(Modifier.fillMaxWidth().height(170.dp)) {
+    var choisi by remember(barres) { mutableStateOf(-1) }
+    if (choisi in barres.indices) {
+        val (an, v) = barres[choisi]
+        val periode = if (pas == 1) "$an" else "$an-${fins[choisi]}"
+        val format = if (pas == 1) "%.0f" else "%.1f"
+        Text("$periode · $nom : ${String.format(lg.locale, format, v)}", color = Orange,
+            fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        france.getOrNull(choisi)?.let {
+            Text("$periode · ${lg.t(R.string.c_france)} : ${String.format(lg.locale, "%.1f", it)}", color = Bleu,
+                fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+    Canvas(Modifier.fillMaxWidth().height(182.dp).pointerInput(barres) {
+        detectTapGestures { p ->
+            val gauche = 22.dp.toPx()
+            val i = ((p.x - gauche) / ((size.width - gauche) / barres.size)).toInt()
+                .coerceIn(0, barres.size - 1)
+            choisi = if (choisi == i) -1 else i
+        }
+    }) {
         val gauche = 22.dp.toPx()
         val sommet = 14.dp.toPx()
-        val base = size.height - 14.dp.toPx()
+        val base = size.height - (if (pas > 1) 26 else 14).dp.toPx()
         fun y(v: Double) = (base - (base - sommet) * v / haut).toFloat()
         for (k in 0..4) {
             val v = haut * k / 4
@@ -225,6 +246,8 @@ private fun Barres(barres: List<Pair<Int, Double>>, france: List<Double?>, pas: 
         val large = (size.width - gauche) / barres.size
         barres.forEachIndexed { i, (an, v) ->
             val x = gauche + i * large
+            // colonne touchée mise en évidence
+            if (i == choisi) drawRect(gris.copy(alpha = .18f), Offset(x, sommet), Size(large, base - sommet))
             val pays = france.getOrNull(i)
             val epaisseur = if (pays == null) .7f else .38f
             drawRect(Orange, Offset(x + large * .1f, y(v)), Size(large * epaisseur, base - y(v)))
@@ -236,6 +259,11 @@ private fun Barres(barres: List<Pair<Int, Double>>, france: List<Double?>, pas: 
             if (pas > 1 || an % 10 == 0) {
                 val t = mesure.measure("$an", style)
                 drawText(t, topLeft = Offset((x + (large - t.size.width) / 2).coerceIn(0f, size.width - t.size.width), base + 2.dp.toPx()))
+            }
+            if (pas > 1) {
+                val f = mesure.measure("${fins[i]}", style)
+                drawText(f, topLeft = Offset((x + (large - f.size.width) / 2).coerceIn(0f, size.width - f.size.width),
+                    base + 13.dp.toPx()))
             }
         }
     }
