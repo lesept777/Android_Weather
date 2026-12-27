@@ -107,6 +107,6 @@
     <string name="w_max">"Máximo en un día"</string>
     <string name="w_station">"Estación %1$s"</string>
     <string name="w_era5">"Estimación ERA5-Land: las lluvias intensas suelen subestimarse."</string>
-    <string name="w_info_pluie">"Un día cuenta si la lluvia alcanza el umbral (20 o 50 mm). Total: suma del periodo. Récord: el año o el día más lluvioso. Datos de tu ciudad."</string>
-    <string name="w_info_sec">"Día seco: menos de 1 mm. Día de sequía: parte de una racha de al menos 15 días secos. Solo sequía meteorológica."</string>
+    <string name="w_info_pluie">"¿PARA QUÉ SIRVE?\nSeguir los días de lluvia intensa cerca de ti.\n\nLLUVIA FUERTE\nUn día cuenta si la lluvia alcanza el umbral: 20 o 50 mm. 1 mm es 1 litro por metro cuadrado.\n\nMEDIDAS\nDías de lluvia fuerte, o el agua caída esos días.\n\nTOTAL Y RÉCORD\nTotal del periodo. Récord: el año con más días, o el día más lluvioso.\n\nDATOS\nEstación más cercana (50 km como máximo) o ERA5-Land, que suele subestimar la lluvia intensa.\n\nPRUDENCIA\nUna lluvia fuerte no siempre causa inundaciones."</string>
+    <string name="w_info_sec">"¿PARA QUÉ SIRVE?\nSeguir los periodos sin lluvia cerca de ti.\n\nDÍA SECO\nMenos de 1 mm de lluvia.\n\nDÍA DE SEQUÍA\nDía dentro de una racha de al menos 15 días secos.\n\nTOTAL Y RÉCORD\nNúmero de días del periodo, o la racha seca más larga.\n\nAÑOS\nLos últimos 50 años completos. Una racha que cruza el 1 de enero se divide.\n\nLÍMITE\nSolo falta de lluvia: no se miden suelos, ríos ni acuíferos."</string>
 </resources>

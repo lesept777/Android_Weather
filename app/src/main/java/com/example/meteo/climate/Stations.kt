@@ -49,6 +49,18 @@ object Stations {
             ?.substringAfterLast(";")?.split(",")
             ?.associate { it.substringBefore(":").toInt() to it.substringAfter(":").toDouble() }
 
+    /** Jours, épisodes et records du pays (au moins une station), par année. */
+    fun blocNational(dossier: File, pays: String, jour: Int, nuit: Int): List<AnneeCanicule>? =
+        fichier(dossier, if (pays == "FR") "national3_bloc.csv" else "national3_bloc_$pays.csv").readLines()
+            .firstOrNull { it.startsWith("$jour;$nuit;") }
+            ?.substringAfterLast(";")?.split(",")
+            ?.map { champ ->
+                val c = champ.split(":")
+                AnneeCanicule(c[0].toInt(), c[1].toInt(), c[2].toInt(), c[3].toInt(), c[5].toDoubleOrNull(), 0.0,
+                    c[4].ifEmpty { null }?.let { LocalDate.parse(it) },
+                    c[6].ifEmpty { null }?.let { LocalDate.parse(it) })
+            }
+
     private fun plusProche(dossier: File, index: String, lat: Double, lon: Double) =
         fichier(dossier, index).readLines()
             .map { it.split(";") }.filter { it.size >= 4 }

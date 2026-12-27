@@ -196,6 +196,21 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
             Text(if (station != null) lg.t(if (pays == "FR") R.string.c_station else R.string.c_station_ghcn, station.substringAfter('|')) else lg.t(R.string.c_estimation), fontSize = 11.sp)
         }
     }
+    Records("${annees.first().annee}-${annees.last().annee}", annees, r, aucun, ville.nom)
+    val selection = groupes.getOrNull(choisi)
+    if (selection != null) {
+        val debut = selection.first().annee
+        val fin = selection.last().annee
+        Records(if (debut == fin) "$debut" else "$debut-$fin", selection, r, aucun, ville.nom)
+    } else {
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp)) {
+                Text(ville.nom + " · " + lg.t(R.string.c_records), fontWeight = FontWeight.Bold)
+                Text(lg.t(R.string.c_toucher), fontSize = 14.sp)
+            }
+        }
+    }
+    Comparaison(ville.nom, annees, aucun)
     (union ?: if (aucun && station != null) emptyMap() else null)?.let { u ->
         val simple = !(avecJour && avecNuit)
         val legende = lg.t(if (simple) R.string.c_choisi else R.string.c_deux)
@@ -219,41 +234,58 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
             }
         }
     }
-    Records("${annees.first().annee}-${annees.last().annee}", annees, r, aucun)
-    val selection = groupes.getOrNull(choisi)
-    if (selection != null) {
-        val debut = selection.first().annee
-        val fin = selection.last().annee
-        Records(if (debut == fin) "$debut" else "$debut-$fin", selection, r, aucun)
-    } else {
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(12.dp)) {
-                Text(lg.t(R.string.c_records), fontWeight = FontWeight.Bold)
-                Text(lg.t(R.string.c_toucher), fontSize = 14.sp)
-            }
+    // bloc équivalent pour le pays, sur les mêmes années
+    val bloc by produceState<List<AnneeCanicule>?>(null, station, niveauJour, niveauNuit) {
+        value = null
+        value = if (station == null) null else withContext(Dispatchers.IO) {
+            runCatching {
+                // sans aucun seuil : mêmes années, chiffres masqués
+                Stations.blocNational(File(contexte.filesDir, "climat"), pays,
+                    if (aucun) 35 else niveauJour, if (aucun) 20 else niveauNuit)
+            }.getOrNull()
         }
     }
-    if (annees.size >= 10) {
-        var a by rememberSaveable { mutableStateOf(0) }
-        var b by rememberSaveable { mutableStateOf(annees.size - 10) }
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(12.dp)) {
-                Text(lg.t(R.string.c_comparer), fontWeight = FontWeight.Bold)
-                Choix(annees, a.coerceIn(0, annees.size - 10), aucun) { a = it }
-                Choix(annees, b.coerceIn(0, annees.size - 10), aucun) { b = it }
+    bloc?.let { liste ->
+        val dePays = liste.filter { p -> annees.any { it.annee == p.annee } }
+        if (dePays.isNotEmpty()) {
+            Records("${dePays.first().annee}-${dePays.last().annee}", dePays, r, aucun, nomPays)
+            val periode = groupes.getOrNull(choisi)?.map { it.annee }
+            val choix = dePays.filter { periode?.contains(it.annee) == true }
+            if (choix.isNotEmpty()) {
+                val debut = choix.first().annee
+                val fin = choix.last().annee
+                Records(if (debut == fin) "$debut" else "$debut-$fin", choix, r, aucun, nomPays)
             }
+            Comparaison(nomPays, dePays, aucun)
+        }
+    }
+
+}
+
+/** Deux décennies au choix, en jours de canicule par an. */
+@Composable
+private fun Comparaison(lieu: String, annees: List<AnneeCanicule>, vide: Boolean) {
+    if (annees.size < 10) return
+    val lg = LocalLangue.current
+    var a by rememberSaveable { mutableStateOf(0) }
+    var b by rememberSaveable { mutableStateOf(annees.size - 10) }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp)) {
+            Text(lieu + " · " + lg.t(R.string.c_comparer), fontWeight = FontWeight.Bold)
+            Choix(annees, a.coerceIn(0, annees.size - 10), vide) { a = it }
+            Choix(annees, b.coerceIn(0, annees.size - 10), vide) { b = it }
         }
     }
 }
 
 /** Jours, épisodes et records des années données. */
 @Composable
-private fun Records(periode: String, annees: List<AnneeCanicule>, r: Reglages, vide: Boolean) {
+private fun Records(periode: String, annees: List<AnneeCanicule>, r: Reglages, vide: Boolean, lieu: String) {
     val lg = LocalLangue.current
     val record = annees.maxByOrNull { it.jours } ?: return
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
-            Text(lg.t(R.string.c_records) + " · " + periode, fontWeight = FontWeight.Bold)
+            Text(lieu + " · " + lg.t(R.string.c_records) + " · " + periode, fontWeight = FontWeight.Bold)
             if (vide) {
                 listOf(R.string.c_total, R.string.c_plus_longue, R.string.c_annee_record, R.string.c_tmax)
                     .forEach { Chiffre(lg.t(it), "—", Orange) }

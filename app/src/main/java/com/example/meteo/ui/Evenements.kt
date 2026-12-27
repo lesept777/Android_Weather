@@ -37,8 +37,8 @@ private class Commune(val debut: Int, val fin: Int, val critere: String, val nom
 @Composable
 fun Evenements(ville: com.example.meteo.Ville) {
     var type by remember { mutableStateOf(0) }
-    Puces(listOf(R.string.w_incendies, R.string.w_pluies, R.string.w_secheresse), type) { type = it }
-    if (type == 0) Feux() else Pluies(ville, type == 2)
+    Puces(listOf(R.string.w_incendies, R.string.w_secheresse, R.string.w_pluies), type) { type = it }
+    if (type == 0) Feux() else Pluies(ville, type == 1)
 }
 
 @Composable

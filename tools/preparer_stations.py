@@ -20,13 +20,13 @@ def masques(obs, annees):
         a = 1 + max(0, min(11, int(x + 1e-6) - 29))
         b = 1 + max(0, min(11, int(n + 1e-6) - 14))
         if (a > 1 or b > 1) and d.year in annees:
-            res[d] = (a, b)
+            res[d] = (a, b, x)
     return res
 
 def tables(couples):
     """{année: T} où T[i][k] = nombre de jours atteignant les niveaux i et k."""
     res = {}
-    for d, (a, b) in couples:
+    for d, (a, b, *_) in couples:
         t = res.get(d.year)
         if t is None:
             t = res[d.year] = [[0] * 13 for _ in range(13)]
@@ -47,8 +47,11 @@ def ecrire_national(sortie, suffixe, groupes, poids, annees):
     stations = [s for l in groupes.values() for s in l]
     couvertes = sorted(set().union(*(c for _, c in stations)) & set(annees))
     union, maxi = {}, {}
+    chauds = {}    # par jour : plus haute maximale pour chaque niveau de nuit atteint
     for jours, _ in stations:
-        for d, (a, b) in jours.items():
+        for d, (a, b, x) in jours.items():
+            h = chauds.setdefault(d, [-99] * 12)
+            h[b - 1] = max(h[b - 1], x)
             union[d] = union.get(d, 0) | MASQUES[a][b]
             x, n = maxi.get(d, (1, 1))
             maxi[d] = (max(a, x), max(b, n))
@@ -60,6 +63,33 @@ def ecrire_national(sortie, suffixe, groupes, poids, annees):
                 bit = m & -m
                 v[bit.bit_length() - 1] += 1
                 m -= bit
+    for h in chauds.values():    # maximale parmi les stations atteignant au moins ce niveau
+        for k in range(10, -1, -1):
+            h[k] = max(h[k], h[k + 1])
+    tries = sorted(d for d in union if d.year in compte)
+    with open(os.path.join(sortie, f"national3_bloc{suffixe}.csv"), "w") as f:
+        for i, (jour, nuit) in enumerate(SEUILS):
+            par_an = {an: [] for an in couvertes}
+            for d in tries:
+                if union[d] >> i & 1:
+                    par_an[d.year].append(d)
+            champs = []
+            for an, liste in par_an.items():
+                episodes = serie = longue = 0
+                debut = avant = chaud = None
+                for d in liste:
+                    if avant is not None and (d - avant).days == 1:
+                        serie += 1
+                    else:
+                        episodes, serie = episodes + 1, 1
+                    if serie > longue:
+                        longue, debut = serie, d - timedelta(serie - 1)
+                    if chaud is None or chauds[d][i % 12] > chauds[chaud][i % 12]:
+                        chaud = d
+                    avant = d
+                tmax = chauds[chaud][i % 12] if chaud else ""
+                champs.append(f"{an}:{len(liste)}:{episodes}:{longue}:{debut or ''}:{tmax}:{chaud or ''}")
+            f.write(f"{jour};{nuit};{','.join(champs)}\n")
     par_station = {g: [(tables(j.items()), c) for j, c in l] for g, l in groupes.items()}
     vide = [[0] * 13 for _ in range(13)]
 

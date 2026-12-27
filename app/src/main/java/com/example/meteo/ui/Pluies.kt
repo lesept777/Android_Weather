@@ -1,6 +1,8 @@
 package com.example.meteo.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -117,7 +119,10 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
     Text(s.station?.let { lg.t(R.string.w_station, it) } ?: lg.t(R.string.w_era5), fontSize = 12.sp)
     if (infos) AlertDialog(
         onDismissRequest = { infos = false },
-        text = { Text(lg.t(if (secheresse) R.string.w_info_sec else R.string.w_info_pluie)) },
+        text = {
+            Text(lg.t(if (secheresse) R.string.w_info_sec else R.string.w_info_pluie),
+                Modifier.verticalScroll(rememberScrollState()), fontSize = 14.sp)
+        },
         confirmButton = { TextButton({ infos = false }) { Text(lg.t(R.string.c_fermer)) } }
     )
 }
