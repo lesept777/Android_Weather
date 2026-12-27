@@ -48,7 +48,7 @@
     <string name="c_plus">"Hausse locale supérieure à celle du pays"</string>
     <string name="c_moins">"Hausse locale inférieure à celle du pays"</string>
     <string name="c_proche">"Hausse locale proche de celle du pays"</string>
-    <string name="c_methode">"Jours où au moins une station du pays dépasse les deux seuils. À ne pas comparer directement à une seule ville."</string>
+    <string name="c_methode">"Jours où au moins une station du pays dépasse les seuils. À ne pas comparer directement à une seule ville."</string>
     <string name="c_france_absente">"Pas de courbe nationale disponible pour ce pays"</string>
     <string name="l_nouvelle">"Nouvelle lune"</string>
     <string name="l_premier_croissant">"Premier croissant"</string>
@@ -92,4 +92,21 @@
     <string name="c_choisi">"Seuil choisi"</string>
     <string name="e_seulement_foret">"Feux de forêt uniquement"</string>
     <string name="e_tailles">"Taille des feux"</string>
+    <string name="w_incendies">"Incendies"</string>
+    <string name="w_pluies">"Fortes pluies"</string>
+    <string name="w_secheresse">"Sécheresse"</string>
+    <string name="w_20">"≥ 20 mm"</string>
+    <string name="w_50">"≥ 50 mm"</string>
+    <string name="w_jours">"Jours de forte pluie"</string>
+    <string name="w_mm">"Eau tombée (mm)"</string>
+    <string name="w_secs">"Jours secs"</string>
+    <string name="w_en_secheresse">"Jours en sécheresse"</string>
+    <string name="w_cumul">"Cumul"</string>
+    <string name="w_record">"Record"</string>
+    <string name="w_longue">"Plus longue série sèche (jours)"</string>
+    <string name="w_max">"Maximum en un jour"</string>
+    <string name="w_station">"Station %1$s"</string>
+    <string name="w_era5">"Estimation ERA5-Land : les pluies intenses sont souvent sous-estimées."</string>
+    <string name="w_info_pluie">"FORTE PLUIE\nUn jour compte si la pluie atteint le seuil choisi (20 ou 50 mm).\n\nCUMUL\nTotal de la période : nombre de jours, ou eau tombée pendant ces jours.\n\nRECORD\nJours : l’année de la période qui en compte le plus. Eau : la plus forte pluie en un jour.\n\nANNÉES\nLes 50 dernières années complètes. Ces chiffres concernent ta ville, pas tout le pays."</string>
+    <string name="w_info_sec">"JOUR SEC\nMoins de 1 mm de pluie dans la journée.\n\nJOUR EN SÉCHERESSE\nJour faisant partie d’une série d’au moins 15 jours secs consécutifs, comptée année par année.\n\nRECORD\nLa plus longue série de jours secs de la période.\n\nLIMITE\nC’est une sécheresse de pluie : elle ne mesure ni l’humidité des sols ni le niveau des nappes."</string>
 </resources>

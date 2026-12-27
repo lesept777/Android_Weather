@@ -35,7 +35,14 @@ private class Commune(val debut: Int, val fin: Int, val critere: String, val nom
 
 /** Événements affichés sous les boutons de l'onglet Climat : incendies de forêt en France (BDIFF). */
 @Composable
-fun Evenements() {
+fun Evenements(ville: com.example.meteo.Ville) {
+    var type by remember { mutableStateOf(0) }
+    Puces(listOf(R.string.w_incendies, R.string.w_pluies, R.string.w_secheresse), type) { type = it }
+    if (type == 0) Feux() else Pluies(ville, type == 2)
+}
+
+@Composable
+private fun Feux() {
     val lg = LocalLangue.current
     val contexte = LocalContext.current
     fun lignes(nom: String) = contexte.assets.open(nom).bufferedReader().readLines().map { it.split(";") }
@@ -130,7 +137,7 @@ fun Evenements() {
 }
 
 @Composable
-private fun Puces(noms: List<Int>, choix: Int, choisir: (Int) -> Unit) {
+internal fun Puces(noms: List<Int>, choix: Int, choisir: (Int) -> Unit) {
     val lg = LocalLangue.current
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         noms.forEachIndexed { i, nom -> FilterChip(choix == i, { choisir(i) }, { Text(lg.t(nom)) }) }
@@ -138,7 +145,7 @@ private fun Puces(noms: List<Int>, choix: Int, choisir: (Int) -> Unit) {
 }
 
 @Composable
-private fun Histogramme(periodes: List<Pair<Int, Int>>, valeurs: List<Double>, choisi: Int, choisir: (Int) -> Unit) {
+internal fun Histogramme(periodes: List<Pair<Int, Int>>, valeurs: List<Double>, choisi: Int, choisir: (Int) -> Unit) {
     val lg = LocalLangue.current
     val gris = MaterialTheme.colorScheme.onSurfaceVariant
     val texte = rememberTextMeasurer()

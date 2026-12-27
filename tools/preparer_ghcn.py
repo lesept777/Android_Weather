@@ -24,18 +24,20 @@ def lire(nom):
             time.sleep(5)
 
 def observations(ident):
-    t, x, n = gzip.decompress(lire(f"by_station/{ident}.csv.gz")).decode(), {}, {}
+    t, x, n, p = gzip.decompress(lire(f"by_station/{ident}.csv.gz")).decode(), {}, {}, {}
     for l in csv.reader(io.StringIO(t)):
+        if len(l) > 5 and l[2] == "PRCP" and not l[5] and l[1] >= "1970":
+            p[date(int(l[1][:4]), int(l[1][4:6]), int(l[1][6:]))] = int(l[3]) / 10
         if len(l) > 5 and l[2] in ("TMAX", "TMIN") and not l[5] and l[1] >= "1970":
             (x if l[2] == "TMAX" else n)[l[1]] = int(l[3]) / 10
     return {date(int(j[:4]), int(j[4:6]), int(j[6:])): (x[j], n[j])
-            for j in x.keys() & n.keys() if x[j] >= n[j]}
+            for j in x.keys() & n.keys() if x[j] >= n[j]}, p
 
 def meilleure(groupe, sortie, annees):
     """Première station de la case ayant au moins 40 saisons chaudes complètes."""
     for ident, nom, lat, lon in groupe[:3]:
         try:
-            obs = observations(ident)
+            obs, pluie = observations(ident)
         except Exception as e:
             print("illisible", ident, e)
             continue
@@ -43,7 +45,7 @@ def meilleure(groupe, sortie, annees):
         if len(complets) < 40 or max(obs).year < annees[-1]:
             continue
         with gzip.open(os.path.join(sortie, ident + ".csv.gz"), "wt") as f:
-            f.writelines(f"{d},{x},{m}\n" for d, (x, m) in sorted(obs.items()))
+            f.writelines(f"{d},{x},{m},{pluie.get(d, '')}\n" for d, (x, m) in sorted(obs.items()))
         return [ident, nom, lat, lon, PAYS[ident[:2]]], masques(obs, complets), complets
     return None
 

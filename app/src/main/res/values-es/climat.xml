@@ -48,7 +48,7 @@
     <string name="c_plus">"Aumento local mayor que el nacional"</string>
     <string name="c_moins">"Aumento local menor que el nacional"</string>
     <string name="c_proche">"Aumento local similar al nacional"</string>
-    <string name="c_methode">"Días en que al menos una estación del país supera ambos umbrales. No comparable directamente con una sola ciudad."</string>
+    <string name="c_methode">"Días en que al menos una estación del país supera los umbrales. No comparable directamente con una sola ciudad."</string>
     <string name="c_france_absente">"No hay curva nacional para este país"</string>
     <string name="l_nouvelle">"Luna nueva"</string>
     <string name="l_premier_croissant">"Luna creciente"</string>
@@ -92,4 +92,21 @@
     <string name="c_choisi">"Umbral elegido"</string>
     <string name="e_seulement_foret">"Solo incendios forestales"</string>
     <string name="e_tailles">"Tamaño de los incendios"</string>
+    <string name="w_incendies">"Incendios"</string>
+    <string name="w_pluies">"Lluvias fuertes"</string>
+    <string name="w_secheresse">"Sequía"</string>
+    <string name="w_20">"≥ 20 mm"</string>
+    <string name="w_50">"≥ 50 mm"</string>
+    <string name="w_jours">"Días de lluvia fuerte"</string>
+    <string name="w_mm">"Agua caída (mm)"</string>
+    <string name="w_secs">"Días secos"</string>
+    <string name="w_en_secheresse">"Días de sequía"</string>
+    <string name="w_cumul">"Total"</string>
+    <string name="w_record">"Récord"</string>
+    <string name="w_longue">"Racha seca más larga (días)"</string>
+    <string name="w_max">"Máximo en un día"</string>
+    <string name="w_station">"Estación %1$s"</string>
+    <string name="w_era5">"Estimación ERA5-Land: las lluvias intensas suelen subestimarse."</string>
+    <string name="w_info_pluie">"Un día cuenta si la lluvia alcanza el umbral (20 o 50 mm). Total: suma del periodo. Récord: el año o el día más lluvioso. Datos de tu ciudad."</string>
+    <string name="w_info_sec">"Día seco: menos de 1 mm. Día de sequía: parte de una racha de al menos 15 días secos. Solo sequía meteorológica."</string>
 </resources>

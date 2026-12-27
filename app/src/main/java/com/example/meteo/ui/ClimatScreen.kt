@@ -92,7 +92,7 @@ fun ClimatScreen(ville: Ville, reglages: Reglages, fuseau: String) {
                 }
         }
         val b = etat.bilan.takeIf { etat.cle == ville.cle }
-        if (vue == 3) Evenements()
+        if (vue == 3) Evenements(ville)
         else if (b != null && vue == 2) CarteCanicules(b.canicules, reglages, b.station, ville)
         else if (b != null) Resultats(b, vue == 1, reglages)
         else if (etat.erreur) {
@@ -116,7 +116,7 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
     fun ecart(c: Double) = if (c.isFinite()) String.format(lg.locale, "%+.1f %s", c * f, unite) else "—"
     fun temp(c: Double) = if (c.isFinite()) r.tempTxt(c) else "—"
     val format = DateTimeFormatter.ofPattern("d MMM yyyy", lg.locale)
-    val debut = ClimateAnalysis.windowDates(b.fin.year, b.fin.monthValue, b.fin.dayOfMonth).first()
+    val debut = ClimateAnalysis.windowDates(b.fin.year, b.fin.monthValue, b.fin.dayOfMonth).last()
 
     var infos by remember { mutableStateOf(false) }
     if (infos) androidx.compose.material3.AlertDialog(

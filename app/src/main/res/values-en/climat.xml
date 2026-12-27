@@ -48,7 +48,7 @@
     <string name="c_plus">"Local increase above the national one"</string>
     <string name="c_moins">"Local increase below the national one"</string>
     <string name="c_proche">"Local increase close to the national one"</string>
-    <string name="c_methode">"Days when at least one station in the country exceeds both thresholds. Not directly comparable to a single city."</string>
+    <string name="c_methode">"Days when at least one station in the country exceeds the thresholds. Not directly comparable to a single city."</string>
     <string name="c_france_absente">"No national curve available for this country"</string>
     <string name="l_nouvelle">"New moon"</string>
     <string name="l_premier_croissant">"Waxing crescent"</string>
@@ -92,4 +92,21 @@
     <string name="c_choisi">"Selected threshold"</string>
     <string name="e_seulement_foret">"Forest fires only"</string>
     <string name="e_tailles">"Fire sizes"</string>
+    <string name="w_incendies">"Wildfires"</string>
+    <string name="w_pluies">"Heavy rain"</string>
+    <string name="w_secheresse">"Drought"</string>
+    <string name="w_20">"≥ 20 mm"</string>
+    <string name="w_50">"≥ 50 mm"</string>
+    <string name="w_jours">"Heavy rain days"</string>
+    <string name="w_mm">"Rainfall (mm)"</string>
+    <string name="w_secs">"Dry days"</string>
+    <string name="w_en_secheresse">"Drought days"</string>
+    <string name="w_cumul">"Total"</string>
+    <string name="w_record">"Record"</string>
+    <string name="w_longue">"Longest dry spell (days)"</string>
+    <string name="w_max">"Daily maximum"</string>
+    <string name="w_station">"Station %1$s"</string>
+    <string name="w_era5">"ERA5-Land estimate: intense rain is often underestimated."</string>
+    <string name="w_info_pluie">"A day counts when rain reaches the chosen threshold (20 or 50 mm). Total: sum over the period. Record: busiest year, or wettest day. Figures are for your city."</string>
+    <string name="w_info_sec">"Dry day: less than 1 mm. Drought day: part of a run of at least 15 dry days. Meteorological drought only: not soil moisture or groundwater."</string>
 </resources>

@@ -2,7 +2,7 @@
 import csv, gzip, io, json, os, sys
 from collections import Counter
 from datetime import date, timedelta
-from valider_canicules import lire_url, stations
+from valider_canicules import PLUIE, lire_url, stations
 
 def complet(jours, an):
     """Saison chaude presque complète : 145 jours sur 153 de mai à septembre."""
@@ -104,7 +104,8 @@ def main(sortie):
                 continue
             ident = f"{dep}_{i}"
             with gzip.open(os.path.join(sortie, ident + ".csv.gz"), "wt") as f:
-                f.writelines(f"{d},{x},{m}\n" for d, (x, m) in sorted(obs.items()))
+                pluie = PLUIE.get((dep, nom), {})
+                f.writelines(f"{d},{x},{m},{pluie.get(d, '')}\n" for d, (x, m) in sorted(obs.items()))
             index.append([ident, nom, lat, lon])
             complets = {a for a in annees if complet(obs, a)}
             deps.setdefault(dep, []).append((masques(obs, complets), complets))

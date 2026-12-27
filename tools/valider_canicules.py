@@ -11,6 +11,8 @@ def lire_url(url):
     with urllib.request.urlopen(req, timeout=300) as r:
         return r.read()
 
+PLUIE = {}    # (département, station) -> {date: mm}
+
 def stations(dep):
     """{nom: (lat, lon, {date: (tmax, tmin)})} d'après les fichiers du département."""
     res = {}
@@ -29,6 +31,8 @@ def stations(dep):
             j = l["AAAAMMJJ"]
             s = res.setdefault(l["NOM_USUEL"], (float(l["LAT"]), float(l["LON"]), {}))
             s[2][date(int(j[:4]), int(j[4:6]), int(j[6:]))] = (float(l["TX"]), float(l["TN"]))
+            if l.get("RR"):
+                PLUIE.setdefault((dep, l["NOM_USUEL"]), {})[date(int(j[:4]), int(j[4:6]), int(j[6:]))] = float(l["RR"])
     return res
 
 def era5(lat, lon, debut, fin):

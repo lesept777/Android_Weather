@@ -10,7 +10,7 @@ import kotlin.math.*
 
 /** Températures mesurées par la station la plus proche (50 km au plus). */
 object Stations {
-    class Resultat(val libelle: String, val data: Map<LocalDate, Jour>)
+    class Resultat(val libelle: String, val data: Map<LocalDate, Jour>, val pluie: Map<LocalDate, Double>)
 
     private val base = "https://raw.githubusercontent.com/${BuildConfig.DEPOT}/donnees/"
 
@@ -63,11 +63,12 @@ object Stations {
         val (champs, km) = runCatching { plusProche(dossier, "index.csv", lat, lon) }.getOrNull()
             ?: plusProche(dossier, "index_ghcn.csv", lat, lon)
             ?: return null
-        val data = GZIPInputStream(fichier(dossier, champs[0] + ".csv.gz").inputStream())
-            .bufferedReader().useLines { lignes ->
-                lignes.map { it.split(",") }
-                    .associate { LocalDate.parse(it[0]) to Jour(it[1].toDouble(), it[2].toDouble()) }
-            }
-        return Resultat("${champs.getOrElse(4) { "FR" }}|${champs[1]} (${km.roundToInt()} km)", data)
+        val lignes = GZIPInputStream(fichier(dossier, champs[0] + ".csv.gz").inputStream())
+            .bufferedReader().readLines().map { it.split(",") }
+        val data = lignes.associate { LocalDate.parse(it[0]) to Jour(it[1].toDouble(), it[2].toDouble()) }
+        // 4e colonne (pluie) absente des anciens fichiers
+        val pluie = HashMap<LocalDate, Double>()
+        lignes.forEach { l -> l.getOrNull(3)?.toDoubleOrNull()?.let { pluie[LocalDate.parse(l[0])] = it } }
+        return Resultat("${champs.getOrElse(4) { "FR" }}|${champs[1]} (${km.roundToInt()} km)", data, pluie)
     }
 }
