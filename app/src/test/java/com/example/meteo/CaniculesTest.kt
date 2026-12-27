@@ -33,6 +33,8 @@ class CaniculesTest {
         assertEquals(11, a.size)
         assertEquals(1, a.first().episodes)
         assertEquals(a.first().jours, a.first().plusLongue)
+        assertEquals(LocalDate.of(2011, 7, 1), a.first().debutLongue)
+        assertEquals(LocalDate.of(2011, 7, 1), a.first().dateRecord)
         assertEquals(2, Canicules.parPeriodes(a, 5).size)
         assertEquals(2012, Canicules.parPeriodes(a, 5).first().debut)
     }

@@ -96,7 +96,8 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
         return
     }
     val annees = if (!aucun) brut else brut.map {
-        it.copy(jours = 0, episodes = 0, plusLongue = 0, tmaxRecord = null, cumul = 0.0)
+        it.copy(jours = 0, episodes = 0, plusLongue = 0, tmaxRecord = null, cumul = 0.0,
+            debutLongue = null, dateRecord = null)
     }
     if (annees.isEmpty()) {
         Text(lg.t(R.string.climat_insuffisant))
@@ -260,10 +261,22 @@ private fun Records(periode: String, annees: List<AnneeCanicule>, r: Reglages, v
             else {
                 Chiffre(lg.t(R.string.c_total), "${annees.sumOf { it.jours }}", Orange,
                     "${annees.sumOf { it.episodes }}")
-                Chiffre(lg.t(R.string.c_plus_longue), "${annees.maxOf { it.plusLongue }}", Bleu)
+                val jourMois = java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", lg.locale)
+                val longue = annees.maxByOrNull { it.plusLongue }!!
+                Chiffre(lg.t(R.string.c_plus_longue), "${longue.plusLongue}", Bleu)
+                longue.debutLongue?.let { debut ->
+                    val fin = debut.plusDays(longue.plusLongue - 1L)
+                    Text(
+                        if (fin == debut) debut.format(jourMois)
+                        else "${debut.format(jourMois)} – ${fin.format(jourMois)}",
+                        fontSize = 12.sp
+                    )
+                }
                 Chiffre(lg.t(R.string.c_annee_record), "${record.annee} (${record.jours})", Orange)
-                annees.mapNotNull { it.tmaxRecord }.maxOrNull()
-                    ?.let { Chiffre(lg.t(R.string.c_tmax), r.tempTxt(it), Bleu) }
+                annees.filter { it.tmaxRecord != null }.maxByOrNull { it.tmaxRecord!! }?.let { a ->
+                    Chiffre(lg.t(R.string.c_tmax), r.tempTxt(a.tmaxRecord!!), Bleu)
+                    a.dateRecord?.let { Text(it.format(jourMois), fontSize = 12.sp) }
+                }
             }
         }
     }

@@ -96,7 +96,7 @@ object ClimatStore {
 
     private fun ecrire(b: Bilan) = JSONObject().put("calcul", b.calcul.toString()).put("fin", b.fin.toString())
         .put("can", b.canicules.joinToString(";") {
-            "${it.annee},${it.jours},${it.episodes},${it.plusLongue},${it.tmaxRecord ?: ""},${it.cumul}"
+            "${it.annee},${it.jours},${it.episodes},${it.plusLongue},${it.tmaxRecord ?: ""},${it.cumul},${it.debutLongue ?: ""},${it.dateRecord ?: ""}"
         }).put("st", b.station ?: "").put("j", json(b.jours)).put("an", json(b.annee)).toString()
 
     private fun lire(s: String) = JSONObject(s).let {
@@ -104,7 +104,9 @@ object ClimatStore {
             vue(it.getJSONObject("j")), vue(it.getJSONObject("an")),
             it.getString("can").split(";").filter { l -> l.isNotEmpty() }.map { l ->
                 val c = l.split(",")
-                AnneeCanicule(c[0].toInt(), c[1].toInt(), c[2].toInt(), c[3].toInt(), c[4].toDoubleOrNull(), c[5].toDouble())
+                AnneeCanicule(c[0].toInt(), c[1].toInt(), c[2].toInt(), c[3].toInt(), c[4].toDoubleOrNull(), c[5].toDouble(),
+                    c.getOrNull(6)?.ifEmpty { null }?.let { d -> LocalDate.parse(d) },
+                    c.getOrNull(7)?.ifEmpty { null }?.let { d -> LocalDate.parse(d) })
             }, it.optString("st").ifEmpty { null })
     }
 }

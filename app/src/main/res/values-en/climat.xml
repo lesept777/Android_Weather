@@ -6,7 +6,7 @@
     <string name="climat_chargement">"Loading history since 1950. The first time can be slow."</string>
     <string name="climat_erreur">"History unavailable (network, quota or location at sea)."</string>
     <string name="climat_reessayer">"Retry"</string>
-    <string name="climat_periode">"31 days, %1$s to %2$s. Average daily highs."</string>
+    <string name="climat_periode">"Average maximum temperatures over 31 days, from %1$s to %2$s."</string>
     <string name="climat_deux_annees">"These 31 days: %1$d and %2$d"</string>
     <string name="climat_anecdote">"Just two years: this is weather, not a trend."</string>
     <string name="climat_periode_30">"These 31 days, over 30 years"</string>
@@ -18,7 +18,7 @@
     <string name="climat_source">"Source: ERA5-Land (Open-Meteo), about 11 km grid. Reanalysis, not station measurements."</string>
     <string name="c_jours">"31 days"</string>
     <string name="c_annee">"Year"</string>
-    <string name="c_moyenne">"Average high"</string>
+    <string name="c_moyenne">"Average maximum temperature"</string>
     <string name="c_decennie">"per decade"</string>
     <string name="c_valeur">"Each year"</string>
     <string name="c_mobile">"10-year average"</string>
@@ -38,8 +38,8 @@
     <string name="c_station">"Météo-France measurements, station %1$s. Long records may contain breaks."</string>
     <string name="c_aucune">"No heatwave detected with these thresholds"</string>
     <string name="c_total">"Days / episodes"</string>
-    <string name="c_plus_longue">"Longest heatwave (days)"</string>
-    <string name="c_annee_record">"Record year"</string>
+    <string name="c_plus_longue">"Duration of the longest heatwave"</string>
+    <string name="c_annee_record">"Record year (no. of days)"</string>
     <string name="c_tmax">"Highest heatwave temperature"</string>
     <string name="c_comparer">"Compare two decades (days per year)"</string>
     <string name="c_seuil_jour">"Day threshold"</string>
@@ -70,7 +70,7 @@
     <string name="c_station_ghcn">"NOAA GHCN-Daily measurements, station %1$s. Records are not homogenised."</string>
     <string name="c_seuils">"Thresholds"</string>
     <string name="c_records">"Days, episodes and records"</string>
-    <string name="c_regle">"Tick the thresholds to use. With both ticked, both must be reached the same day."</string>
+    <string name="c_regle">"Tick the threshold(s) to use."</string>
     <string name="c_methode_pond">"Blue: population-weighted average of departments (outside France, by geographic area)."</string>
     <string name="c_info_titre">"How heatwaves are computed"</string>
     <string name="c_info_texte">"Heatwave day: the temperature reaches the ticked thresholds on the same day.\n\nEpisode: run of consecutive heatwave days (a single day counts as one episode).\n\nRecord year: the number in brackets is the count of heatwave days that year.\n\nYears: the last 50 with a nearly complete May to September season (145 days out of 153).\n\nPeriods: groups of 5 or 10 years. Yearly average: total divided by the number of years. Total: sum of days in the period.\n\nCity (orange): nearest station within 50 km (Météo-France in France, NOAA GHCN-Daily elsewhere). Otherwise an ERA5-Land estimate, which may underestimate heatwaves.\n\nWeighted country (blue): station average per department, then departments weighted by population. Outside France: 2-degree areas with equal weight. Totals are rounded.\n\nSecond chart (country, unweighted): orange, days when at least one station exceeds both thresholds; blue, days when at least one station exceeds the day or the night threshold (orange days included).\n\nStations used: still active, with at least 40 years out of 50. Outside France, national curves need at least 10 stations.\n\nThe figures under the first chart are the change in average days per year between the first and last 10 years."</string>

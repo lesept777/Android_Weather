@@ -6,7 +6,7 @@
     <string name="climat_chargement">"Cargando el historial desde 1950. La primera vez puede tardar."</string>
     <string name="climat_erreur">"Historial no disponible (red, cuota o lugar en el mar)."</string>
     <string name="climat_reessayer">"Reintentar"</string>
-    <string name="climat_periode">"31 días, del %1$s al %2$s. Máximas medias."</string>
+    <string name="climat_periode">"Temperaturas máximas medias en 31 días, del %1$s al %2$s."</string>
     <string name="climat_deux_annees">"Estos 31 días: %1$d y %2$d"</string>
     <string name="climat_anecdote">"Solo dos años: es tiempo, no una tendencia."</string>
     <string name="climat_periode_30">"Estos 31 días, en 30 años"</string>
@@ -18,7 +18,7 @@
     <string name="climat_source">"Fuente: ERA5-Land (Open-Meteo), malla de unos 11 km. Reanálisis, no mediciones de estación."</string>
     <string name="c_jours">"31 días"</string>
     <string name="c_annee">"Año"</string>
-    <string name="c_moyenne">"Máxima media"</string>
+    <string name="c_moyenne">"Temperatura máxima media"</string>
     <string name="c_decennie">"por década"</string>
     <string name="c_valeur">"Cada año"</string>
     <string name="c_mobile">"Media de 10 años"</string>
@@ -38,8 +38,8 @@
     <string name="c_station">"Mediciones de Météo-France, estación %1$s. Las series largas pueden tener rupturas."</string>
     <string name="c_aucune">"Ninguna ola de calor con estos umbrales"</string>
     <string name="c_total">"Días / episodios"</string>
-    <string name="c_plus_longue">"Ola más larga (días)"</string>
-    <string name="c_annee_record">"Año récord"</string>
+    <string name="c_plus_longue">"Duración de la ola de calor más larga"</string>
+    <string name="c_annee_record">"Año récord (n.º de días)"</string>
     <string name="c_tmax">"Máxima en ola de calor"</string>
     <string name="c_comparer">"Comparar dos décadas (días al año)"</string>
     <string name="c_seuil_jour">"Umbral diurno"</string>
@@ -70,7 +70,7 @@
     <string name="c_station_ghcn">"Mediciones NOAA GHCN-Daily, estación %1$s. Series no homogeneizadas."</string>
     <string name="c_seuils">"Umbrales"</string>
     <string name="c_records">"Días, episodios y récords"</string>
-    <string name="c_regle">"Marca los umbrales a usar. Con ambos, deben alcanzarse el mismo día."</string>
+    <string name="c_regle">"Marca el umbral o los umbrales que quieras usar."</string>
     <string name="c_methode_pond">"Azul: media ponderada por población de los departamentos (fuera de Francia, por zona geográfica)."</string>
     <string name="c_info_titre">"Cómo se calculan las olas de calor"</string>
     <string name="c_info_texte">"Día de ola de calor: se alcanzan los umbrales marcados el mismo día.\n\nEpisodio: días consecutivos de ola de calor (un día aislado cuenta como un episodio).\n\nAño récord: la cifra entre paréntesis es el número de días de ola de calor ese año.\n\nAños: los últimos 50 con la temporada de mayo a septiembre casi completa (145 días de 153).\n\nPeriodos: grupos de 5 o 10 años. Media anual: total dividido por el número de años. Total: suma de días del periodo.\n\nCiudad (naranja): estación más cercana, a 50 km como máximo (Météo-France en Francia, NOAA GHCN-Daily en otros países). Si no, estimación ERA5-Land, que puede subestimar las olas de calor.\n\nPaís ponderado (azul): media de las estaciones de cada departamento, ponderada por población. Fuera de Francia: zonas de 2 grados con igual peso. Totales redondeados.\n\nSegundo gráfico (país, sin ponderar): naranja, días en que al menos una estación supera ambos umbrales; azul, al menos uno de los dos (incluye los naranjas).\n\nEstaciones: activas, con al menos 40 años de 50. Fuera de Francia, las curvas nacionales requieren 10 estaciones.\n\nLas cifras bajo el primer gráfico son la variación de días medios por año entre los 10 primeros y los 10 últimos años."</string>

@@ -9,6 +9,7 @@ data class Jour(val tmax: Double, val tmin: Double)
 data class AnneeCanicule(
     val annee: Int, val jours: Int, val episodes: Int, val plusLongue: Int,
     val tmaxRecord: Double?, val cumul: Double,
+    val debutLongue: LocalDate? = null, val dateRecord: LocalDate? = null,
 )
 
 /** Moyenne annuelle de jours de canicule sur une période. */
@@ -36,14 +37,20 @@ object Canicules {
                 var episodes = 0
                 var longueur = 0
                 var max = 0
+                var debut: LocalDate? = null
                 jours.forEachIndexed { i, d ->
                     if (i > 0 && jours[i - 1].plusDays(1) == d) longueur++
                     else { episodes++; longueur = 1 }
-                    max = maxOf(max, longueur)
+                    // à égalité, le premier épisode est gardé
+                    if (longueur > max) {
+                        max = longueur
+                        debut = d.minusDays(longueur - 1L)
+                    }
                 }
+                val chaud = jours.maxByOrNull { data.getValue(it).tmax }
                 AnneeCanicule(an, jours.size, episodes, max,
                     jours.maxOfOrNull { data.getValue(it).tmax },
-                    jours.sumOf { maxOf(0.0, data.getValue(it).tmax - seuilJour) })
+                    jours.sumOf { maxOf(0.0, data.getValue(it).tmax - seuilJour) }, debut, chaud)
             }
     }
 
