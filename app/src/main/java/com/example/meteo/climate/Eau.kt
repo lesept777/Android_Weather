@@ -9,11 +9,11 @@ data class AnneeEau(
 )
 
 object Eau {
-    const val SEC = 1.0          // mm : en dessous, le jour est sec
+    const val SEC = 1.0          // mm : valeur par défaut d’un jour sec (au plus)
     const val SERIE = 15         // jours secs d'affilée pour compter une sécheresse
 
     /** Les [duree] dernières années complètes (au plus 5 jours manquants). */
-    fun annuel(pluie: Map<LocalDate, Double>, seuil: Double, duree: Int = 50): List<AnneeEau> =
+    fun annuel(pluie: Map<LocalDate, Double>, seuil: Double, duree: Int = 50, maxSec: Double = SEC): List<AnneeEau> =
         pluie.keys.groupBy { it.year }.filter { (an, j) -> j.size >= LocalDate.of(an, 12, 31).dayOfYear - 5 }
             .keys.sorted().takeLast(duree).map { an ->
                 val jours = pluie.keys.filter { it.year == an }.sorted()
@@ -27,7 +27,7 @@ object Eau {
                 var avant: LocalDate? = null
                 fun clore() { if (serie >= SERIE) secheresse += serie }
                 for (d in jours) {
-                    val sec = pluie.getValue(d) < SEC
+                    val sec = pluie.getValue(d) <= maxSec + 1e-9
                     // un jour manquant interrompt la série
                     if (!sec || avant?.plusDays(1) != d) { clore(); serie = 0 }
                     if (sec) {

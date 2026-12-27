@@ -317,10 +317,16 @@ private fun Records(periode: String, annees: List<AnneeCanicule>, r: Reglages, v
 @Composable
 private fun Seuil(nom: Int, valeur: Int, min: Int, max: Int, r: Reglages, couleur: Color, choisir: (Int) -> Unit) {
     val lg = LocalLangue.current
+    Curseur({ "${lg.t(nom)} : ${r.tempTxt(it.toDouble(), 0)}" }, valeur, min, max, couleur, choisir)
+}
+
+/** Curseur fin : ligne et petit bouton, avec son libellé au-dessus. */
+@Composable
+internal fun Curseur(texte: (Int) -> String, valeur: Int, min: Int, max: Int, couleur: Color, choisir: (Int) -> Unit) {
     var position by remember { mutableStateOf(valeur.toFloat()) }
     val valider by rememberUpdatedState(choisir)
     val rail = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .3f)
-    Text("${lg.t(nom)} : ${r.tempTxt(position.roundToInt().toDouble(), 0)}", fontSize = 13.sp)
+    Text(texte(position.roundToInt()), fontSize = 13.sp)
     Canvas(
         Modifier.fillMaxWidth().height(28.dp)
             .pointerInput(min, max) {

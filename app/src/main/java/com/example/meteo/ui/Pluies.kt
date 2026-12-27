@@ -48,7 +48,9 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
             null
         }
     }
-    var seuil by remember { mutableStateOf(20) }
+    val prefs = remember { contexte.getSharedPreferences("pluie", 0) }
+    var seuil by remember { mutableStateOf(prefs.getInt("fort", 20)) }    // mm, au moins
+    var sec by remember { mutableStateOf(prefs.getInt("sec", 1)) }        // mm, au plus
     var mesure by remember { mutableStateOf(0) }    // pluies : jours ou mm ; sécheresse : secs ou en sécheresse
     var record by remember { mutableStateOf(false) }
     var pas by remember { mutableStateOf(1) }
@@ -62,8 +64,8 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
         } else CircularProgressIndicator()
         return
     }
-    val annees by produceState<List<AnneeEau>?>(null, s, seuil) {
-        value = withContext(Dispatchers.Default) { Eau.annuel(s.pluie, seuil.toDouble()) }
+    val annees by produceState<List<AnneeEau>?>(null, s, seuil, sec) {
+        value = withContext(Dispatchers.Default) { Eau.annuel(s.pluie, seuil.toDouble(), maxSec = sec.toDouble()) }
     }
     val liste = annees ?: return
 
@@ -72,7 +74,14 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
             fontSize = 18.sp, fontWeight = FontWeight.Bold)
         IconButton({ infos = true }) { Text("ⓘ", fontSize = 22.sp) }
     }
-    if (!secheresse) Puces(listOf(R.string.w_20, R.string.w_50), if (seuil == 20) 0 else 1) { seuil = if (it == 0) 20 else 50 }
+    val bleu = Color(0xFF3C9BD6)
+    if (secheresse) Curseur({ lg.t(R.string.w_seuil_sec, it) }, sec, 0, 10, bleu) {
+        sec = it
+        prefs.edit().putInt("sec", it).apply()
+    } else Curseur({ lg.t(R.string.w_seuil_fort, it * 5) }, seuil / 5, 2, 20, bleu) {    // pas de 5 mm
+        seuil = it * 5
+        prefs.edit().putInt("fort", it * 5).apply()
+    }
     Puces(if (secheresse) listOf(R.string.w_secs, R.string.w_en_secheresse) else listOf(R.string.w_jours, R.string.w_mm), mesure) { mesure = it }
     Puces(listOf(R.string.w_cumul, R.string.w_record), if (record) 1 else 0) { record = it == 1 }
     Puces(listOf(R.string.c_annuel, R.string.c_5ans, R.string.c_10ans), listOf(1, 5, 10).indexOf(pas)) { pas = listOf(1, 5, 10)[it] }
@@ -91,7 +100,23 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
             Histogramme(groupes.map { it.first().annee to it.last().annee }, valeurs, choisi) { choisi = it }
         }
     }
-    val selection = groupes.getOrNull(choisi) ?: liste
+    // la période totale reste affichée ; la barre touchée ajoute un bloc
+    BlocEau(liste, secheresse)
+    groupes.getOrNull(choisi)?.let { BlocEau(it, secheresse) }
+    Text(s.station?.let { lg.t(R.string.w_station, it) } ?: lg.t(R.string.w_era5), fontSize = 12.sp)
+    if (infos) AlertDialog(
+        onDismissRequest = { infos = false },
+        text = {
+            Text(lg.t(if (secheresse) R.string.w_info_sec else R.string.w_info_pluie),
+                Modifier.verticalScroll(rememberScrollState()), fontSize = 14.sp)
+        },
+        confirmButton = { TextButton({ infos = false }) { Text(lg.t(R.string.c_fermer)) } }
+    )
+}
+
+@Composable
+private fun BlocEau(selection: List<AnneeEau>, secheresse: Boolean) {
+    val lg = LocalLangue.current
     val format = DateTimeFormatter.ofPattern("d MMM yyyy", lg.locale)
     fun nombre(v: Double) = String.format(lg.locale, "%,.0f", v)
     val debut = selection.firstOrNull()?.annee ?: return
@@ -116,15 +141,6 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
             }
         }
     }
-    Text(s.station?.let { lg.t(R.string.w_station, it) } ?: lg.t(R.string.w_era5), fontSize = 12.sp)
-    if (infos) AlertDialog(
-        onDismissRequest = { infos = false },
-        text = {
-            Text(lg.t(if (secheresse) R.string.w_info_sec else R.string.w_info_pluie),
-                Modifier.verticalScroll(rememberScrollState()), fontSize = 14.sp)
-        },
-        confirmButton = { TextButton({ infos = false }) { Text(lg.t(R.string.c_fermer)) } }
-    )
 }
 
 @Composable
