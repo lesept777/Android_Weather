@@ -119,9 +119,6 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
     val debut = ClimateAnalysis.windowDates(b.fin.year, b.fin.monthValue, b.fin.dayOfMonth).first()
 
     var infos by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-        androidx.compose.material3.IconButton({ infos = true }) { Text("ⓘ", fontSize = 22.sp, color = Cyan) }
-    }
     if (infos) androidx.compose.material3.AlertDialog(
         onDismissRequest = { infos = false },
         text = { Text(lg.t(R.string.t_info), Modifier.verticalScroll(rememberScrollState()), fontSize = 14.sp) },
@@ -129,7 +126,7 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
             androidx.compose.material3.TextButton({ infos = false }) { Text(lg.t(R.string.c_fermer)) }
         }
     )
-    Carte(lg.t(R.string.c_moyenne)) {
+    Carte(lg.t(R.string.c_moyenne), info = { infos = true }) {
         Row {
             Column(Modifier.weight(1f)) {
                 Text(temp(v.normale), fontSize = 40.sp, fontWeight = FontWeight.Bold)
@@ -192,10 +189,15 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
 }
 
 @Composable
-private fun Carte(titre: String, contenu: @Composable () -> Unit) {
+private fun Carte(titre: String, info: (() -> Unit)? = null, contenu: @Composable () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
-            Text(titre, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text(titre, Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                if (info != null) androidx.compose.material3.IconButton(
+                    info, Modifier.width(32.dp).height(32.dp)
+                ) { Text("ⓘ", fontSize = 22.sp, color = Cyan) }
+            }
             contenu()
         }
     }

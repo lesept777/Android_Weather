@@ -200,7 +200,7 @@ private fun Camembert(effectifs: List<Int>) {
     val somme = effectifs.sum()
     if (somme == 0) return
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Canvas(Modifier.size(130.dp)) {
+        Canvas(Modifier.size(110.dp)) {
             var depart = -90f
             effectifs.forEachIndexed { i, n ->
                 val angle = 360f * n / somme
@@ -208,18 +208,19 @@ private fun Camembert(effectifs: List<Int>) {
                 depart += angle
             }
         }
-        Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.weight(1f).padding(start = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             effectifs.forEachIndexed { i, n ->
+                val part = 100.0 * n / somme
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Canvas(Modifier.size(10.dp)) { drawRect(TEINTES[i]) }
-                    Text(CLASSES[i], Modifier.weight(1f).padding(start = 6.dp), fontSize = 12.sp)
-                    val part = 100.0 * n / somme
+                    Text(CLASSES[i], Modifier.weight(1f).padding(start = 4.dp), fontSize = 11.sp, maxLines = 1)
+                    Text(String.format(lg.locale, "%,d", n), fontSize = 11.sp, maxLines = 1)
                     Text(
                         String.format(lg.locale, if (part in 0.0001..1.0) "%.1f %%" else "%.0f %%", part),
-                        color = Bleu, fontSize = 12.sp, fontWeight = FontWeight.Bold
+                        Modifier.width(44.dp), color = Bleu, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.End, maxLines = 1
                     )
                 }
-                Text(String.format(lg.locale, "%,d", n), Modifier.padding(start = 16.dp), fontSize = 11.sp)
             }
         }
     }
