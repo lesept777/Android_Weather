@@ -8,23 +8,34 @@ def complet(jours, an):
     """Saison chaude presque complète : 145 jours sur 153 de mai à septembre."""
     return sum(d.year == an and 5 <= d.month <= 9 for d in jours) >= 145
 
-SEUILS = [(j, n) for j in range(30, 41) for n in range(15, 26)]
-# MASQUES[a][b] : bits des couples de seuils atteints par a seuils de jour et b seuils de nuit
-MASQUES = [[sum(1 << (i * 11 + k) for i in range(a) for k in range(b)) for b in range(12)] for a in range(12)]
+# niveau 0 : seuil non pris en compte
+SEUILS = [(j, n) for j in [0, *range(30, 41)] for n in [0, *range(15, 26)]]
+# MASQUES[a][b] : bits des couples (i, k) tels que i < a et k < b
+MASQUES = [[sum(1 << (i * 12 + k) for i in range(a) for k in range(b)) for b in range(13)] for a in range(13)]
 
 def masques(obs, annees):
-    """{jour: bits des couples de seuils atteints le même jour (maximale ET minimale)}."""
+    """{jour: (a, b)} : nombre de niveaux de seuil atteints de jour et de nuit (le niveau 0 l'est toujours)."""
     res = {}
     for d, (x, n) in obs.items():
-        a = min(11, int(x + 1e-6) - 29)
-        b = min(11, int(n + 1e-6) - 14)
-        if a > 0 and b > 0 and d.year in annees:
-            res[d] = MASQUES[a][b]
+        a = 1 + max(0, min(11, int(x + 1e-6) - 29))
+        b = 1 + max(0, min(11, int(n + 1e-6) - 14))
+        if (a > 1 or b > 1) and d.year in annees:
+            res[d] = (a, b)
     return res
 
-def extremes(obs, annees):
-    """Jours assez chauds pour au moins un des seuils les plus bas."""
-    return {d: v for d, v in obs.items() if (v[0] >= 30 or v[1] >= 15) and d.year in annees}
+def tables(couples):
+    """{année: T} où T[i][k] = nombre de jours atteignant les niveaux i et k."""
+    res = {}
+    for d, (a, b) in couples:
+        t = res.get(d.year)
+        if t is None:
+            t = res[d.year] = [[0] * 13 for _ in range(13)]
+        t[a - 1][b - 1] += 1
+    for t in res.values():
+        for i in range(11, -1, -1):
+            for k in range(11, -1, -1):
+                t[i][k] += t[i + 1][k] + t[i][k + 1] - t[i + 1][k + 1]
+    return res
 
 def ecrire(chemin, annees, valeur):
     with open(chemin, "w") as f:
@@ -32,43 +43,44 @@ def ecrire(chemin, annees, valeur):
             f.write(f"{jour};{nuit};{','.join(f'{a}:{valeur(i, a)}' for a in annees)}\n")
 
 def ecrire_national(sortie, suffixe, groupes, poids, annees):
-    """Deux fichiers : moyenne pondérée des groupes, et jours où au moins une station dépasse."""
-    complet_un = [s for l in groupes.values() for s in l]
-    maxi = {}    # par jour : plus haute maximale et plus haute minimale du pays
-    for _, complets, ext in complet_un:
-        for d, (x, n) in ext.items():
-            a, b = maxi.get(d, (-99, -99))
-            maxi[d] = (max(a, x), max(b, n))
-    histo = Counter((d.year, max(0, min(11, int(x + 1e-6) - 29)), max(0, min(11, int(n + 1e-6) - 14)))
-                    for d, (x, n) in maxi.items())
-    stations = [(j, c) for j, c, _ in complet_un]
+    """Moyenne pondérée des groupes, jours « au moins une station », et jours « un seuil suffit »."""
+    stations = [s for l in groupes.values() for s in l]
     couvertes = sorted(set().union(*(c for _, c in stations)) & set(annees))
-    pays = {}
+    union, maxi = {}, {}
     for jours, _ in stations:
-        for d, m in jours.items():
-            pays[d] = pays.get(d, 0) | m
-    union = Counter((d.year, m) for d, m in pays.items())
-    tables = {g: [(Counter((d.year, m) for d, m in j.items()), c) for j, c, _ in l] for g, l in groupes.items()}
-
-    def compte(h, i, an):
-        return sum(n for (a, m), n in h.items() if a == an and m >> i & 1)
+        for d, (a, b) in jours.items():
+            union[d] = union.get(d, 0) | MASQUES[a][b]
+            x, n = maxi.get(d, (1, 1))
+            maxi[d] = (max(a, x), max(b, n))
+    compte = {an: [0] * 144 for an in couvertes}
+    for d, m in union.items():
+        if d.year in compte:
+            v = compte[d.year]
+            while m:
+                bit = m & -m
+                v[bit.bit_length() - 1] += 1
+                m -= bit
+    par_station = {g: [(tables(j.items()), c) for j, c in l] for g, l in groupes.items()}
+    vide = [[0] * 13 for _ in range(13)]
 
     def moyenne(i, an):
         total = masse = 0
-        for g, liste in tables.items():
-            v = [compte(h, i, an) for h, complets in liste if an in complets]
+        for g, liste in par_station.items():
+            v = [t.get(an, vide)[i // 12][i % 12] for t, complets in liste if an in complets]
             if v:
                 total += poids[g] * sum(v) / len(v)
                 masse += poids[g]
         return f"{total / masse:.3f}"
 
-    ecrire(os.path.join(sortie, f"national2_moy{suffixe}.csv"), couvertes, moyenne)
-    ecrire(os.path.join(sortie, f"national2_jours{suffixe}.csv"), couvertes, lambda i, an: compte(union, i, an))
+    extremes = tables(maxi.items())
 
     def un_seuil(i, an):
-        return sum(k for (y, a, b), k in histo.items() if y == an and (a > i // 11 or b > i % 11))
+        t, j, n = extremes.get(an, vide), i // 12, i % 12
+        return t[j][0] + t[0][n] - t[j][n] if j and n else t[j][n]
 
-    ecrire(os.path.join(sortie, f"national2_un{suffixe}.csv"), couvertes, un_seuil)
+    ecrire(os.path.join(sortie, f"national3_moy{suffixe}.csv"), couvertes, moyenne)
+    ecrire(os.path.join(sortie, f"national3_jours{suffixe}.csv"), couvertes, lambda i, an: compte[an][i])
+    ecrire(os.path.join(sortie, f"national3_un{suffixe}.csv"), couvertes, un_seuil)
 
 def population(dep):
     url = f"https://geo.api.gouv.fr/departements/{dep}/communes?fields=population"
@@ -95,7 +107,7 @@ def main(sortie):
                 f.writelines(f"{d},{x},{m}\n" for d, (x, m) in sorted(obs.items()))
             index.append([ident, nom, lat, lon])
             complets = {a for a in annees if complet(obs, a)}
-            deps.setdefault(dep, []).append((masques(obs, complets), complets, extremes(obs, complets)))
+            deps.setdefault(dep, []).append((masques(obs, complets), complets))
     if len(index) < 50:
         raise SystemExit(f"Seulement {len(index)} stations : publication annulée.")
     with open(os.path.join(sortie, "index.csv"), "w", encoding="utf-8", newline="") as f:

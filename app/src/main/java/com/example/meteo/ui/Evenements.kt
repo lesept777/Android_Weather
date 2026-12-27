@@ -26,6 +26,7 @@ import kotlin.math.log10
 import kotlin.math.floor
 
 private val Orange = Color(0xFFE4A64A)
+private val Bleu = Color(0xFF3C9BD6)
 
 private class Annee(val an: Int, val valeurs: List<Double>)
 
@@ -46,14 +47,21 @@ fun Evenements() {
             Commune(c[0].toInt(), c[1].toInt(), c[2], c[3], c[4], c[5].toDouble(), c[6].toInt(), c[7].toInt())
         }
     }
+    // nombre de feux par classe de surface : année -> (critère -> 5 effectifs)
+    val classes = remember {
+        lignes("incendies_classes.csv").associate { c -> (c[0].toInt() to c[1]) to c.drop(2).map { it.toInt() } }
+    }
     var mesure by remember { mutableStateOf(0) }
+    var foret by remember { mutableStateOf(false) }
+    // colonnes du fichier : nombre, forêt (ha), total (ha), nombre d'incendies ayant touché la forêt
+    val colonnes = listOf(if (foret) 3 else 0, if (foret) 1 else 2)
     var pas by remember { mutableStateOf(1) }
     var total by remember { mutableStateOf(false) }
     var infos by remember { mutableStateOf(false) }
     var choisi by remember(pas) { mutableStateOf(-1) }
     val groupes = annees.drop(annees.size % pas).chunked(pas)
     val valeurs = groupes.map { g ->
-        val somme = g.sumOf { it.valeurs[mesure] }
+        val somme = g.sumOf { it.valeurs[colonnes[mesure]] }
         if (total && pas > 1) somme else somme / g.size
     }
     fun nombre(v: Double) = String.format(lg.locale, "%,.0f", v)
@@ -62,7 +70,11 @@ fun Evenements() {
         Text(lg.t(R.string.e_incendies), Modifier.weight(1f), fontSize = 18.sp, fontWeight = FontWeight.Bold)
         IconButton({ infos = true }) { Text("ⓘ", fontSize = 22.sp) }
     }
-    Puces(listOf(R.string.e_nombre, R.string.e_foret, R.string.e_surface), mesure) { mesure = it }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(foret, { foret = it })
+        Text(lg.t(R.string.e_seulement_foret), fontSize = 14.sp)
+    }
+    Puces(listOf(R.string.e_nombre, R.string.e_surface), mesure) { mesure = it }
     Puces(listOf(R.string.c_annuel, R.string.c_5ans), if (pas == 1) 0 else 1) { pas = if (it == 0) 1 else 5 }
     if (pas > 1) Puces(listOf(R.string.c_moyenne_an, R.string.c_total_periode), if (total) 1 else 0) { total = it == 1 }
     Card(Modifier.fillMaxWidth()) {
@@ -79,26 +91,31 @@ fun Evenements() {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp)) {
                 Text(titre, fontWeight = FontWeight.Bold)
-                listOf(R.string.e_nombre, R.string.e_foret, R.string.e_surface).forEachIndexed { i, nom ->
+                listOf(R.string.e_nombre, R.string.e_surface).forEachIndexed { i, nom ->
                     Row(Modifier.fillMaxWidth()) {
                         Text(lg.t(nom), Modifier.weight(1f))
-                        Text(nombre(selection.sumOf { it.valeurs[i] }), color = Orange, fontWeight = FontWeight.Bold)
+                        Text(nombre(selection.sumOf { it.valeurs[colonnes[i]] }), color = Bleu, fontWeight = FontWeight.Bold)
                     }
                 }
             }
         }
-        val critere = if (mesure == 1) "f" else "t"
+        val critere = if (foret) "f" else "t"
+        val effectifs = (0..4).map { k -> selection.sumOf { classes[it.an to critere]?.get(k) ?: 0 } }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(lg.t(R.string.e_tailles) + " · " + titre, fontWeight = FontWeight.Bold)
+                Camembert(effectifs)
+            }
+        }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(lg.t(R.string.e_communes) + " · " + titre, fontWeight = FontWeight.Bold)
                 communes.filter { it.debut == debut && it.fin == fin && it.critere == critere }.forEach { c ->
                     val mois = java.time.Month.of(c.mois).getDisplayName(java.time.format.TextStyle.SHORT, lg.locale)
                     Row(Modifier.fillMaxWidth()) {
-                        Column(Modifier.weight(1f)) {
-                            Text("${c.nom} (${c.departement})", fontSize = 14.sp)
-                            Text(if (debut == fin) mois else "$mois ${c.annee}", fontSize = 12.sp)
-                        }
-                        Text(nombre(c.hectares) + " ha", color = Orange, fontWeight = FontWeight.Bold)
+                        Text("${c.nom} (${c.departement}) · " + if (debut == fin) mois else "$mois ${c.annee}",
+                            Modifier.weight(1f), fontSize = 14.sp)
+                        Text(nombre(c.hectares) + " ha", color = Bleu, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -166,6 +183,43 @@ private fun Histogramme(periodes: List<Pair<Int, Int>>, valeurs: List<Double>, c
                 val t = texte.measure("$an", style)
                 drawText(t, topLeft = Offset((x + (large - t.size.width) / 2).coerceIn(0f, size.width - t.size.width),
                     base + 2.dp.toPx() + ligne * 11.dp.toPx()))
+            }
+        }
+    }
+}
+
+private val TEINTES = listOf(
+    Color(0xFFF6D39A), Color(0xFFE4A64A), Color(0xFF9FD0F0), Color(0xFF3C9BD6), Color(0xFF1F5A8A)
+)
+private val CLASSES = listOf("< 1 ha", "1 – 10 ha", "10 – 100 ha", "100 – 1000 ha", "≥ 1000 ha")
+
+/** Répartition des feux par surface brûlée ; la légende garde les parts trop fines pour être vues. */
+@Composable
+private fun Camembert(effectifs: List<Int>) {
+    val lg = LocalLangue.current
+    val somme = effectifs.sum()
+    if (somme == 0) return
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Canvas(Modifier.size(130.dp)) {
+            var depart = -90f
+            effectifs.forEachIndexed { i, n ->
+                val angle = 360f * n / somme
+                drawArc(TEINTES[i], depart, angle, useCenter = true)
+                depart += angle
+            }
+        }
+        Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            effectifs.forEachIndexed { i, n ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Canvas(Modifier.size(10.dp)) { drawRect(TEINTES[i]) }
+                    Text(CLASSES[i], Modifier.weight(1f).padding(start = 6.dp), fontSize = 12.sp)
+                    val part = 100.0 * n / somme
+                    Text(
+                        String.format(lg.locale, if (part in 0.0001..1.0) "%.1f %%" else "%.0f %%", part),
+                        color = Bleu, fontSize = 12.sp, fontWeight = FontWeight.Bold
+                    )
+                }
+                Text(String.format(lg.locale, "%,d", n), Modifier.padding(start = 16.dp), fontSize = 11.sp)
             }
         }
     }

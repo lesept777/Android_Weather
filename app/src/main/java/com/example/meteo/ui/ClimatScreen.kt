@@ -118,6 +118,17 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
     val format = DateTimeFormatter.ofPattern("d MMM yyyy", lg.locale)
     val debut = ClimateAnalysis.windowDates(b.fin.year, b.fin.monthValue, b.fin.dayOfMonth).first()
 
+    var infos by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        androidx.compose.material3.IconButton({ infos = true }) { Text("ⓘ", fontSize = 22.sp, color = Cyan) }
+    }
+    if (infos) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { infos = false },
+        text = { Text(lg.t(R.string.t_info), Modifier.verticalScroll(rememberScrollState()), fontSize = 14.sp) },
+        confirmButton = {
+            androidx.compose.material3.TextButton({ infos = false }) { Text(lg.t(R.string.c_fermer)) }
+        }
+    )
     Carte(lg.t(R.string.c_moyenne)) {
         Row {
             Column(Modifier.weight(1f)) {
