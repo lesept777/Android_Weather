@@ -108,7 +108,11 @@
     <string name="w_station">"Estación %1$s"</string>
     <string name="w_era5">"Estimación ERA5-Land: las lluvias intensas suelen subestimarse."</string>
     <string name="w_info_pluie">"¿PARA QUÉ SIRVE?\nSeguir los días de lluvia intensa cerca de ti.\n\nLLUVIA FUERTE\nUn día cuenta si la lluvia alcanza el umbral del cursor (de 10 a 100 mm). 1 mm es 1 litro por metro cuadrado.\n\nMEDIDAS\nDías de lluvia fuerte, o el agua caída esos días.\n\nTOTAL Y RÉCORD\nTotal del periodo. Récord: el año con más días, o el día más lluvioso.\n\nDATOS\nEstación más cercana (50 km como máximo) o ERA5-Land, que suele subestimar la lluvia intensa.\n\nPRUDENCIA\nUna lluvia fuerte no siempre causa inundaciones."</string>
-    <string name="w_info_sec">"¿PARA QUÉ SIRVE?\nSeguir los periodos sin lluvia cerca de ti.\n\nDÍA SECO\nDía cuya lluvia no supera el valor del cursor (de 0 a 10 mm; 1 mm por defecto).\n\nDÍA DE SEQUÍA\nDía dentro de una racha de al menos 15 días secos.\n\nTOTAL Y RÉCORD\nNúmero de días del periodo, o la racha seca más larga.\n\nAÑOS\nLos últimos 50 años completos. Una racha que cruza el 1 de enero se divide.\n\nLÍMITE\nSolo falta de lluvia: no se miden suelos, ríos ni acuíferos."</string>
+    <string name="w_info_sec">"¿PARA QUÉ SIRVE?\nSeguir los periodos sin lluvia cerca de ti.\n\nDÍA SECO\nDía cuya lluvia no supera el valor del cursor (de 0 a 10 mm; 1 mm por defecto).\n\nDÍA DE SEQUÍA\nDía dentro de una racha de al menos 15 días secos.\n\nTOTAL Y RÉCORD\nNúmero de días del periodo, o la racha seca más larga.\n\nAÑOS\nLos últimos 50 años completos. Una racha que cruza el 1 de enero se divide.\n\nLÍMITE\nSolo falta de lluvia: no se miden suelos, ríos ni acuíferos.\n\nLLUVIA MENSUAL\nBarras amarillas: lluvia de cada mes del año elegido. Línea azul: media del mismo mes entre 1991 y 2010. Toca un mes para ver los valores.\n\n¿POR QUÉ 1991-2010?\nPara comparar los años recientes con un periodo anterior. La normal oficial es 1991-2020. Veinte años es poco para la lluvia."</string>
     <string name="w_seuil_fort">"Lluvia fuerte: al menos %1$d mm"</string>
     <string name="w_seuil_sec">"Día seco: %1$d mm de lluvia como máximo"</string>
+    <string name="w_mensuel">"Lluvia mensual"</string>
+    <string name="w_normale">"Normal 1991-2010"</string>
+    <string name="w_ecart">"Total de %1$d meses (año / normal)"</string>
+    <string name="w_sans_normale">"No hay suficientes años para la normal."</string>
 </resources>

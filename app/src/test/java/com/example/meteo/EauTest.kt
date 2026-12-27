@@ -6,6 +6,14 @@ import org.junit.Test
 import java.time.LocalDate
 
 class EauTest {
+    @Test fun normaleMensuelle() {
+        val pluie = generateSequence(LocalDate.of(1991, 1, 1)) { it.plusDays(1) }.takeWhile { it.year <= 2012 }
+            .associateWith { if (it.year <= 2010) 1.0 else 5.0 }
+        val m = Eau.mensuel(pluie)
+        assertEquals(31, Eau.normale(m)[0]!!.toInt())
+        assertEquals(155, m.getValue(2012)[0]!!.toInt())
+    }
+
     @Test fun pluiesEtSecheresse() {
         // 2020 : pluie chaque jour, sauf 20 jours secs en juillet ; un orage de 60 mm
         val pluie = generateSequence(LocalDate.of(2020, 1, 1)) { it.plusDays(1) }.takeWhile { it.year == 2020 }

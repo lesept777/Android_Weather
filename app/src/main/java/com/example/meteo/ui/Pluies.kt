@@ -103,6 +103,7 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
     // la période totale reste affichée ; la barre touchée ajoute un bloc
     BlocEau(liste, secheresse)
     groupes.getOrNull(choisi)?.let { BlocEau(it, secheresse) }
+    if (secheresse) PluieMensuelle(s.pluie)
     Text(s.station?.let { lg.t(R.string.w_station, it) } ?: lg.t(R.string.w_era5), fontSize = 12.sp)
     if (infos) AlertDialog(
         onDismissRequest = { infos = false },
