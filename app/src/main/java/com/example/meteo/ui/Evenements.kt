@@ -66,7 +66,8 @@ private fun Feux() {
     var total by remember { mutableStateOf(false) }
     var infos by remember { mutableStateOf(false) }
     var choisi by remember(pas) { mutableStateOf(-1) }
-    val groupes = annees.drop(annees.size % pas).chunked(pas)
+    val periodes = com.example.meteo.climate.tranches(annees, pas) { it.an }
+    val groupes = periodes.map { it.elements }
     val valeurs = groupes.map { g ->
         val somme = g.sumOf { it.valeurs[colonnes[mesure]] }
         if (total && pas > 1) somme else somme / g.size
@@ -84,9 +85,9 @@ private fun Feux() {
     Puces(listOf(R.string.e_nombre, R.string.e_surface), mesure) { mesure = it }
     Puces(listOf(R.string.c_annuel, R.string.c_5ans), if (pas == 1) 0 else 1) { pas = if (it == 0) 1 else 5 }
     if (pas > 1) Puces(listOf(R.string.c_moyenne_an, R.string.c_total_periode), if (total) 1 else 0) { total = it == 1 }
-    Carton(teinte = 8) {
+    Carton(teinte = 1) {
         Column(Modifier.padding(12.dp)) {
-            Histogramme(groupes.map { it.first().an to it.last().an }, valeurs, choisi) { choisi = it }
+            Histogramme(periodes.map { it.debut to it.fin }, valeurs, choisi) { choisi = it }
         }
     }
     val selection = groupes.getOrNull(choisi)
@@ -95,7 +96,7 @@ private fun Feux() {
         val debut = selection.first().an
         val fin = selection.last().an
         val titre = if (debut == fin) "$debut" else "$debut-$fin"
-        Carton(teinte = 9) {
+        Carton(teinte = 3) {
             Column(Modifier.padding(12.dp)) {
                 Text(titre, fontWeight = FontWeight.Bold)
                 listOf(R.string.e_nombre, R.string.e_surface).forEachIndexed { i, nom ->
@@ -108,13 +109,13 @@ private fun Feux() {
         }
         val critere = if (foret) "f" else "t"
         val effectifs = (0..4).map { k -> selection.sumOf { classes[it.an to critere]?.get(k) ?: 0 } }
-        Carton(teinte = 10) {
+        Carton(teinte = 4) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(lg.t(R.string.e_tailles) + " · " + titre, fontWeight = FontWeight.Bold)
                 Camembert(effectifs)
             }
         }
-        Carton(teinte = 11) {
+        Carton(teinte = 5) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(lg.t(R.string.e_communes) + " · " + titre, fontWeight = FontWeight.Bold)
                 communes.filter { it.debut == debut && it.fin == fin && it.critere == critere }.forEach { c ->

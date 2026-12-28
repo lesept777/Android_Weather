@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.meteo.R
+import com.example.meteo.climate.tranches
 import com.example.meteo.Ville
 import com.example.meteo.climate.*
 import java.io.File
@@ -94,18 +95,20 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
         record -> a.maxJour
         else -> a.mmForts
     }
-    val groupes = liste.drop(liste.size % pas).chunked(pas)
-    val valeurs = groupes.map { g -> if (record) g.maxOfOrNull { valeur(it) } ?: 0.0 else g.sumOf { valeur(it) } / (if (mode == 1) g.size else 1) }
-    Carton(teinte = 13) {
+    val periodes = tranches(liste, pas) { it.annee }
+    val groupes = periodes.map { it.elements }
+    val valeurs = groupes.map { g -> if (record) g.maxOfOrNull { valeur(it) } ?: 0.0 else g.sumOf { valeur(it) } / (if (mode == 1) g.size.coerceAtLeast(1) else 1) }
+    Carton(teinte = 2) {
         Column(Modifier.padding(12.dp)) {
-            Histogramme(groupes.map { it.first().annee to it.last().annee }, valeurs, choisi) { choisi = it }
+            Histogramme(periodes.map { it.debut to it.fin }, valeurs, choisi) { choisi = it }
+            Incomplet(periodes)
         }
     }
     // la période totale reste affichée ; la barre touchée ajoute un bloc
     BlocEau(liste, secheresse, mode == 1)
-    groupes.getOrNull(choisi)?.let { BlocEau(it, secheresse, mode == 1) }
+    groupes.getOrNull(choisi)?.let { if (it.isNotEmpty()) BlocEau(it, secheresse, mode == 1) }
     // la comparaison à la normale suit la barre touchée
-    if (secheresse) PluieMensuelle(s.pluie, groupes.getOrNull(choisi)?.map { it.annee })
+    if (secheresse) PluieMensuelle(s.pluie, groupes.getOrNull(choisi)?.map { it.annee }?.ifEmpty { null })
     Text(s.station?.let { lg.t(R.string.w_station, it) } ?: lg.t(R.string.w_era5), fontSize = 12.sp)
     if (infos) AlertDialog(
         onDismissRequest = { infos = false },
@@ -126,7 +129,7 @@ private fun BlocEau(selection: List<AnneeEau>, secheresse: Boolean, moyenne: Boo
     fun quantite(v: Double) = if (moyenne) String.format(lg.locale, "%,.1f", v / selection.size) else nombre(v)
     val debut = selection.firstOrNull()?.annee ?: return
     val fin = selection.last().annee
-    Carton(teinte = debut + fin) {
+    Carton(teinte = if (selection.size > 10) 3 else 4) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text((if (debut == fin) "$debut" else "$debut-$fin") +
                 if (moyenne) " · " + lg.t(R.string.w_moyenne) else "", fontWeight = FontWeight.Bold)

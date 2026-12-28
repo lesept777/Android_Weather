@@ -17,6 +17,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.meteo.R
+import com.example.meteo.climate.tranches
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import java.io.File
@@ -129,9 +130,14 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
             runCatching { Stations.national(File(contexte.filesDir, "climat"), pays, niveauJour, niveauNuit, "un") }.getOrNull()
         }
     }
-    val groupes = annees.drop(annees.size % pas).chunked(pas)
-    val barres = groupes.map { g ->
-        g.first().annee to if (cumul) g.sumOf { it.jours }.toDouble() else g.map { it.jours }.average()
+    val periodes = tranches(annees, pas) { it.annee }
+    val groupes = periodes.map { it.elements }
+    val barres = groupes.mapIndexed { i, g ->
+        periodes[i].debut to when {
+            g.isEmpty() -> 0.0
+            cumul -> g.sumOf { it.jours }.toDouble()
+            else -> g.map { it.jours }.average()
+        }
     }
     val nationales = groupes.map { g ->
         val v = g.mapNotNull { france?.get(it.annee) }
@@ -167,8 +173,9 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
                 },
                 confirmButton = { TextButton({ infos = false }) { Text(lg.t(R.string.c_fermer)) } }
             )
-            Barres(barres, groupes.map { it.last().annee }, nationales, pas, ville.nom, nomPays, cumul,
+            Barres(barres, periodes.map { it.fin }, nationales, pas, ville.nom, nomPays, cumul,
                 choisi = if (aucun) -1 else choisi, choisir = { choisi = it })
+            Incomplet(periodes)
             if (france != null) {
                 Text("■ " + ville.nom, color = Orange, fontSize = 12.sp)
                 Text("■ " + nomPays, color = Bleu, fontSize = 12.sp)
@@ -197,13 +204,11 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
         }
     }
     Records("${annees.first().annee}-${annees.last().annee}", annees, r, aucun, ville.nom)
-    val selection = groupes.getOrNull(choisi)
+    val selection = periodes.getOrNull(choisi)
     if (selection != null) {
-        val debut = selection.first().annee
-        val fin = selection.last().annee
-        Records(if (debut == fin) "$debut" else "$debut-$fin", selection, r, aucun, ville.nom)
+        Records(selection.libelle, selection.elements, r, aucun, ville.nom, 4)
     } else {
-        Carton(teinte = 3) {
+        Carton(teinte = 4) {
             Column(Modifier.padding(12.dp)) {
                 Text(ville.nom + " · " + lg.t(R.string.c_records), fontWeight = FontWeight.Bold)
                 Text(lg.t(R.string.c_toucher), fontSize = 14.sp)
@@ -214,11 +219,11 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
     (union ?: if (aucun && station != null) emptyMap() else null)?.let { u ->
         val simple = !(avecJour && avecNuit)
         val legende = lg.t(if (simple) R.string.c_choisi else R.string.c_deux)
-        val valeurs = groupes.map { g ->
+        val valeurs = groupes.mapIndexed { i, g ->
             val v = g.mapNotNull { u[it.annee] }
-            g.first().annee to if (v.isEmpty()) 0.0 else if (cumul) v.sum() else v.average()
+            periodes[i].debut to if (v.isEmpty()) 0.0 else if (cumul) v.sum() else v.average()
         }
-        Carton(teinte = 4) {
+        Carton(teinte = 6) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("$nomPays · " + lg.t(if (cumul) R.string.c_jours_total else R.string.c_jours_an), fontWeight = FontWeight.Bold)
                 val auMoinsUn = groupes.map { g ->
@@ -227,7 +232,7 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
                 }
                 Text("■ " + legende, color = Orange, fontSize = 12.sp)
                 if (unSeuil != null && !simple) Text("■ " + lg.t(R.string.c_un), color = Bleu, fontSize = 12.sp)
-                Barres(valeurs, groupes.map { it.last().annee }, auMoinsUn, pas,
+                Barres(valeurs, periodes.map { it.fin }, auMoinsUn, pas,
                     legende, lg.t(R.string.c_un), cumul, Orange,
                     choisi = if (aucun) -1 else choisi, choisir = { choisi = it })
                 Text(lg.t(R.string.c_methode), fontSize = 11.sp)
@@ -248,13 +253,10 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
     bloc?.let { liste ->
         val dePays = liste.filter { p -> annees.any { it.annee == p.annee } }
         if (dePays.isNotEmpty()) {
-            Records("${dePays.first().annee}-${dePays.last().annee}", dePays, r, aucun, nomPays)
-            val periode = groupes.getOrNull(choisi)?.map { it.annee }
-            val choix = dePays.filter { periode?.contains(it.annee) == true }
-            if (choix.isNotEmpty()) {
-                val debut = choix.first().annee
-                val fin = choix.last().annee
-                Records(if (debut == fin) "$debut" else "$debut-$fin", choix, r, aucun, nomPays)
+            Records("${dePays.first().annee}-${dePays.last().annee}", dePays, r, aucun, nomPays, 7)
+            periodes.getOrNull(choisi)?.let { p ->
+                val choix = dePays.filter { it.annee in p.debut..p.fin }
+                Records(p.libelle, choix, r, aucun, nomPays, 8)
             }
             Comparaison(nomPays, dePays, aucun)
         }
@@ -265,25 +267,27 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
 /** Deux décennies au choix, en jours de canicule par an. */
 @Composable
 private fun Comparaison(lieu: String, annees: List<AnneeCanicule>, vide: Boolean) {
-    if (annees.size < 10) return
+    // nombre de décennies civiles glissantes possibles
+    val nombre = if (annees.isEmpty()) 0 else annees.last().annee - annees.first().annee - 8
+    if (nombre < 1) return
     val lg = LocalLangue.current
     var a by rememberSaveable { mutableStateOf(0) }
-    var b by rememberSaveable { mutableStateOf(annees.size - 10) }
+    var b by rememberSaveable { mutableStateOf(nombre - 1) }
     Carton(teinte = 5) {
         Column(Modifier.padding(12.dp)) {
             Text(lieu + " · " + lg.t(R.string.c_comparer), fontWeight = FontWeight.Bold)
-            Choix(annees, a.coerceIn(0, annees.size - 10), vide) { a = it }
-            Choix(annees, b.coerceIn(0, annees.size - 10), vide) { b = it }
+            Choix(annees, a.coerceIn(0, nombre - 1), vide) { a = it }
+            Choix(annees, b.coerceIn(0, nombre - 1), vide) { b = it }
         }
     }
 }
 
 /** Jours, épisodes et records des années données. */
 @Composable
-private fun Records(periode: String, annees: List<AnneeCanicule>, r: Reglages, vide: Boolean, lieu: String) {
+private fun Records(periode: String, annees: List<AnneeCanicule>, r: Reglages, vide: Boolean, lieu: String, teinte: Int = 3) {
     val lg = LocalLangue.current
     val record = annees.maxByOrNull { it.jours } ?: return
-    Carton(teinte = periode.hashCode()) {
+    Carton(teinte = teinte) {
         Column(Modifier.padding(12.dp)) {
             Text(lieu + " · " + lg.t(R.string.c_records) + " · " + periode, fontWeight = FontWeight.Bold)
             if (vide) {
@@ -367,13 +371,14 @@ private fun Chiffre(libelle: String, valeur: String, couleur: Color, seconde: St
 @Composable
 private fun Choix(annees: List<AnneeCanicule>, i: Int, vide: Boolean, changer: (Int) -> Unit) {
     val lg = LocalLangue.current
-    val g = annees.subList(i, i + 10)
+    val debut = annees.first().annee + i
+    val g = annees.filter { it.annee in debut..debut + 9 }
     Row(verticalAlignment = Alignment.CenterVertically) {
         TextButton({ changer(i - 1) }, enabled = i > 0) { Text("◀") }
-        Text("${g.first().annee}-${g.last().annee}", fontSize = 14.sp)
-        TextButton({ changer(i + 1) }, enabled = i < annees.size - 10) { Text("▶") }
+        Text("$debut-${debut + 9}" + if (g.size < 10) " (${g.size}/10)" else "", fontSize = 14.sp)
+        TextButton({ changer(i + 1) }, enabled = i < annees.last().annee - annees.first().annee - 9) { Text("▶") }
         Spacer(Modifier.weight(1f))
-        Text(if (vide) "—" else String.format(lg.locale, "%.1f", g.map { it.jours }.average()), color = Orange, fontWeight = FontWeight.Bold)
+        Text(if (vide || g.isEmpty()) "—" else String.format(lg.locale, "%.1f", g.map { it.jours }.average()), color = Orange, fontWeight = FontWeight.Bold)
     }
 }
 

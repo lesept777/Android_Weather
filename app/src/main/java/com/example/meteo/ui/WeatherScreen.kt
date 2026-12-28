@@ -266,7 +266,7 @@ fun WeatherContent(w: Weather, etat: UiState) {
 
     androidx.compose.foundation.layout.Spacer(Modifier.height(36.dp))
 
-    Bloc {
+    Bloc(0) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(r.tempTxt(w.temperature), fontSize = 48.sp, fontWeight = FontWeight.Bold)
@@ -289,7 +289,7 @@ fun WeatherContent(w: Weather, etat: UiState) {
         }
     }
 
-    if (w.heures.isNotEmpty()) Bloc {
+    if (w.heures.isNotEmpty()) Bloc(1) {
         Text(lg.t(R.string.next_24_hours), fontWeight = FontWeight.Bold)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             items(w.heures) { h ->
@@ -303,7 +303,7 @@ fun WeatherContent(w: Weather, etat: UiState) {
         }
     }
 
-    Bloc {
+    Bloc(2) {
         ArcSolaire(w)
         Row(Modifier.fillMaxWidth()) {
             Mesure(lg.t(R.string.max_uv_index), "%.0f (%s)".format(w.uvMax, niveauUv(w.uvMax, lg)))
@@ -314,7 +314,7 @@ fun WeatherContent(w: Weather, etat: UiState) {
     // La liste commence demain : aujourd'hui est déjà dans la carte du haut
     val jours = w.previsions.drop(1).take(7)
     if (jours.isNotEmpty()) {
-        Bloc {
+        Bloc(3) {
             Text(lg.t(R.string.next_7_days), fontWeight = FontWeight.Bold)
             val format = remember(lg) { DateTimeFormatter.ofPattern("EEE d", lg.locale) }
             jours.forEach { p ->
@@ -358,9 +358,7 @@ fun WeatherContent(w: Weather, etat: UiState) {
 }
 
 @Composable
-private fun Bloc(contenu: @Composable () -> Unit) {
-    // couleur différente d'un bloc à l'autre en thème clair
-    val teinte = androidx.compose.runtime.currentCompositeKeyHash
+private fun Bloc(teinte: Int, contenu: @Composable () -> Unit) {
     Carton(Modifier.fillMaxWidth().padding(bottom = 8.dp), teinte = teinte, transparent = true) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { contenu() }
     }

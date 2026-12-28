@@ -61,7 +61,7 @@ fun CarteLune(ville: Ville, fuseau: String) {
         R.string.l_gibbeuse_croissante, R.string.l_pleine, R.string.l_gibbeuse_decroissante,
         R.string.l_dernier_quartier, R.string.l_dernier_croissant)
 
-    Carton(Modifier.fillMaxWidth().padding(bottom = 8.dp), teinte = 3, transparent = true) {
+    Carton(Modifier.fillMaxWidth().padding(bottom = 8.dp), teinte = 6, transparent = true) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

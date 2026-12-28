@@ -116,4 +116,5 @@
     <string name="w_ecart">"Total over %1$d months (year / normal)"</string>
     <string name="w_sans_normale">"Not enough years to compute the normal."</string>
     <string name="w_moyenne">"Yearly average"</string>
+    <string name="c_incomplet">"* Years without data: %1$s"</string>
 </resources>

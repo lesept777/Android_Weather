@@ -49,7 +49,7 @@ fun PluieMensuelle(pluie: Map<LocalDate, Double>, selection: List<Int>?) {
     val gris = MaterialTheme.colorScheme.onSurfaceVariant
     val texte = rememberTextMeasurer()
     val style = TextStyle(fontSize = 9.sp, color = gris)
-    Carton(teinte = 12) {
+    Carton(teinte = 5) {
         Column(Modifier.padding(12.dp)) {
             Text(lg.t(R.string.w_mensuel), fontWeight = FontWeight.Bold)
             Text("■ $periode", color = Jaune, fontSize = 12.sp)

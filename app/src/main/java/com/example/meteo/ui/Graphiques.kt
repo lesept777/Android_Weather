@@ -78,7 +78,7 @@ fun GraphiqueTemperatures(previsions: List<DayPoint>, r: Reglages) {
     var haut = ceil(maxs.max()) + 1
     if ((haut - bas).toInt() % 2 != 0) haut += 1   // milieu de l'axe = nombre entier
 
-    Carton(Modifier.fillMaxWidth().padding(top = 16.dp), teinte = 15, transparent = true) {
+    Carton(Modifier.fillMaxWidth().padding(top = 16.dp), teinte = 4, transparent = true) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 lg.t(R.string.n7_day_temperatures),
@@ -107,7 +107,7 @@ fun GraphiquePrecipitations(previsions: List<DayPoint>) {
     val lg = LocalLangue.current
     val neige = periodeNeige()
 
-    Carton(Modifier.fillMaxWidth().padding(top = 16.dp), teinte = 16, transparent = true) {
+    Carton(Modifier.fillMaxWidth().padding(top = 16.dp), teinte = 5, transparent = true) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 if (neige) lg.t(R.string.n7_day_rain_and_snow)

@@ -126,7 +126,7 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
             androidx.compose.material3.TextButton({ infos = false }) { Text(lg.t(R.string.c_fermer)) }
         }
     )
-    Carte(lg.t(R.string.c_moyenne), info = { infos = true }) {
+    Carte(lg.t(R.string.c_moyenne), info = { infos = true }, teinte = 1) {
         Row {
             Column(Modifier.weight(1f)) {
                 Text(temp(v.normale), fontSize = 40.sp, fontWeight = FontWeight.Bold)
@@ -144,7 +144,7 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.weight(1f)) {
-            Carte(lg.t(R.string.c_comparaison) + " " + v.annees.last()) {
+            Carte(lg.t(R.string.c_comparaison) + " " + v.annees.last(), teinte = 3) {
                 Text("vs 1991-2020", fontSize = 12.sp)
                 Text(ecart(v.actuelle - v.normale), fontSize = 22.sp, color = Ambre)
                 Text(lg.t(R.string.c_dix), fontSize = 12.sp)
@@ -152,7 +152,7 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
             }
         }
         Column(Modifier.weight(1f)) {
-            Carte(lg.t(R.string.c_incertitude)) {
+            Carte(lg.t(R.string.c_incertitude), teinte = 3) {
                 Text(if (v.marge.isFinite()) String.format(lg.locale, "± %.1f %s", v.marge * f, unite) else "—", fontSize = 22.sp)
                 Text(lg.t(R.string.c_confiance), fontSize = 12.sp)
                 Canvas(Modifier.fillMaxWidth().height(36.dp)) {
@@ -167,7 +167,7 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
         }
     }
     val p = v.periodes
-    Carte(lg.t(R.string.c_tendance)) {
+    Carte(lg.t(R.string.c_tendance), teinte = 4) {
         Text(ecart(p.delta), fontSize = 28.sp, color = Ambre, fontWeight = FontWeight.Bold)
         Text(lg.t(R.string.c_moyennes) + " ${p.lastYear - 59}-${p.lastYear - 30} vs ${p.lastYear - 29}-${p.lastYear}", fontSize = 13.sp)
         if (p.verdict != ClimateAnalysis.Verdict.INSUFFISANTE) Text("${temp(p.oldMean)}  →  ${temp(p.newMean)}", fontSize = 15.sp, color = Cyan, fontWeight = FontWeight.Bold)
@@ -179,7 +179,7 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
     }
     val y = v.annees.last()
     val avant = v.valeurs.getOrNull(v.annees.indexOf(y - 30)) ?: Double.NaN
-    Carte(lg.t(R.string.climat_il_y_a_30_ans)) {
+    Carte(lg.t(R.string.climat_il_y_a_30_ans), teinte = 5) {
         Text(ecart(v.actuelle - avant), fontSize = 28.sp, color = Ambre, fontWeight = FontWeight.Bold)
         Text("${y - 30} : ${temp(avant)}   ·   $y : ${temp(v.actuelle)}", fontSize = 15.sp, color = Cyan, fontWeight = FontWeight.Bold)
         Text(lg.t(R.string.climat_anecdote), fontSize = 12.sp)
@@ -189,8 +189,8 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
 }
 
 @Composable
-private fun Carte(titre: String, info: (() -> Unit)? = null, contenu: @Composable () -> Unit) {
-    Carton(teinte = 7) {
+private fun Carte(titre: String, info: (() -> Unit)? = null, teinte: Int = 1, contenu: @Composable () -> Unit) {
+    Carton(teinte = teinte) {
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Text(titre, Modifier.weight(1f), fontWeight = FontWeight.Bold)
