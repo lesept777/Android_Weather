@@ -56,7 +56,7 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
     // 0 : seuil ignoré dans les fichiers nationaux
     val niveauJour = if (avecJour) jour else 0
     val niveauNuit = if (avecNuit) nuit else 0
-    Card(Modifier.fillMaxWidth()) {
+    Carton(teinte = 1) {
         Column(Modifier.padding(12.dp)) {
             Text(lg.t(R.string.c_seuils), fontWeight = FontWeight.Bold)
             Text(lg.t(R.string.c_regle), fontSize = 12.sp)
@@ -138,20 +138,20 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
                 if (v.isEmpty()) null else if (cumul) v.sum() else v.average()
     }
 
-    Card(Modifier.fillMaxWidth()) {
+    Carton(teinte = 2) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(lg.t(if (cumul) R.string.c_jours_total else R.string.c_jours_an), fontWeight = FontWeight.Bold)
             Text("${if (avecJour) r.tempTxt(jour.toDouble(), 0) else "—"} / ${if (avecNuit) r.tempTxt(nuit.toDouble(), 0) else "—"} · ${annees.first().annee}-${annees.last().annee}", fontSize = 12.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(1 to R.string.c_annuel, 5 to R.string.c_5ans, 10 to R.string.c_10ans).forEach { (n, nom) ->
-                    FilterChip(pas == n, { pas = n }, { Text(lg.t(nom)) })
+                    Puce(pas == n, { pas = n }, { Text(lg.t(nom)) }, n)
                 }
             }
             var infos by rememberSaveable { mutableStateOf(false) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (pas > 1) {
-                    FilterChip(!total, { total = false }, { Text(lg.t(R.string.c_moyenne_an)) })
-                    FilterChip(total, { total = true }, { Text(lg.t(R.string.c_total_periode)) })
+                    Puce(!total, { total = false }, { Text(lg.t(R.string.c_moyenne_an)) }, 2)
+                    Puce(total, { total = true }, { Text(lg.t(R.string.c_total_periode)) }, 3)
                 }
                 Spacer(Modifier.weight(1f))
                 IconButton({ infos = true }, Modifier.size(32.dp)) { Text("ⓘ", fontSize = 22.sp, color = Bleu) }
@@ -203,7 +203,7 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
         val fin = selection.last().annee
         Records(if (debut == fin) "$debut" else "$debut-$fin", selection, r, aucun, ville.nom)
     } else {
-        Card(Modifier.fillMaxWidth()) {
+        Carton(teinte = 3) {
             Column(Modifier.padding(12.dp)) {
                 Text(ville.nom + " · " + lg.t(R.string.c_records), fontWeight = FontWeight.Bold)
                 Text(lg.t(R.string.c_toucher), fontSize = 14.sp)
@@ -218,7 +218,7 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
             val v = g.mapNotNull { u[it.annee] }
             g.first().annee to if (v.isEmpty()) 0.0 else if (cumul) v.sum() else v.average()
         }
-        Card(Modifier.fillMaxWidth()) {
+        Carton(teinte = 4) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("$nomPays · " + lg.t(if (cumul) R.string.c_jours_total else R.string.c_jours_an), fontWeight = FontWeight.Bold)
                 val auMoinsUn = groupes.map { g ->
@@ -269,7 +269,7 @@ private fun Comparaison(lieu: String, annees: List<AnneeCanicule>, vide: Boolean
     val lg = LocalLangue.current
     var a by rememberSaveable { mutableStateOf(0) }
     var b by rememberSaveable { mutableStateOf(annees.size - 10) }
-    Card(Modifier.fillMaxWidth()) {
+    Carton(teinte = 5) {
         Column(Modifier.padding(12.dp)) {
             Text(lieu + " · " + lg.t(R.string.c_comparer), fontWeight = FontWeight.Bold)
             Choix(annees, a.coerceIn(0, annees.size - 10), vide) { a = it }
@@ -283,7 +283,7 @@ private fun Comparaison(lieu: String, annees: List<AnneeCanicule>, vide: Boolean
 private fun Records(periode: String, annees: List<AnneeCanicule>, r: Reglages, vide: Boolean, lieu: String) {
     val lg = LocalLangue.current
     val record = annees.maxByOrNull { it.jours } ?: return
-    Card(Modifier.fillMaxWidth()) {
+    Carton(teinte = periode.hashCode()) {
         Column(Modifier.padding(12.dp)) {
             Text(lieu + " · " + lg.t(R.string.c_records) + " · " + periode, fontWeight = FontWeight.Bold)
             if (vide) {

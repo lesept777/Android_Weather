@@ -84,7 +84,7 @@ private fun Feux() {
     Puces(listOf(R.string.e_nombre, R.string.e_surface), mesure) { mesure = it }
     Puces(listOf(R.string.c_annuel, R.string.c_5ans), if (pas == 1) 0 else 1) { pas = if (it == 0) 1 else 5 }
     if (pas > 1) Puces(listOf(R.string.c_moyenne_an, R.string.c_total_periode), if (total) 1 else 0) { total = it == 1 }
-    Card(Modifier.fillMaxWidth()) {
+    Carton(teinte = 8) {
         Column(Modifier.padding(12.dp)) {
             Histogramme(groupes.map { it.first().an to it.last().an }, valeurs, choisi) { choisi = it }
         }
@@ -95,7 +95,7 @@ private fun Feux() {
         val debut = selection.first().an
         val fin = selection.last().an
         val titre = if (debut == fin) "$debut" else "$debut-$fin"
-        Card(Modifier.fillMaxWidth()) {
+        Carton(teinte = 9) {
             Column(Modifier.padding(12.dp)) {
                 Text(titre, fontWeight = FontWeight.Bold)
                 listOf(R.string.e_nombre, R.string.e_surface).forEachIndexed { i, nom ->
@@ -108,13 +108,13 @@ private fun Feux() {
         }
         val critere = if (foret) "f" else "t"
         val effectifs = (0..4).map { k -> selection.sumOf { classes[it.an to critere]?.get(k) ?: 0 } }
-        Card(Modifier.fillMaxWidth()) {
+        Carton(teinte = 10) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(lg.t(R.string.e_tailles) + " · " + titre, fontWeight = FontWeight.Bold)
                 Camembert(effectifs)
             }
         }
-        Card(Modifier.fillMaxWidth()) {
+        Carton(teinte = 11) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(lg.t(R.string.e_communes) + " · " + titre, fontWeight = FontWeight.Bold)
                 communes.filter { it.debut == debut && it.fin == fin && it.critere == critere }.forEach { c ->
@@ -140,7 +140,7 @@ private fun Feux() {
 internal fun Puces(noms: List<Int>, choix: Int, choisir: (Int) -> Unit) {
     val lg = LocalLangue.current
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        noms.forEachIndexed { i, nom -> FilterChip(choix == i, { choisir(i) }, { Text(lg.t(nom)) }) }
+        noms.forEachIndexed { i, nom -> Puce(choix == i, { choisir(i) }, { Text(lg.t(nom)) }, i + noms.size) }
     }
 }
 
@@ -152,7 +152,7 @@ internal fun Histogramme(periodes: List<Pair<Int, Int>>, valeurs: List<Double>, 
     val style = TextStyle(fontSize = 9.sp, color = gris)
     val courant by rememberUpdatedState(choisi)
     val changer by rememberUpdatedState(choisir)
-    fun nombre(v: Double) = String.format(lg.locale, "%,.0f", v)
+    fun nombre(v: Double) = String.format(lg.locale, if (v < 100 && v % 1.0 != 0.0) "%,.1f" else "%,.0f", v)
     val maximum = valeurs.maxOfOrNull { it }?.coerceAtLeast(4.0) ?: return
     // quatre graduations « rondes »
     val brut = maximum / 4

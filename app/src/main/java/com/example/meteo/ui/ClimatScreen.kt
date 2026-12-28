@@ -88,7 +88,7 @@ fun ClimatScreen(ville: Ville, reglages: Reglages, fuseau: String) {
         ) {
             listOf(R.string.c_jours, R.string.c_annee, R.string.c_canicules, R.string.e_evenements)
                 .forEachIndexed { i, nom ->
-                    FilterChip(vue == i, { vue = i }, { Text(lg.t(nom), fontSize = 12.sp, maxLines = 1) })
+                    Puce(vue == i, { vue = i }, { Text(lg.t(nom), fontSize = 12.sp, maxLines = 1) }, i)
                 }
         }
         val b = etat.bilan.takeIf { etat.cle == ville.cle }
@@ -190,7 +190,7 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
 
 @Composable
 private fun Carte(titre: String, info: (() -> Unit)? = null, contenu: @Composable () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
+    Carton(teinte = 7) {
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Text(titre, Modifier.weight(1f), fontWeight = FontWeight.Bold)

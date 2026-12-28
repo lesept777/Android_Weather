@@ -5,7 +5,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -28,16 +27,20 @@ private val BleuNormale = Color(0xFF3C9BD6)
 
 /** Pluie de chaque mois d'une année (barres) face à la normale 1991-2010 (courbe). */
 @Composable
-fun PluieMensuelle(pluie: Map<LocalDate, Double>) {
+fun PluieMensuelle(pluie: Map<LocalDate, Double>, selection: List<Int>?) {
     val lg = LocalLangue.current
     val mensuel = remember(pluie) { Eau.mensuel(pluie) }
     val normale = remember(mensuel) { Eau.normale(mensuel) }
     val annees = mensuel.keys.filter { a -> mensuel.getValue(a).any { it != null } }
     if (annees.isEmpty()) return
-    var index by remember(pluie) { mutableStateOf(annees.size - 1) }
-    val annee = annees[index.coerceIn(0, annees.size - 1)]
-    val valeurs = mensuel.getValue(annee)
-    var choisi by remember(annee) { mutableStateOf(-1) }
+    // sans barre touchée : la dernière année disponible
+    val choix = selection ?: listOf(annees.last())
+    val periode = if (choix.size == 1) "${choix.first()}" else "${choix.first()}-${choix.last()}"
+    val valeurs = (0..11).map { m ->
+        val v = choix.mapNotNull { mensuel[it]?.get(m) }
+        if (v.isEmpty()) null else v.average()
+    }
+    var choisi by remember(periode) { mutableStateOf(-1) }
     fun nombre(v: Double?) = if (v == null) "—" else String.format(lg.locale, "%.0f mm", v)
     fun ecart(v: Double, n: Double) = if (n > 0) String.format(lg.locale, "%+.0f %%", 100 * (v - n) / n) else "—"
     val maximum = (valeurs + normale).filterNotNull().maxOrNull() ?: return
@@ -46,15 +49,10 @@ fun PluieMensuelle(pluie: Map<LocalDate, Double>) {
     val gris = MaterialTheme.colorScheme.onSurfaceVariant
     val texte = rememberTextMeasurer()
     val style = TextStyle(fontSize = 9.sp, color = gris)
-    Card(Modifier.fillMaxWidth()) {
+    Carton(teinte = 12) {
         Column(Modifier.padding(12.dp)) {
             Text(lg.t(R.string.w_mensuel), fontWeight = FontWeight.Bold)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton({ index-- }, enabled = index > 0) { Text("◀") }
-                Text("$annee", fontWeight = FontWeight.Bold)
-                TextButton({ index++ }, enabled = index < annees.size - 1) { Text("▶") }
-            }
-            Text("■ $annee", color = Jaune, fontSize = 12.sp)
+            Text("■ $periode", color = Jaune, fontSize = 12.sp)
             Text("● " + lg.t(R.string.w_normale), color = BleuNormale, fontSize = 12.sp)
             if (choisi >= 0) {
                 val v = valeurs[choisi]
@@ -65,7 +63,7 @@ fun PluieMensuelle(pluie: Map<LocalDate, Double>) {
                     fontSize = 13.sp, fontWeight = FontWeight.Bold
                 )
             }
-            Canvas(Modifier.fillMaxWidth().height(180.dp).pointerInput(annee) {
+            Canvas(Modifier.fillMaxWidth().height(180.dp).pointerInput(periode) {
                 detectTapGestures { p ->
                     val gauche = 28.dp.toPx()
                     val i = ((p.x - gauche) / ((size.width - gauche) / 12)).toInt().coerceIn(0, 11)

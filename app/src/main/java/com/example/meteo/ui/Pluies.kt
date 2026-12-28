@@ -50,9 +50,10 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
     }
     val prefs = remember { contexte.getSharedPreferences("pluie", 0) }
     var seuil by remember { mutableStateOf(prefs.getInt("fort", 20)) }    // mm, au moins
-    var sec by remember { mutableStateOf(prefs.getInt("sec", 1)) }        // mm, au plus
+    var sec by remember { mutableStateOf(prefs.getInt("secDemi", 2)) }    // demi-mm, au plus
     var mesure by remember { mutableStateOf(0) }    // pluies : jours ou mm ; sécheresse : secs ou en sécheresse
-    var record by remember { mutableStateOf(false) }
+    var mode by remember { mutableStateOf(0) }    // 0 cumul, 1 moyenne annuelle, 2 record
+    val record = mode == 2
     var pas by remember { mutableStateOf(1) }
     var choisi by remember(pas, secheresse) { mutableStateOf(-1) }
     var infos by remember { mutableStateOf(false) }
@@ -65,7 +66,7 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
         return
     }
     val annees by produceState<List<AnneeEau>?>(null, s, seuil, sec) {
-        value = withContext(Dispatchers.Default) { Eau.annuel(s.pluie, seuil.toDouble(), maxSec = sec.toDouble()) }
+        value = withContext(Dispatchers.Default) { Eau.annuel(s.pluie, seuil.toDouble(), maxSec = sec / 2.0) }
     }
     val liste = annees ?: return
 
@@ -75,16 +76,16 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
         IconButton({ infos = true }) { Text("ⓘ", fontSize = 22.sp) }
     }
     val bleu = Color(0xFF3C9BD6)
-    if (secheresse) Curseur({ lg.t(R.string.w_seuil_sec, it) }, sec, 0, 10, bleu) {
+    if (secheresse) Curseur({ lg.t(R.string.w_seuil_sec, String.format(lg.locale, "%.1f", it / 2.0)) }, sec, 0, 6, bleu) {
         sec = it
-        prefs.edit().putInt("sec", it).apply()
+        prefs.edit().putInt("secDemi", it).apply()
     } else Curseur({ lg.t(R.string.w_seuil_fort, it * 5) }, seuil / 5, 2, 20, bleu) {    // pas de 5 mm
         seuil = it * 5
         prefs.edit().putInt("fort", it * 5).apply()
     }
     Puces(if (secheresse) listOf(R.string.w_secs, R.string.w_en_secheresse) else listOf(R.string.w_jours, R.string.w_mm), mesure) { mesure = it }
-    Puces(listOf(R.string.w_cumul, R.string.w_record), if (record) 1 else 0) { record = it == 1 }
-    Puces(listOf(R.string.c_annuel, R.string.c_5ans, R.string.c_10ans), listOf(1, 5, 10).indexOf(pas)) { pas = listOf(1, 5, 10)[it] }
+    Puces(listOf(R.string.w_cumul, R.string.w_moyenne, R.string.w_record), mode) { mode = it }
+    Puces(listOf(R.string.c_annuel, R.string.c_5ans), if (pas == 1) 0 else 1) { pas = if (it == 0) 1 else 5 }
 
     fun valeur(a: AnneeEau): Double = when {
         secheresse && record -> a.plusLongue.toDouble()
@@ -94,16 +95,17 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
         else -> a.mmForts
     }
     val groupes = liste.drop(liste.size % pas).chunked(pas)
-    val valeurs = groupes.map { g -> if (record) g.maxOfOrNull { valeur(it) } ?: 0.0 else g.sumOf { valeur(it) } }
-    Card(Modifier.fillMaxWidth()) {
+    val valeurs = groupes.map { g -> if (record) g.maxOfOrNull { valeur(it) } ?: 0.0 else g.sumOf { valeur(it) } / (if (mode == 1) g.size else 1) }
+    Carton(teinte = 13) {
         Column(Modifier.padding(12.dp)) {
             Histogramme(groupes.map { it.first().annee to it.last().annee }, valeurs, choisi) { choisi = it }
         }
     }
     // la période totale reste affichée ; la barre touchée ajoute un bloc
-    BlocEau(liste, secheresse)
-    groupes.getOrNull(choisi)?.let { BlocEau(it, secheresse) }
-    if (secheresse) PluieMensuelle(s.pluie)
+    BlocEau(liste, secheresse, mode == 1)
+    groupes.getOrNull(choisi)?.let { BlocEau(it, secheresse, mode == 1) }
+    // la comparaison à la normale suit la barre touchée
+    if (secheresse) PluieMensuelle(s.pluie, groupes.getOrNull(choisi)?.map { it.annee })
     Text(s.station?.let { lg.t(R.string.w_station, it) } ?: lg.t(R.string.w_era5), fontSize = 12.sp)
     if (infos) AlertDialog(
         onDismissRequest = { infos = false },
@@ -116,26 +118,29 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
 }
 
 @Composable
-private fun BlocEau(selection: List<AnneeEau>, secheresse: Boolean) {
+private fun BlocEau(selection: List<AnneeEau>, secheresse: Boolean, moyenne: Boolean) {
     val lg = LocalLangue.current
     val format = DateTimeFormatter.ofPattern("d MMM yyyy", lg.locale)
     fun nombre(v: Double) = String.format(lg.locale, "%,.0f", v)
+    // total de la période, ou moyenne par année
+    fun quantite(v: Double) = if (moyenne) String.format(lg.locale, "%,.1f", v / selection.size) else nombre(v)
     val debut = selection.firstOrNull()?.annee ?: return
     val fin = selection.last().annee
-    Card(Modifier.fillMaxWidth()) {
+    Carton(teinte = debut + fin) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(if (debut == fin) "$debut" else "$debut-$fin", fontWeight = FontWeight.Bold)
+            Text((if (debut == fin) "$debut" else "$debut-$fin") +
+                if (moyenne) " · " + lg.t(R.string.w_moyenne) else "", fontWeight = FontWeight.Bold)
             if (secheresse) {
-                LigneEau(lg.t(R.string.w_secs), nombre(selection.sumOf { it.joursSecs }.toDouble()))
-                LigneEau(lg.t(R.string.w_en_secheresse), nombre(selection.sumOf { it.joursSecheresse }.toDouble()))
+                LigneEau(lg.t(R.string.w_secs), quantite(selection.sumOf { it.joursSecs }.toDouble()))
+                LigneEau(lg.t(R.string.w_en_secheresse), quantite(selection.sumOf { it.joursSecheresse }.toDouble()))
                 val a = selection.maxByOrNull { it.plusLongue }!!
                 LigneEau(lg.t(R.string.w_longue), "${a.plusLongue}")
                 a.debutLongue?.let {
                     Text("${it.format(format)} – ${it.plusDays(a.plusLongue - 1L).format(format)}", fontSize = 12.sp)
                 }
             } else {
-                LigneEau(lg.t(R.string.w_jours), nombre(selection.sumOf { it.joursForts }.toDouble()))
-                LigneEau(lg.t(R.string.w_mm), nombre(selection.sumOf { it.mmForts }) + " mm")
+                LigneEau(lg.t(R.string.w_jours), quantite(selection.sumOf { it.joursForts }.toDouble()))
+                LigneEau(lg.t(R.string.w_mm), quantite(selection.sumOf { it.mmForts }) + " mm")
                 val a = selection.maxByOrNull { it.maxJour }!!
                 LigneEau(lg.t(R.string.w_max), nombre(a.maxJour) + " mm")
                 a.dateMax?.let { Text(it.format(format), fontSize = 12.sp) }

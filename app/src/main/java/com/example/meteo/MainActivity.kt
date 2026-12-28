@@ -95,7 +95,12 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(
                     LocalPackIcones provides etat.reglages.icones,
                     LocalLangue provides etat.reglages.langue,
-                    LocalTextStyle provides LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
+                    LocalTextStyle provides LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                    com.example.meteo.ui.LocalStyleBlocs provides when {
+                        sombre -> 0
+                        etat.reglages.theme == ThemeChoix.CLAIR -> 1
+                        else -> 2
+                    }
                 ) {
                     // Splash à chaque lancement, jusqu'à l'écran météo : 1,2 s au minimum, 10 s au maximum.
                     val debut = remember { SystemClock.elapsedRealtime() }

@@ -61,15 +61,7 @@ fun CarteLune(ville: Ville, fuseau: String) {
         R.string.l_gibbeuse_croissante, R.string.l_pleine, R.string.l_gibbeuse_decroissante,
         R.string.l_dernier_quartier, R.string.l_dernier_croissant)
 
-    // même transparence que les autres blocs en thème clair
-    val clair = MaterialTheme.colorScheme.background.red > .5f
-    Card(
-        Modifier.fillMaxWidth().padding(bottom = 8.dp),
-        colors = if (clair) CardDefaults.cardColors(
-            containerColor = Color.White.copy(alpha = .55f),
-            contentColor = MaterialTheme.colorScheme.onSurface
-        ) else CardDefaults.cardColors()
-    ) {
+    Carton(Modifier.fillMaxWidth().padding(bottom = 8.dp), teinte = 3, transparent = true) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
