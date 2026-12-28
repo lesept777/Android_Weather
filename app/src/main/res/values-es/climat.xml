@@ -117,4 +117,5 @@
     <string name="w_sans_normale">"No hay suficientes años para la normal."</string>
     <string name="w_moyenne">"Media anual"</string>
     <string name="c_incomplet">"* Años sin datos: %1$s"</string>
+    <string name="e_carte">"Punto en el centro del municipio, mayor según la superficie. Ultramar: solo en la lista."</string>
 </resources>

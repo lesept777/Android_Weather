@@ -31,7 +31,8 @@ private val Bleu = Color(0xFF3C9BD6)
 private class Annee(val an: Int, val valeurs: List<Double>)
 
 private class Commune(val debut: Int, val fin: Int, val critere: String, val nom: String,
-                      val departement: String, val hectares: Double, val mois: Int, val annee: Int)
+                      val departement: String, val hectares: Double, val mois: Int, val annee: Int,
+                      val lon: Double?, val lat: Double?)
 
 /** Événements affichés sous les boutons de l'onglet Climat : incendies de forêt en France (BDIFF). */
 @Composable
@@ -51,7 +52,8 @@ private fun Feux() {
     }
     val communes = remember {
         lignes("incendies_communes.csv").map { c ->
-            Commune(c[0].toInt(), c[1].toInt(), c[2], c[3], c[4], c[5].toDouble(), c[6].toInt(), c[7].toInt())
+            Commune(c[0].toInt(), c[1].toInt(), c[2], c[3], c[4], c[5].toDouble(), c[6].toInt(), c[7].toInt(),
+                c.getOrNull(8)?.toDoubleOrNull(), c.getOrNull(9)?.toDoubleOrNull())
         }
     }
     // nombre de feux par classe de surface : année -> (critère -> 5 effectifs)
@@ -118,14 +120,19 @@ private fun Feux() {
         Carton(teinte = 5) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(lg.t(R.string.e_communes) + " · " + titre, fontWeight = FontWeight.Bold)
-                communes.filter { it.debut == debut && it.fin == fin && it.critere == critere }.forEach { c ->
+                val premieres = communes.filter { it.debut == debut && it.fin == fin && it.critere == critere }
+                premieres.forEachIndexed { rang, c ->
                     val mois = java.time.Month.of(c.mois).getDisplayName(java.time.format.TextStyle.SHORT, lg.locale)
                     Row(Modifier.fillMaxWidth()) {
-                        Text("${c.nom} (${c.departement}) · " + if (debut == fin) mois else "$mois ${c.annee}",
+                        Text("${rang + 1}. ${c.nom} (${c.departement}) · " + if (debut == fin) mois else "$mois ${c.annee}",
                             Modifier.weight(1f), fontSize = 14.sp)
                         Text(nombre(c.hectares) + " ha", color = Bleu, fontWeight = FontWeight.Bold)
                     }
                 }
+                CarteFrance(premieres.mapIndexedNotNull { rang, c ->
+                    if (c.lon == null || c.lat == null) null else Repere(rang + 1, c.lon, c.lat, c.hectares)
+                })
+                Text(lg.t(R.string.e_carte), fontSize = 11.sp)
             }
         }
     }

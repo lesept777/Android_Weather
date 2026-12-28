@@ -117,4 +117,5 @@
     <string name="w_sans_normale">"Not enough years to compute the normal."</string>
     <string name="w_moyenne">"Yearly average"</string>
     <string name="c_incomplet">"* Years without data: %1$s"</string>
+    <string name="e_carte">"Dot at the centre of the municipality, larger for larger areas. Overseas: list only."</string>
 </resources>

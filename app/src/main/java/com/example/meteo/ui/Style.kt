@@ -13,6 +13,7 @@ val LocalStyleBlocs = staticCompositionLocalOf { 0 }
 // verts rangés du haut vers le bas de l'écran
 private val VERTS = listOf(0xFFEEF8EC, 0xFFE4F3E0, 0xFFDAEFD5, 0xFFD0EACA, 0xFFC6E5BF, 0xFFBCE0B4,
     0xFFB2DBA9, 0xFFA8D69F, 0xFF9ED195).map { Color(it) }
+private val SABLE = Color(0xFFE5D5B0)
 private val CREME = Color(248, 244, 233)    // coquille d'œuf
 
 /** Bloc dont la couleur suit le thème ; [transparent] laisse voir la photo de l'onglet Météo. */
@@ -36,12 +37,14 @@ fun Carton(
 /** Bouton à choix, vert dans le thème Vert. */
 @Composable
 fun Puce(choisi: Boolean, action: () -> Unit, libelle: @Composable () -> Unit, teinte: Int = 0) {
-    if (LocalStyleBlocs.current != 1) FilterChip(choisi, action, libelle)
+    val style = LocalStyleBlocs.current
+    if (style == 0) FilterChip(choisi, action, libelle)
     else FilterChip(
         choisi, action, libelle,
+        // fonds opaques : le globe de l'onglet Climat passe derrière les boutons
         colors = FilterChipDefaults.filterChipColors(
-            containerColor = VERTS[1],
-            selectedContainerColor = VERTS[8]
+            containerColor = if (style == 1) VERTS[1] else CREME,
+            selectedContainerColor = if (style == 1) VERTS[8] else SABLE
         )
     )
 }

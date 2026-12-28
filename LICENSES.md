@@ -53,3 +53,6 @@ NOAA GHCN-Daily (vérifier les restrictions de certaines données nationales ava
 
 ## Incendies
 BDIFF (bdiff.agriculture.gouv.fr), Licence Ouverte 2.0.
+
+## Carte de France
+Contours tirés du dépôt gregoiredavid/france-geojson (données IGN / INSEE, Licence Ouverte).

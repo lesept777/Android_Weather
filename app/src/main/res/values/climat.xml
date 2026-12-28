@@ -117,4 +117,5 @@
     <string name="w_sans_normale">"Pas assez d’années pour calculer la normale."</string>
     <string name="w_moyenne">"Moyenne annuelle"</string>
     <string name="c_incomplet">"* Années sans données : %1$s"</string>
+    <string name="e_carte">"Point au centre de la commune, plus gros si la surface est grande. Outre-mer : dans la liste seulement."</string>
 </resources>
