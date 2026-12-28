@@ -133,4 +133,18 @@
     <string name="g_points">"Puntos azules: el número remite a la lista. Récord de un día por estación."</string>
     <string name="g_info">"DÍA DE MUCHO FRÍO\nDía cuya temperatura mínima es igual o inferior al umbral elegido.\n\nCIUDAD Y FRANCIA\nCiudad: estación más cercana; si no, ERA5-Land. Francia: media de estaciones por departamento, ponderada por población. Solo años completos.\n\nFUENTES DE DATOS\n• Météo-France (Licence Ouverte 2.0)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com\n• geo.api.gouv.fr (population)"</string>
     <string name="g_france">"France"</string>
+    <string name="d_titre">"Descodificador climático"</string>
+    <string name="d_normal">"Cerca de lo normal"</string>
+    <string name="d_chaud">"Más cálido de lo normal"</string>
+    <string name="d_tres_chaud">"Mucho más cálido de lo normal"</string>
+    <string name="d_froid">"Más fresco de lo normal"</string>
+    <string name="d_tres_froid">"Mucho más frío de lo normal"</string>
+    <string name="d_phrase">"Máxima de hoy: %1$s, frente a una normal de %2$s (1991-2020)."</string>
+    <string name="d_serie_chaud">"%1$d días seguidos por encima de lo normal."</string>
+    <string name="d_serie_froid">"%1$d días seguidos por debajo de lo normal."</string>
+    <string name="d_rang_chaud">"Más cálido que el %1$d %% de los días de esta época desde 1950."</string>
+    <string name="d_rang_froid">"Más frío que el %1$d %% de los días de esta época desde 1950."</string>
+    <string name="d_courant">"Una temperatura habitual para la estación."</string>
+    <string name="d_local">"Calculado en el teléfono, sin IA"</string>
+    <string name="d_info">"MÉTODO\nLa máxima prevista se corrige con la diferencia media de los últimos 3 meses entre la previsión y ERA5-Land; puede diferir de la mostrada arriba. Normal: 1991-2020, misma fecha ± 7 días.\n\nFUENTES DE DATOS\n• Open-Meteo.com (previsión)\n• ERA5-Land (Copernicus / ECMWF), vía Open-Meteo.com"</string>
 </resources>

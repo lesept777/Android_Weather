@@ -2,6 +2,8 @@ package com.example.meteo.climate
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
@@ -12,10 +14,12 @@ import java.time.LocalDate
 import java.util.Locale
 
 /** Historique ERA5-Land (maximales quotidiennes) via Open-Meteo, gardé dans un fichier par lieu. */
+private val verrou = Mutex()
+
 class ClimateDataManager(private val dossier: File) {
 
     suspend fun historique(lat: Double, lon: Double, progres: (Int) -> Unit): Map<LocalDate, Jour> =
-        withContext(Dispatchers.IO) {
+        verrou.withLock { withContext(Dispatchers.IO) {
             dossier.mkdirs()
             val fichier = File(dossier, String.format(Locale.US, "%.2f_%.2f_v2.csv", lat, lon))
             // ancien cache sans les minimales
@@ -49,7 +53,7 @@ class ClimateDataManager(private val dossier: File) {
                 if (data.isEmpty() || data.lastKey().isBefore(hier.minusDays(60))) throw e
             }
             data
-        }
+        } }
 
     private suspend fun telecharger(
         lat: Double, lon: Double, debut: LocalDate, fin: LocalDate

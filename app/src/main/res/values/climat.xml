@@ -133,4 +133,18 @@
     <string name="g_points">"Points bleus : le numéro renvoie à la liste. Record d’une journée par station."</string>
     <string name="g_info">"JOUR DE GRAND FROID\nUn jour où la température minimale est inférieure ou égale au seuil choisi.\n\nVILLE ET FRANCE\nVille : station la plus proche, sinon ERA5-Land. France : moyenne des stations par département, pondérée par la population. Années civiles complètes seulement.\n\nSOURCES DES DONNÉES\n• Météo-France (Licence Ouverte 2.0)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com\n• geo.api.gouv.fr (population)"</string>
     <string name="g_france">"France"</string>
+    <string name="d_titre">"Décodeur Climat"</string>
+    <string name="d_normal">"Proche de la normale"</string>
+    <string name="d_chaud">"Plus chaud que la normale"</string>
+    <string name="d_tres_chaud">"Bien plus chaud que la normale"</string>
+    <string name="d_froid">"Plus frais que la normale"</string>
+    <string name="d_tres_froid">"Bien plus froid que la normale"</string>
+    <string name="d_phrase">"Maximale du jour : %1$s, pour une normale de %2$s (1991-2020)."</string>
+    <string name="d_serie_chaud">"%1$d jours de suite au-dessus de la normale."</string>
+    <string name="d_serie_froid">"%1$d jours de suite en dessous de la normale."</string>
+    <string name="d_rang_chaud">"Plus chaud que %1$d %% des journées de cette période depuis 1950."</string>
+    <string name="d_rang_froid">"Plus froid que %1$d %% des journées de cette période depuis 1950."</string>
+    <string name="d_courant">"Une température courante pour la saison."</string>
+    <string name="d_local">"Calculé sur le téléphone, sans IA"</string>
+    <string name="d_info">"MÉTHODE\nLa maximale prévue est corrigée de l’écart moyen observé ces 3 derniers mois entre la prévision et ERA5-Land ; elle peut donc différer de celle affichée plus haut. Normale : 1991-2020, même date à 7 jours près. Série et rang sont calculés avec les mêmes données.\n\nSOURCES DES DONNÉES\n• Open-Meteo.com (prévision)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
 </resources>

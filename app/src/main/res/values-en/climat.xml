@@ -133,4 +133,18 @@
     <string name="g_points">"Blue dots: numbers match the list. One-day record per station."</string>
     <string name="g_info">"VERY COLD DAY\nA day whose minimum temperature is at or below the chosen threshold.\n\nCITY AND FRANCE\nCity: nearest station, otherwise ERA5-Land. France: station average by département, weighted by population. Complete calendar years only.\n\nDATA SOURCES\n• Météo-France (Licence Ouverte 2.0)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com\n• geo.api.gouv.fr (population)"</string>
     <string name="g_france">"France"</string>
+    <string name="d_titre">"Climate decoder"</string>
+    <string name="d_normal">"Close to normal"</string>
+    <string name="d_chaud">"Warmer than normal"</string>
+    <string name="d_tres_chaud">"Much warmer than normal"</string>
+    <string name="d_froid">"Cooler than normal"</string>
+    <string name="d_tres_froid">"Much colder than normal"</string>
+    <string name="d_phrase">"Today’s high: %1$s, against a normal of %2$s (1991-2020)."</string>
+    <string name="d_serie_chaud">"%1$d days in a row above normal."</string>
+    <string name="d_serie_froid">"%1$d days in a row below normal."</string>
+    <string name="d_rang_chaud">"Warmer than %1$d%% of days at this time of year since 1950."</string>
+    <string name="d_rang_froid">"Colder than %1$d%% of days at this time of year since 1950."</string>
+    <string name="d_courant">"A usual temperature for the season."</string>
+    <string name="d_local">"Computed on the phone, no AI"</string>
+    <string name="d_info">"METHOD\nThe forecast high is corrected by the average gap seen over the last 3 months between the forecast and ERA5-Land, so it may differ from the one shown above. Normal: 1991-2020, same date within 7 days.\n\nDATA SOURCES\n• Open-Meteo.com (forecast)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
 </resources>
