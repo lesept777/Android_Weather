@@ -16,7 +16,7 @@ object Stations {
 
     /** Fichier local, retéléchargé après une semaine ; l'ancien sert si le réseau manque. */
     private fun fichier(dossier: File, nom: String): File {
-        val f = File(dossier, "st_$nom")
+        val f = File(dossier, "st2_$nom")
         if (f.exists() && System.currentTimeMillis() - f.lastModified() < 7 * 86_400_000L) return f
         try {
             val c = URL(base + nom).openConnection() as HttpURLConnection
@@ -73,11 +73,16 @@ object Stations {
                     c[6].ifEmpty { null }?.let { LocalDate.parse(it) })
             }
 
-    private fun plusProche(dossier: File, index: String, lat: Double, lon: Double) =
-        fichier(dossier, index).readLines()
+    /** À 50 km au plus : la plus proche parmi les séries les plus complètes (à 2 ans près). */
+    private fun plusProche(dossier: File, index: String, lat: Double, lon: Double): Pair<List<String>, Double>? {
+        val voisines = fichier(dossier, index).readLines()
             .map { it.split(";") }.filter { it.size >= 4 }
             .map { it to distance(lat, lon, it[2].toDouble(), it[3].toDouble()) }
-            .minByOrNull { it.second }?.takeIf { it.second <= 50 }
+            .filter { it.second <= 50 }
+        fun annees(c: List<String>) = c.getOrNull(5)?.toIntOrNull() ?: 0
+        val mieux = voisines.maxOfOrNull { annees(it.first) } ?: return null
+        return voisines.filter { annees(it.first) >= mieux - 2 }.minByOrNull { it.second }
+    }
 
     /**
      * Station à 50 km au plus, Météo-France en priorité ; null hors couverture.
@@ -89,7 +94,7 @@ object Stations {
             ?: return null
         val lignes = GZIPInputStream(fichier(dossier, champs[0] + ".csv.gz").inputStream())
             .bufferedReader().readLines().map { it.split(",") }
-        val data = lignes.associate { LocalDate.parse(it[0]) to Jour(it[1].toDouble(), it[2].toDouble()) }
+        val data = lignes.filter { it[1].isNotEmpty() && it[2].isNotEmpty() }.associate { LocalDate.parse(it[0]) to Jour(it[1].toDouble(), it[2].toDouble()) }
         // 4e colonne (pluie) absente des anciens fichiers
         val pluie = HashMap<LocalDate, Double>()
         lignes.forEach { l -> l.getOrNull(3)?.toDoubleOrNull()?.let { pluie[LocalDate.parse(l[0])] = it } }

@@ -149,8 +149,11 @@ def main(sortie):
             ident = f"{dep}_{i}"
             with gzip.open(os.path.join(sortie, ident + ".csv.gz"), "wt") as f:
                 pluie = PLUIE.get((dep, nom), {})
-                f.writelines(f"{d},{x},{m},{pluie.get(d, '')}\n" for d, (x, m) in sorted(obs.items()))
-            index.append([ident, nom, lat, lon])
+                for d in sorted(obs.keys() | {d for d in pluie if d.year >= 1970}):
+                    x, m = obs.get(d, ("", ""))
+                    f.write(f"{d},{x},{m},{pluie.get(d, '')}\n")
+            pleines = sum(min(sum(d.year == a for d in obs), sum(d.year == a for d in pluie)) >= 360 for a in annees)
+            index.append([ident, nom, lat, lon, "FR", pleines])
             extremes.append((dep, nom, lat, lon, extremes_station(obs, pluie, annees)))
             complets = {a for a in annees if complet(obs, a)}
             deps.setdefault(dep, []).append((masques(obs, complets), complets))

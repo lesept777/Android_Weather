@@ -26,13 +26,16 @@ def stations(dep):
         texte = gzip.decompress(lire_url(f["url"])).decode("utf-8", "replace")
         for l in csv.DictReader(io.StringIO(texte), delimiter=";"):
             l = {k.strip(): (v or "").strip() for k, v in l.items()}
-            if not l.get("TX") or not l.get("TN"):
-                continue
             j = l["AAAAMMJJ"]
+            jour = date(int(j[:4]), int(j[4:6]), int(j[6:]))
+            temp = l.get("TX") and l.get("TN")
+            if not temp and not l.get("RR"):
+                continue
             s = res.setdefault(l["NOM_USUEL"], (float(l["LAT"]), float(l["LON"]), {}))
-            s[2][date(int(j[:4]), int(j[4:6]), int(j[6:]))] = (float(l["TX"]), float(l["TN"]))
+            if temp:
+                s[2][jour] = (float(l["TX"]), float(l["TN"]))
             if l.get("RR"):
-                PLUIE.setdefault((dep, l["NOM_USUEL"]), {})[date(int(j[:4]), int(j[4:6]), int(j[6:]))] = float(l["RR"])
+                PLUIE.setdefault((dep, l["NOM_USUEL"]), {})[jour] = float(l["RR"])
     return res
 
 def era5(lat, lon, debut, fin):
