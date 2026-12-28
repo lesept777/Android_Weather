@@ -222,7 +222,7 @@ fun WeatherScreen(vm: WeatherViewModel) {
             title = { Text(lg.t(R.string.about)) },
             text = {
                 Text(
-                    "SkyPulse 2.4 — by Lesept\n\n" +
+                    "GEOMIA 3.0 — by Lesept\n\n" +
                         lg.t(R.string.data_open_meteo_com_weather_air_quality_) + "\n\n" +
                         lg.t(R.string.icons) +
                         "Meteocons © Bas Milius (MIT) ; Weather Icons © Erik Flowers (SIL OFL 1.1) ; " +

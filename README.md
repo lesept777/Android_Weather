@@ -1,4 +1,4 @@
-# SkyPulse (by Lesept)
+# GEOMIA (by Lesept)
 
 Appli Android (Kotlin + Jetpack Compose) : météo d'une ville (Open-Meteo).
 
@@ -55,7 +55,7 @@ Pour une 3ᵉ langue : ajouter une valeur à `Langue` (`data/Prefs.kt`) et adapt
 ## Démarrage et thème
 
 - Écran de démarrage (splash) : le splash système n'affiche qu'un fond bleu (`res/values/themes.xml`) ;
-  l'image SkyPulse plein écran (`drawable-nodpi/splash_skypulse.jpg`) est affichée par `ui/SplashSkyPulse.kt`
+  l'image GEOMIA plein écran (`drawable-nodpi/splash_skypulse.jpg`) est affichée par `ui/SplashGeomia.kt`
   avec un indicateur animé et un message traduit. Elle apparaît seulement s'il n'y a pas encore de météo
   enregistrée (1,2 s minimum, 10 s maximum, voir `MainActivity.kt`).
 - Thème sombre par défaut (`Reglages.theme` dans `data/Prefs.kt`).

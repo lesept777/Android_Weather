@@ -7,7 +7,7 @@
     <application
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="SkyPulse"
+        android:label="GEOMIA"
         android:theme="@style/Theme.Meteo.Splash">
         <activity
             android:name=".MainActivity"

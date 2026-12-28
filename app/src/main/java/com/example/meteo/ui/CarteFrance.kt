@@ -34,7 +34,7 @@ private val RougeFonce = Color(0xFF7F0000)
 
 /** France métropolitaine simplifiée ; hors cadre (outre-mer), un repère n'est pas dessiné. */
 @Composable
-fun CarteFrance(reperes: List<Repere>) {
+fun CarteFrance(reperes: List<Repere>, eau: Boolean = false) {
     val contexte = LocalContext.current
     val contour = remember {
         contexte.assets.open("france.txt").bufferedReader().readLines().map { ligne ->
@@ -72,7 +72,7 @@ fun CarteFrance(reperes: List<Repere>) {
                 hypot(c.x - autre.x, c.y - autre.y) < rayon(r) + rayon(it)
             }
             drawCircle(Color.White, rayon(r) + 1.dp.toPx(), c)
-            drawCircle(if (chevauche) RougeFonce else Rouge, rayon(r), c)
+            drawCircle(if (eau) (if (chevauche) Color(0xFF0D3C7A) else Color(0xFF1E88E5)) else if (chevauche) RougeFonce else Rouge, rayon(r), c)
             dessines.add(r)
         }
         // numéros après les points pour rester lisibles ; alternés gauche/droite si proches

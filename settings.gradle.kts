@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "SkyPulse"
+rootProject.name = "GEOMIA"
 include(":app")

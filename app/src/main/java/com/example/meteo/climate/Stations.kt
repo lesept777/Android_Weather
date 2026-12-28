@@ -35,6 +35,18 @@ object Stations {
         return f
     }
 
+    /** Extrêmes annuels de chaque station de France. À appeler hors du fil principal. */
+    fun extremes(dossier: File): List<StationExtreme> =
+        fichier(dossier, "national_extremes.csv").readLines().map { ligne ->
+            val c = ligne.split(";")
+            StationExtreme(c[0], c[1], c[2].toDouble(), c[3].toDouble(), c[4].toDouble(), c[5].split(",").map { champ ->
+                val a = champ.split(":")
+                val date = { s: String -> if (s.isEmpty()) null else LocalDate.parse(s) }
+                AnneeExtreme(a[0].toInt(), a[1].toDoubleOrNull(), date(a[2]), a[3].toDoubleOrNull(), date(a[4]),
+                    a[5].split("|").mapNotNull { it.toIntOrNull() })
+            })
+        }
+
     private fun distance(a: Double, b: Double, c: Double, d: Double): Double {
         val x = Math.toRadians(d - b) * cos(Math.toRadians((a + c) / 2))
         val y = Math.toRadians(c - a)

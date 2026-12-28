@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Splash système (très bref) : fond bleu SkyPulse. L'image plein écran est affichée par l'appli (SplashSkyPulse). -->
+    <!-- Splash système (très bref) : fond bleu GEOMIA. L'image plein écran est affichée par l'appli (SplashGeomia). -->
     <style name="Theme.Meteo.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">#FF0A7FE0</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>

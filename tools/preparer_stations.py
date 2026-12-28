@@ -112,13 +112,27 @@ def ecrire_national(sortie, suffixe, groupes, poids, annees):
     ecrire(os.path.join(sortie, f"national3_jours{suffixe}.csv"), couvertes, lambda i, an: compte[an][i])
     ecrire(os.path.join(sortie, f"national3_un{suffixe}.csv"), couvertes, un_seuil)
 
+def extremes_station(obs, pluie, annees):
+    """an:tmin:date:pluie max:date:jours sous 0,-5…-30 °C (champs vides si l'année est incomplète)."""
+    champs = []
+    for an in annees:
+        t = [(v[1], d) for d, v in obs.items() if d.year == an]
+        p = [(v, d) for d, v in pluie.items() if d.year == an]
+        froid = ["", "", ""]
+        if len(t) >= 350:
+            mini, jour = min(t)
+            froid = [mini, jour, "|".join(str(sum(x <= s for x, _ in t)) for s in range(0, -31, -5))]
+        fort, quand = max(p) if len(p) >= 350 else ("", "")
+        champs.append(f"{an}:{froid[0]}:{froid[1]}:{fort}:{quand}:{froid[2]}")
+    return ",".join(champs)
+
 def population(dep):
     url = f"https://geo.api.gouv.fr/departements/{dep}/communes?fields=population"
     return sum(c.get("population", 0) for c in json.loads(lire_url(url)))
 
 def main(sortie):
     os.makedirs(sortie, exist_ok=True)
-    index, an, deps = [], date.today().year, {}
+    index, an, deps, extremes = [], date.today().year, {}, []
     annees = range(an - 50, an)
     for n in range(1, 96):
         dep = f"{n:02d}"
@@ -137,6 +151,7 @@ def main(sortie):
                 pluie = PLUIE.get((dep, nom), {})
                 f.writelines(f"{d},{x},{m},{pluie.get(d, '')}\n" for d, (x, m) in sorted(obs.items()))
             index.append([ident, nom, lat, lon])
+            extremes.append((dep, nom, lat, lon, extremes_station(obs, pluie, annees)))
             complets = {a for a in annees if complet(obs, a)}
             deps.setdefault(dep, []).append((masques(obs, complets), complets))
     if len(index) < 50:
@@ -149,6 +164,8 @@ def main(sortie):
         print("Populations indisponibles, départements à poids égal :", e)
         poids = {d: 1 for d in deps}
     ecrire_national(sortie, "", deps, poids, annees)
+    with open(os.path.join(sortie, "national_extremes.csv"), "w", encoding="utf-8") as f:
+        f.writelines(f"{d};{n};{la};{lo};{poids[d]};{v}\n" for d, n, la, lo, v in extremes)
     print(len(index), "stations")
 
 if __name__ == "__main__":

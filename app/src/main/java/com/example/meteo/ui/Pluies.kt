@@ -107,6 +107,11 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
     // la période totale reste affichée ; la barre touchée ajoute un bloc
     BlocEau(liste, secheresse, mode == 1)
     groupes.getOrNull(choisi)?.let { if (it.isNotEmpty()) BlocEau(it, secheresse, mode == 1) }
+    // 5 lieux du pays les plus arrosés, sur la barre touchée ou toute la période
+    if (!secheresse) {
+        val g = groupes.getOrNull(choisi)?.ifEmpty { null } ?: liste
+        PluiesPays(g.first().annee, g.last().annee)
+    }
     // la comparaison à la normale suit la barre touchée
     if (secheresse) PluieMensuelle(s.pluie, groupes.getOrNull(choisi)?.map { it.annee }?.ifEmpty { null })
     Text(s.station?.let { lg.t(R.string.w_station, it) } ?: lg.t(R.string.w_era5), fontSize = 12.sp)

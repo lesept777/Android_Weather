@@ -6,7 +6,7 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 
 /**
- * Calculs climatiques de SkyPulse, sans dépendance à Android.
+ * Calculs climatiques de GEOMIA, sans dépendance à Android.
  * Mêmes règles que le prototype skypulse_climat.py ; l'entrée est la
  * température maximale par jour (°C), ERA5-Land.
  */

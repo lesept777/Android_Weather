@@ -44,7 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.meteo.data.ThemeChoix
 import com.example.meteo.ui.LocalLangue
 import com.example.meteo.ui.LocalPackIcones
-import com.example.meteo.ui.SplashSkyPulse
+import com.example.meteo.ui.SplashGeomia
 import com.example.meteo.ui.WeatherScreen
 import kotlinx.coroutines.delay
 
@@ -78,7 +78,7 @@ class MainActivity : ComponentActivity() {
     private val vm: WeatherViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Splash système (fond bleu, très bref) ; l'image SkyPulse prend le relais dans setContent.
+        // Splash système (fond bleu, très bref) ; l'image GEOMIA prend le relais dans setContent.
         installSplashScreen()
         super.onCreate(savedInstanceState)
         com.example.meteo.data.Textes.init(this)
@@ -152,7 +152,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                         AnimatedVisibility(visible = splash, exit = fadeOut(tween(400))) {
-                            SplashSkyPulse()
+                            SplashGeomia()
                         }
                     }
                 }

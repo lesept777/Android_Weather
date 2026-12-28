@@ -15,7 +15,7 @@ PAYS = dict(p.split(":") for p in (
 def lire(nom):
     for essai in range(3):
         try:
-            req = urllib.request.Request(BASE + nom, headers={"User-Agent": "SkyPulse"})
+            req = urllib.request.Request(BASE + nom, headers={"User-Agent": "GEOMIA"})
             with urllib.request.urlopen(req, timeout=300) as r:
                 return r.read()
         except OSError:

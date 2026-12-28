@@ -7,7 +7,7 @@ from datetime import date, timedelta
 API = "https://www.data.gouv.fr/api/1/datasets/donnees-climatologiques-de-base-quotidiennes/"
 
 def lire_url(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "SkyPulse-validation"})
+    req = urllib.request.Request(url, headers={"User-Agent": "GEOMIA-validation"})
     with urllib.request.urlopen(req, timeout=300) as r:
         return r.read()
 
