@@ -48,6 +48,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import com.example.meteo.climate.*
 import kotlinx.coroutines.launch
 import com.example.meteo.Ville
@@ -71,6 +73,7 @@ fun ClimatScreen(ville: Ville, reglages: Reglages, fuseau: String) {
     val portee = rememberCoroutineScope()
     val etat by ClimatStore.etat.collectAsState()
     var vue by rememberSaveable { mutableStateOf(0) }
+    var periode by rememberSaveable { mutableStateOf(0) }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
@@ -82,19 +85,17 @@ fun ClimatScreen(ville: Ville, reglages: Reglages, fuseau: String) {
         }
         // laisse voir le fond
         androidx.compose.foundation.layout.Spacer(Modifier.height(36.dp))
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-            listOf(R.string.c_jours, R.string.c_annee, R.string.c_canicules, R.string.e_evenements)
-                .forEachIndexed { i, nom ->
-                    Puce(vue == i, { vue = i }, { Text(lg.t(nom), fontSize = 12.sp, maxLines = 1) }, i)
-                }
+        TabRow(selectedTabIndex = vue.coerceIn(0, 2), containerColor = Color.Transparent) {
+            listOf(R.string.c_temperatures, R.string.c_canicules, R.string.e_evenements).forEachIndexed { i, nom ->
+                Tab(selected = vue == i, onClick = { vue = i },
+                    text = { Text(lg.t(nom), fontSize = 13.sp, maxLines = 1, fontWeight = FontWeight.Bold) })
+            }
         }
+        if (vue == 0) Puces(listOf(R.string.c_jours, R.string.c_annee), periode) { periode = it }
         val b = etat.bilan.takeIf { etat.cle == ville.cle }
-        if (vue == 3) Evenements(ville)
-        else if (b != null && vue == 2) CarteCanicules(b.canicules, reglages, b.station, ville)
-        else if (b != null) Resultats(b, vue == 1, reglages)
+        if (vue == 2) Evenements(ville)
+        else if (b != null && vue == 1) CarteCanicules(b.canicules, reglages, b.station, ville)
+        else if (b != null) Resultats(b, periode == 1, reglages)
         else if (etat.erreur) {
             Text(lg.t(R.string.climat_erreur))
             Button(onClick = { portee.launch { ClimatStore.charger(contexte, ville) } }) {
@@ -119,13 +120,7 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
     val debut = ClimateAnalysis.windowDates(b.fin.year, b.fin.monthValue, b.fin.dayOfMonth).last()
 
     var infos by remember { mutableStateOf(false) }
-    if (infos) androidx.compose.material3.AlertDialog(
-        onDismissRequest = { infos = false },
-        text = { Text(lg.t(R.string.t_info), Modifier.verticalScroll(rememberScrollState()), fontSize = 14.sp) },
-        confirmButton = {
-            androidx.compose.material3.TextButton({ infos = false }) { Text(lg.t(R.string.c_fermer)) }
-        }
-    )
+    if (infos) DialogueInfo(lg.t(R.string.t_info)) { infos = false }
     Carte(lg.t(R.string.c_moyenne), info = { infos = true }, teinte = 1) {
         Row {
             Column(Modifier.weight(1f)) {

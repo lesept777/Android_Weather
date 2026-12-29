@@ -115,14 +115,7 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
     // la comparaison à la normale suit la barre touchée
     if (secheresse) PluieMensuelle(s.pluie, groupes.getOrNull(choisi)?.map { it.annee }?.ifEmpty { null })
     Text(s.station?.let { lg.t(R.string.w_station, it) } ?: lg.t(R.string.w_era5), fontSize = 12.sp)
-    if (infos) AlertDialog(
-        onDismissRequest = { infos = false },
-        text = {
-            Text(lg.t(if (secheresse) R.string.w_info_sec else R.string.w_info_pluie),
-                Modifier.verticalScroll(rememberScrollState()), fontSize = 14.sp)
-        },
-        confirmButton = { TextButton({ infos = false }) { Text(lg.t(R.string.c_fermer)) } }
-    )
+    if (infos) DialogueInfo(lg.t(if (secheresse) R.string.w_info_sec else R.string.w_info_pluie)) { infos = false }
 }
 
 @Composable

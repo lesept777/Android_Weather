@@ -1,5 +1,10 @@
 package com.example.meteo.ui
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
@@ -38,8 +43,7 @@ private class Commune(val debut: Int, val fin: Int, val critere: String, val nom
 @Composable
 fun Evenements(ville: com.example.meteo.Ville) {
     var type by remember { mutableStateOf(0) }
-    Puces(listOf(R.string.w_incendies, R.string.w_secheresse), type) { type = it }
-    Puces(listOf(R.string.w_pluies, R.string.g_froid), type - 2) { type = it + 2 }
+    Choix4(type) { type = it }
     when (type) {
         0 -> Feux()
         3 -> Froid(ville)
@@ -142,11 +146,24 @@ private fun Feux() {
         }
     }
     Text(lg.t(R.string.e_source), fontSize = 12.sp)
-    if (infos) AlertDialog(
-        onDismissRequest = { infos = false },
-        text = { Text(lg.t(R.string.e_info), Modifier.verticalScroll(rememberScrollState())) },
-        confirmButton = { TextButton({ infos = false }) { Text(lg.t(R.string.c_fermer)) } }
-    )
+    if (infos) DialogueInfo(lg.t(R.string.e_info)) { infos = false }
+}
+
+/** Les quatre évènements sur une seule ligne, largeur selon la longueur du libellé. */
+@Composable
+private fun Choix4(choix: Int, choisir: (Int) -> Unit) {
+    val lg = LocalLangue.current
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        listOf(R.string.w_incendies, R.string.w_secheresse, R.string.w_pluies, R.string.g_froid).forEachIndexed { i, nom ->
+            val couleurs = MaterialTheme.colorScheme
+            Text(lg.t(nom),
+                Modifier.weight(lg.t(nom).length + 3f).clip(RoundedCornerShape(14.dp))
+                    .background(if (choix == i) couleurs.primary else couleurs.surfaceVariant)
+                    .clickable { choisir(i) }.padding(vertical = 8.dp),
+                color = if (choix == i) couleurs.onPrimary else couleurs.onSurfaceVariant,
+                fontSize = 11.sp, maxLines = 1, textAlign = TextAlign.Center)
+        }
+    }
 }
 
 @Composable

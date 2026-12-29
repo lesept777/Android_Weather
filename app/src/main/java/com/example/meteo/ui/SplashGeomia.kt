@@ -37,7 +37,7 @@ fun SplashGeomia(modifier: Modifier = Modifier) {
         Image(
             painter = painterResource(R.drawable.splash_geomia),
             contentDescription = "GEOMIA",
-            contentScale = ContentScale.Crop,
+            contentScale = ContentScale.FillBounds,
             modifier = Modifier.fillMaxSize()
         )
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {

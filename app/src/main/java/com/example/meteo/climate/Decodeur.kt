@@ -1,11 +1,17 @@
 package com.example.meteo.climate
 
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.LocalDate
 
 /** Analyse de la maximale du jour. rangChaud / rangFroid : % des journées comparables dépassées. */
 class Analyse(val maxi: Double, val normale: Double, val serie: Int, val rangChaud: Int, val rangFroid: Int) {
-    val ecart get() = maxi - normale
+    /** Différence des valeurs arrondies, pour qu'elle corresponde à ce qui est affiché. */
+    val ecart get() = (dixieme(maxi) - dixieme(normale)).toDouble()
 }
+
+/** Même arrondi au dixième que l'affichage des températures. */
+fun dixieme(v: Double): BigDecimal = BigDecimal.valueOf(v).setScale(1, RoundingMode.HALF_UP)
 
 object Decodeur {
     private fun autour(era: Map<LocalDate, Double>, jour: LocalDate, ans: IntRange) = ans.flatMap { an ->

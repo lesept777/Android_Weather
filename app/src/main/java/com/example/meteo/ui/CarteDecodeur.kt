@@ -107,7 +107,10 @@ fun CarteDecodeur(ville: Ville, r: Reglages, w: Weather) {
             } else {
                 val e = a.ecart
                 val f = r.uTemp == com.example.meteo.data.UniteTemp.F
-                val ecart = String.format(lg.locale, "%+.1f %s", if (f) e * 1.8 else e, if (f) "°F" else "°C")
+                val ecart = String.format(lg.locale, "%+.1f %s",
+                    // arrondis dans l'unité affichée, puis soustraits
+                    (dixieme(r.temperature(a.maxi)) - dixieme(r.temperature(a.normale))).toDouble(),
+                    if (f) "°F" else "°C")
                 val titre = when {
                     abs(e) < 2 -> R.string.d_normal
                     e >= 5 -> R.string.d_tres_chaud
@@ -136,20 +139,7 @@ fun CarteDecodeur(ville: Ville, r: Reglages, w: Weather) {
             }
         }
     }
-    if (infos) AlertDialog(
-        onDismissRequest = { infos = false },
-        title = { Text(lg.t(R.string.d_titre)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                lg.t(R.string.d_info).split("\n").filter { it.isNotBlank() }.forEach {
-                    if (it.startsWith("# ")) Text(it.drop(2), Modifier.padding(top = 8.dp),
-                        color = MaterialTheme.colorScheme.primary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    else Text(it, fontSize = 14.sp)
-                }
-            }
-        },
-        confirmButton = { TextButton({ infos = false }) { Text(lg.t(R.string.c_fermer)) } }
-    )
+    if (infos) DialogueInfo(lg.t(R.string.d_titre) + "\n" + lg.t(R.string.d_info)) { infos = false }
 }
 
 @Composable

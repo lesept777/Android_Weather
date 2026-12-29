@@ -72,11 +72,7 @@ fun Froid(ville: Ville) {
         Text(lg.t(R.string.g_titre), Modifier.weight(1f), fontSize = 18.sp, fontWeight = FontWeight.Bold)
         IconButton({ infos = true }) { Text("ⓘ", fontSize = 22.sp) }
     }
-    if (infos) AlertDialog(
-        onDismissRequest = { infos = false },
-        text = { Text(lg.t(R.string.g_info), Modifier.verticalScroll(rememberScrollState()), fontSize = 14.sp) },
-        confirmButton = { TextButton({ infos = false }) { Text(lg.t(R.string.c_fermer)) } }
-    )
+    if (infos) DialogueInfo(lg.t(R.string.g_info)) { infos = false }
     Curseur({ lg.t(R.string.g_seuil, it * 5) }, cran, -6, 0, BleuFroid) {
         cran = it
         prefs.edit().putInt("cran", it).apply()

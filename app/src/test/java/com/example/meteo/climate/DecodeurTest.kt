@@ -5,6 +5,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class DecodeurTest {
+    @Test fun arrondiAvantDifference() {
+        // 10,26 et 6,94 s'affichent 10,3 et 6,9 : l'écart doit être 3,4 et non 3,3
+        assertEquals(3.4, Analyse(10.26, 6.94, 0, 0, 0).ecart, 1e-9)
+    }
+
     @Test fun biaisEtEcart() {
         val jour = LocalDate.of(2026, 6, 15)
         val era = generateSequence(LocalDate.of(1950, 1, 1)) { it.plusDays(1) }

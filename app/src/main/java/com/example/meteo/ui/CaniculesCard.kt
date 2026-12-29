@@ -162,17 +162,7 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
                 Spacer(Modifier.weight(1f))
                 IconButton({ infos = true }, Modifier.size(32.dp)) { Text("ⓘ", fontSize = 22.sp, color = Bleu) }
             }
-            if (infos) AlertDialog(
-                onDismissRequest = { infos = false },
-                title = { Text(lg.t(R.string.c_info_titre)) },
-                text = {
-                    Text(
-                        lg.t(R.string.c_info_texte),
-                        Modifier.verticalScroll(rememberScrollState()), fontSize = 14.sp
-                    )
-                },
-                confirmButton = { TextButton({ infos = false }) { Text(lg.t(R.string.c_fermer)) } }
-            )
+            if (infos) DialogueInfo(lg.t(R.string.c_info_texte)) { infos = false }
             Barres(barres, periodes.map { it.fin }, nationales, pas, ville.nom, nomPays, cumul,
                 choisi = if (aucun) -1 else choisi, choisir = { choisi = it })
             Incomplet(periodes)

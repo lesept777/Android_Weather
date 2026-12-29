@@ -79,7 +79,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Splash système (fond bleu, très bref) ; l'image GEOMIA prend le relais dans setContent.
-        installSplashScreen()
+        if (android.os.Build.VERSION.SDK_INT >= 31) installSplashScreen()
         super.onCreate(savedInstanceState)
         com.example.meteo.data.Textes.init(this)
 
