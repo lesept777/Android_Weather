@@ -145,6 +145,21 @@
     <string name="d_rang_chaud">"Más cálido que el %1$d %% de los días de esta época desde 1950."</string>
     <string name="d_rang_froid">"Más frío que el %1$d %% de los días de esta época desde 1950."</string>
     <string name="d_courant">"Una temperatura habitual para la estación."</string>
-    <string name="d_local">"Calculado en el teléfono, sin IA"</string>
-    <string name="d_info">"MÉTODO\nLa máxima prevista se corrige con la diferencia media de los últimos 3 meses entre la previsión y ERA5-Land; puede diferir de la mostrada arriba. Normal: 1991-2020, misma fecha ± 7 días.\n\nFUENTES DE DATOS\n• Open-Meteo.com (previsión)\n• ERA5-Land (Copernicus / ECMWF), vía Open-Meteo.com"</string>
+    <string name="d_info">"# Qué muestra la tarjeta\nCompara la máxima de hoy con lo habitual en esta fecha en su ciudad.\n# Los colores\nAzul: más fresco. Naranja: más cálido. Rojo: mucho más cálido. Una diferencia menor de 2 °C es normal; a partir de 5 °C, muy marcada.\n# El cálculo\n• Normal: media de las máximas de 1991 a 2020, misma fecha ± 7 días.\n• Racha: días seguidos del mismo lado de la normal.\n• Posición: parte de los días de esta época, desde 1950, menos cálidos (o menos fríos).\n# Por qué la máxima puede diferir\nLa previsión y los archivos no miden exactamente igual. La máxima se ajusta con la diferencia media de los últimos 3 meses para comparar lo comparable.\n# ¿Y la inteligencia artificial?\nEl teléfono no usa IA. La aplicación calcula la tarjeta y las respuestas 💬 son textos escritos de antemano, elegidos según el tiempo del día. No hay servidor y no se envía nada para generarlas.\n# Fuentes de datos\n• Open-Meteo.com\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
+    <string name="d_q1">"¿Qué tiene de particular hoy?"</string>
+    <string name="d_q2">"¿Cómo me visto?"</string>
+    <string name="d_q3">"¿Buen día para salir?"</string>
+    <string name="k_e0">"Hace mucho más frío de lo habitual en esta fecha.|El día está muy por debajo de lo propio de la estación."</string>
+    <string name="k_e1">"El día es algo más fresco de lo habitual.|El tiempo va ligeramente por detrás de la estación."</string>
+    <string name="k_e2">"Nada inusual: la temperatura es propia de la estación.|Un día en la media para esta época del año."</string>
+    <string name="k_e3">"Hace algo más de calor de lo habitual.|El día supera ligeramente los valores de la estación."</string>
+    <string name="k_e4">"Hace mucho más calor de lo habitual en esta fecha.|El día está muy por encima de lo propio de la estación."</string>
+    <string name="k_saison">"Un frío intenso incluso para el invierno.|Un tiempo de invierno típico.|Una suavidad notable en pleno invierno.|La primavera tarda en llegar.|Un tiempo de primavera normal.|La estación va adelantada.|El verano hace una pausa.|Un tiempo de verano habitual.|Atención al calor.|Ya huele a invierno.|Un tiempo de otoño típico.|El otoño aún parece verano."</string>
+    <string name="k_serie">"Este frescor dura desde hace varios días.|Esta suavidad dura desde hace varios días."</string>
+    <string name="k_habit">"Mucho frío: abrigo, gorro, guantes y bufanda.|Abrigo de invierno y varias capas, sin olvidar las manos.|Una chaqueta cálida sobre un jersey será cómoda.|Basta un jersey y una chaqueta ligera.|Manga larga fina, con una chaqueta a mano.|Sirve ropa ligera.|Ropa amplia y de colores claros.|Ropa muy ligera, sombrero y agua a mano."</string>
+    <string name="k_pluie">"Es poco probable que llueva.|Puede caer un chubasco: lleve paraguas plegable.|Es probable que llueva: lleve ropa impermeable."</string>
+    <string name="k_vent">"El viento refresca: un cortavientos vendrá bien.|El viento es fuerte: cuidado con las rachas."</string>
+    <string name="k_matin">"La mañana es mucho más fresca: vístase por capas."</string>
+    <string name="k_sortie">"Buenas condiciones para salir.|Puede salir, con algunas precauciones.|No es buen día para una salida larga."</string>
+    <string name="k_temp">"Evite las horas de más calor y beba a menudo.|Abríguese bien y cuidado con el hielo.|El sol es fuerte: proteja la piel y los ojos."</string>
 </resources>

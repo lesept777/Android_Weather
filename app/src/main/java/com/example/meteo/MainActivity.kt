@@ -122,6 +122,9 @@ class MainActivity : ComponentActivity() {
                         LaunchedEffect(etat.ville.cle) {
                             com.example.meteo.climate.ClimatStore.charger(applicationContext, etat.ville)
                         }
+                        LaunchedEffect(etat.ville.cle) {
+                            com.example.meteo.ui.DecodeurStore.actualiser(applicationContext, etat.ville)
+                        }
                         com.example.meteo.ui.Fond(etat.ville, etat.weather?.codeMeteo ?: 0, onglet == 1)
                         Scaffold(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, bottomBar = {
                             NavigationBar {

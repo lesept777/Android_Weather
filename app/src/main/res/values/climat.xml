@@ -145,6 +145,21 @@
     <string name="d_rang_chaud">"Plus chaud que %1$d %% des journées de cette période depuis 1950."</string>
     <string name="d_rang_froid">"Plus froid que %1$d %% des journées de cette période depuis 1950."</string>
     <string name="d_courant">"Une température courante pour la saison."</string>
-    <string name="d_local">"Calculé sur le téléphone, sans IA"</string>
-    <string name="d_info">"MÉTHODE\nLa maximale prévue est corrigée de l’écart moyen observé ces 3 derniers mois entre la prévision et ERA5-Land ; elle peut donc différer de celle affichée plus haut. Normale : 1991-2020, même date à 7 jours près. Série et rang sont calculés avec les mêmes données.\n\nSOURCES DES DONNÉES\n• Open-Meteo.com (prévision)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
+    <string name="d_info">"# Ce que montre la carte\nElle situe la température maximale d’aujourd’hui par rapport à ce qui est habituel à cette date dans votre ville.\n# Les couleurs\nBleu : plus frais. Orange : plus chaud. Rouge : bien plus chaud. Un écart de moins de 2 °C est considéré comme normal, à partir de 5 °C comme très marqué.\n# Le calcul\n• Normale : moyenne des maximales de 1991 à 2020, à la même date à 7 jours près.\n• Série : nombre de jours de suite du même côté de la normale.\n• Rang : part des journées de la même période, depuis 1950, qui ont été moins chaudes (ou moins froides).\n# Pourquoi la maximale peut différer\nLa prévision et les archives ne mesurent pas tout à fait pareil. La maximale est donc ajustée avec l’écart moyen des 3 derniers mois, pour comparer ce qui est comparable.\n# Et l’intelligence artificielle ?\nAucune IA n’est utilisée sur le téléphone. La carte est calculée par l’appli et les réponses 💬 sont des textes écrits à l’avance, choisis selon la météo du jour. Elles fonctionnent sans serveur et rien n’est envoyé pour les produire.\n# Sources des données\n• Open-Meteo.com\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
+    <string name="d_q1">"Qu’a cette journée de particulier ?"</string>
+    <string name="d_q2">"Comment m’habiller ?"</string>
+    <string name="d_q3">"Une bonne journée pour sortir ?"</string>
+    <string name="k_e0">"Il fait nettement plus froid que d’ordinaire à cette date.|La journée est bien en dessous de ce que l’on attend en cette saison."</string>
+    <string name="k_e1">"La journée est un peu plus fraîche que d’habitude.|Le temps est légèrement en retrait par rapport à la saison."</string>
+    <string name="k_e2">"Rien d’inhabituel : la température est conforme à la saison.|Une journée dans la moyenne pour cette époque de l’année."</string>
+    <string name="k_e3">"Il fait un peu plus doux que d’habitude.|La journée dépasse légèrement les valeurs de saison."</string>
+    <string name="k_e4">"Il fait nettement plus chaud que d’ordinaire à cette date.|La journée est bien au-dessus de ce que l’on attend en cette saison."</string>
+    <string name="k_saison">"C’est un froid marqué pour un hiver.|C’est un temps d’hiver classique.|La douceur est notable en plein hiver.|Le printemps tarde à s’installer.|C’est un temps de printemps ordinaire.|La saison prend de l’avance.|L’été marque une pause.|C’est un temps d’été habituel.|La chaleur est à surveiller.|L’air a déjà un goût d’hiver.|C’est un temps d’automne classique.|L’automne garde des airs d’été."</string>
+    <string name="k_serie">"Cette fraîcheur dure depuis plusieurs jours.|Cette douceur dure depuis plusieurs jours."</string>
+    <string name="k_habit">"Grand froid : manteau chaud, bonnet, gants et écharpe.|Manteau d’hiver et couches chaudes, sans oublier les mains.|Une veste chaude sur un pull sera confortable.|Un pull et une veste légère suffisent.|Des manches longues fines, avec une petite veste sous la main.|Une tenue légère convient.|Privilégiez des vêtements amples et clairs.|Tenue très légère, chapeau et eau à portée de main."</string>
+    <string name="k_pluie">"Le risque de pluie est faible.|Une averse est possible : gardez un parapluie pliant.|La pluie est probable : prenez un vêtement imperméable."</string>
+    <string name="k_vent">"Le vent rafraîchit : un coupe-vent sera utile.|Le vent est fort : méfiez-vous des rafales."</string>
+    <string name="k_matin">"Le matin est bien plus frais : habillez-vous en couches."</string>
+    <string name="k_sortie">"Les conditions sont bonnes pour sortir.|Vous pouvez sortir, avec quelques précautions.|La journée se prête mal à une longue sortie."</string>
+    <string name="k_temp">"Évitez les heures les plus chaudes et buvez régulièrement.|Couvrez-vous bien et méfiez-vous du verglas.|Le soleil est fort : protégez votre peau et vos yeux."</string>
 </resources>

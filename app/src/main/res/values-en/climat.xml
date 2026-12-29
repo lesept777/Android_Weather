@@ -145,6 +145,21 @@
     <string name="d_rang_chaud">"Warmer than %1$d%% of days at this time of year since 1950."</string>
     <string name="d_rang_froid">"Colder than %1$d%% of days at this time of year since 1950."</string>
     <string name="d_courant">"A usual temperature for the season."</string>
-    <string name="d_local">"Computed on the phone, no AI"</string>
-    <string name="d_info">"METHOD\nThe forecast high is corrected by the average gap seen over the last 3 months between the forecast and ERA5-Land, so it may differ from the one shown above. Normal: 1991-2020, same date within 7 days.\n\nDATA SOURCES\n• Open-Meteo.com (forecast)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
+    <string name="d_info">"# What the card shows\nIt compares today’s high with what is usual for this date in your city.\n# Colours\nBlue: cooler. Orange: warmer. Red: much warmer. A gap under 2 °C counts as normal, 5 °C or more as very marked.\n# The calculation\n• Normal: average high from 1991 to 2020, same date within 7 days.\n• Streak: days in a row on the same side of normal.\n• Rank: share of days at this time of year, since 1950, that were less warm (or less cold).\n# Why the high may differ\nThe forecast and the archive do not measure quite alike. The high is therefore adjusted by the average gap over the last 3 months, to compare like with like.\n# What about AI?\nNo AI runs on the phone. The card is computed by the app and the 💬 answers are pre-written texts, chosen from today’s weather. No server is involved and nothing is sent to produce them.\n# Data sources\n• Open-Meteo.com\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
+    <string name="d_q1">"What is special about today?"</string>
+    <string name="d_q2">"What should I wear?"</string>
+    <string name="d_q3">"A good day to go out?"</string>
+    <string name="k_e0">"It is much colder than usual for this date.|Today is well below what the season normally brings."</string>
+    <string name="k_e1">"Today is a little cooler than usual.|The weather is slightly behind the season."</string>
+    <string name="k_e2">"Nothing unusual: the temperature matches the season.|An average day for this time of year."</string>
+    <string name="k_e3">"It is a little milder than usual.|Today is slightly above seasonal values."</string>
+    <string name="k_e4">"It is much warmer than usual for this date.|Today is well above what the season normally brings."</string>
+    <string name="k_saison">"A sharp cold, even for winter.|Typical winter weather.|Remarkably mild for midwinter.|Spring is slow to arrive.|Ordinary spring weather.|The season is running early.|Summer is taking a break.|Usual summer weather.|Keep an eye on the heat.|It already feels like winter.|Typical autumn weather.|Autumn still feels like summer."</string>
+    <string name="k_serie">"This cool spell has lasted several days.|This mild spell has lasted several days."</string>
+    <string name="k_habit">"Severe cold: warm coat, hat, gloves and scarf.|Winter coat and warm layers, and cover your hands.|A warm jacket over a jumper will be comfortable.|A jumper and light jacket are enough.|Thin long sleeves, with a small jacket to hand.|Light clothing is fine.|Choose loose, light-coloured clothes.|Very light clothing, a hat and water close by."</string>
+    <string name="k_pluie">"Rain is unlikely.|A shower is possible: take a folding umbrella.|Rain is likely: wear something waterproof."</string>
+    <string name="k_vent">"The wind has a chill: a windbreaker will help.|The wind is strong: watch out for gusts."</string>
+    <string name="k_matin">"The morning is much cooler: dress in layers."</string>
+    <string name="k_sortie">"Conditions are good for going out.|You can go out, with a few precautions.|Not a great day for a long outing."</string>
+    <string name="k_temp">"Avoid the hottest hours and drink regularly.|Wrap up well and watch for ice.|The sun is strong: protect your skin and eyes."</string>
 </resources>
