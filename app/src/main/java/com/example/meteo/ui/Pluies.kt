@@ -52,6 +52,7 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
     val prefs = remember { contexte.getSharedPreferences("pluie", 0) }
     var seuil by remember { mutableStateOf(prefs.getInt("fort", 20)) }    // mm, au moins
     var sec by remember { mutableStateOf(prefs.getInt("secDemi", 2)) }    // demi-mm, au plus
+    var duree by remember { mutableStateOf(prefs.getInt("duree", Eau.SERIE)) }    // jours secs d'affilée
     var mesure by remember { mutableStateOf(0) }    // pluies : jours ou mm ; sécheresse : secs ou en sécheresse
     var mode by remember { mutableStateOf(0) }    // 0 cumul, 1 moyenne annuelle, 2 record
     val record = mode == 2
@@ -66,8 +67,8 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
         } else CircularProgressIndicator()
         return
     }
-    val annees by produceState<List<AnneeEau>?>(null, s, seuil, sec) {
-        value = withContext(Dispatchers.Default) { Eau.annuel(s.pluie, seuil.toDouble(), maxSec = sec / 2.0) }
+    val annees by produceState<List<AnneeEau>?>(null, s, seuil, sec, duree) {
+        value = withContext(Dispatchers.Default) { Eau.annuel(s.pluie, seuil.toDouble(), maxSec = sec / 2.0, duree_min = duree) }
     }
     val liste = annees ?: return
 
@@ -83,6 +84,10 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
     } else Curseur({ lg.t(R.string.w_seuil_fort, it * 5) }, seuil / 5, 2, 20, bleu) {    // pas de 5 mm
         seuil = it * 5
         prefs.edit().putInt("fort", it * 5).apply()
+    }
+    if (secheresse) Curseur({ lg.t(R.string.w_duree, it) }, duree, 5, 15, bleu) {
+        duree = it
+        prefs.edit().putInt("duree", it).apply()
     }
     Puces(if (secheresse) listOf(R.string.w_secs, R.string.w_en_secheresse) else listOf(R.string.w_jours, R.string.w_mm), mesure) { mesure = it }
     Puces(listOf(R.string.w_cumul, R.string.w_moyenne, R.string.w_record), mode) { mode = it }

@@ -88,7 +88,7 @@
     <string name="c_un">"At least one threshold"</string>
     <string name="c_hausse_ref">"Days per year: %1$d-%2$d compared with %3$d-%4$d"</string>
     <string name="e_communes">"5 most affected municipalities"</string>
-    <string name="t_info">"Temperatures\n# Measure\nThe daily high since 1950.\n# Two views\n• 31 days: the period around today’s date.\n• Year: the whole year.\n# Chart\n• Large figure: 1991-2020 average.\n• Blue: each year. Orange: 10-year average.\n• Trend: degrees per decade, 95% uncertainty.\n# Limit\nERA5-Land may underestimate high heat compared with a station.\n# Data sources\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
+    <string name="t_info">"Temperatures\n# Measure\nThe daily high since 1950.\n# Two views\n• 31 days: the period around today’s date.\n• Year: the whole year.\n# Chart\n• Large figure: 1991-2020 average.\n• Blue: each year. Orange: 10-year average.\n• Trend: degrees per decade, 95% uncertainty. “±”: the range very likely to contain the true trend.\n# Limit\nERA5-Land may underestimate high heat compared with a station.\n# Data sources\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
     <string name="c_choisi">"Selected threshold"</string>
     <string name="e_seulement_foret">"Forest fires only"</string>
     <string name="e_tailles">"Fire sizes"</string>
@@ -108,7 +108,7 @@
     <string name="w_station">"Station %1$s"</string>
     <string name="w_era5">"ERA5-Land estimate: intense rain is often underestimated."</string>
     <string name="w_info_pluie">"Heavy rain\n# Counted day\nThe day’s rain reaches the chosen threshold (1 mm = 1 litre per m²).\n# Measures\n• Days: number of days above the threshold.\n• Water: rain received on those days.\n• Record: the busiest year, or the heaviest single day.\n# France\nThe 5 stations with the highest one-day record.\n# Caution\nHeavy rain does not mean flooding, and a local storm may miss the station.\n# Data sources\n• Météo-France (Licence Ouverte 2.0)\n• GHCN-Daily (NOAA)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
-    <string name="w_info_sec">"Drought\n# Definitions\n• Dry day: rain at or below the threshold.\n• In drought: at least 15 dry days in a row.\n• Record: the longest dry spell.\n# Monthly rain\n• Bars: the selected year or period.\n• Line: 1991-2010 average, to compare with an earlier period.\n# Limit\nOnly lack of rain is measured, not soils, groundwater or restrictions.\n# Data sources\n• Météo-France (Licence Ouverte 2.0)\n• GHCN-Daily (NOAA)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
+    <string name="w_info_sec">"Drought\n# Definitions\n• Dry day: rain at or below the threshold.\n• In drought: at least the chosen number of dry days in a row (5 to 15).\n• Record: the longest dry spell.\n# Monthly rain\n• Bars: the selected year or period.\n• Line: 1991-2010 average, to compare with an earlier period.\n# Limit\nOnly lack of rain is measured, not soils, groundwater or restrictions.\n# Data sources\n• Météo-France (Licence Ouverte 2.0)\n• GHCN-Daily (NOAA)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
     <string name="w_seuil_fort">"Heavy rain: at least %1$d mm"</string>
     <string name="w_seuil_sec">"Dry day: at most %1$s mm of rain"</string>
     <string name="w_mensuel">"Monthly rainfall"</string>
@@ -163,4 +163,7 @@
     <string name="k_sortie">"Conditions are good for going out.|You can go out, with a few precautions.|Not a great day for a long outing."</string>
     <string name="k_temp">"Avoid the hottest hours and drink regularly.|Wrap up well and watch for ice.|The sun is strong: protect your skin and eyes."</string>
     <string name="c_temperatures">"Temperatures"</string>
+    <string name="d_continue">"The 7-day forecast shows this trend continuing."</string>
+    <string name="d_fin">"The forecast shows this trend ending on %1$s."</string>
+    <string name="w_duree">"Drought: at least %1$d dry days in a row"</string>
 </resources>

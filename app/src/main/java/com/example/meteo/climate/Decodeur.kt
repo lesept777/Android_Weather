@@ -5,7 +5,9 @@ import java.math.RoundingMode
 import java.time.LocalDate
 
 /** Analyse de la maximale du jour. rangChaud / rangFroid : % des journées comparables dépassées. */
-class Analyse(val maxi: Double, val normale: Double, val serie: Int, val rangChaud: Int, val rangFroid: Int) {
+class Analyse(val maxi: Double, val normale: Double, val serie: Int, val rangChaud: Int, val rangFroid: Int,
+              /** Jours suivants (0 à 6) du même côté de la normale ; -1 si la prévision manque. */
+              val suite: Int = -1) {
     /** Différence des valeurs arrondies, pour qu'elle corresponde à ce qui est affiché. */
     val ecart get() = (dixieme(maxi) - dixieme(normale)).toDouble()
 }
@@ -38,9 +40,18 @@ object Decodeur {
             serie++
             d = d.minusDays(1)
         }
+        var suite = 0
+        while (suite < 6) {
+            val suivant = jour.plusDays(suite + 1L)
+            val t = corrigee(suivant)
+            val n = normale(suivant)
+            if (t == null || n == null) { suite = -1; break }
+            if ((t >= n) != chaud) break
+            suite++
+        }
         val passe = autour(era, jour, 1950 until jour.year)
         if (passe.isEmpty()) return null
         return Analyse(maxi, normale, serie,
-            passe.count { it < maxi } * 100 / passe.size, passe.count { it > maxi } * 100 / passe.size)
+            passe.count { it < maxi } * 100 / passe.size, passe.count { it > maxi } * 100 / passe.size, suite)
     }
 }

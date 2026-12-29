@@ -29,17 +29,18 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.flow.MutableStateFlow
 import android.content.Context
 
-/** Maximales du modèle de prévision : 92 jours passés et aujourd'hui (dernière date). */
-private fun recentes(ville: Ville): Map<LocalDate, Double> {
+/** Maximales du modèle : 92 jours passés, aujourd'hui et 6 jours à venir ; renvoie aussi la date du jour. */
+private fun recentes(ville: Ville): Pair<Map<LocalDate, Double>, LocalDate> {
     val c = URL("https://api.open-meteo.com/v1/forecast?latitude=${ville.lat}&longitude=${ville.lon}" +
-        "&daily=temperature_2m_max&past_days=92&forecast_days=1&timezone=auto").openConnection()
+        "&daily=temperature_2m_max&past_days=92&forecast_days=7&timezone=auto").openConnection()
     c.connectTimeout = 15_000
     c.readTimeout = 30_000
     val j = JSONObject(c.getInputStream().bufferedReader().use { it.readText() }).getJSONObject("daily")
     val dates = j.getJSONArray("time")
     val t = j.getJSONArray("temperature_2m_max")
-    return (0 until dates.length()).filter { !t.isNull(it) }
+    val valeurs = (0 until dates.length()).filter { !t.isNull(it) }
         .associate { LocalDate.parse(dates.getString(it)) to t.getDouble(it) }
+    return valeurs to LocalDate.parse(dates.getString(dates.length() - 7))
 }
 
 class EtatDecodeur(val cle: String = "", val analyse: Analyse? = null, val erreur: Boolean = false)
@@ -52,24 +53,24 @@ object DecodeurStore {
     private var vu = "" to 0L
 
     suspend fun actualiser(contexte: Context, ville: Ville): Unit = verrou.withLock {
-        val cle = "${ville.cle}|${LocalDate.now()}"
+        val cle = "${ville.cle}|${LocalDate.now()}|2"
         val prefs = contexte.getSharedPreferences("decodeur", Context.MODE_PRIVATE)
         if (etat.value.cle != cle) {
             val v = prefs.getString(cle, null)?.split(";")
             etat.value = EtatDecodeur(cle, v?.let {
-                Analyse(it[0].toDouble(), it[1].toDouble(), it[2].toInt(), it[3].toInt(), it[4].toInt())
+                Analyse(it[0].toDouble(), it[1].toDouble(), it[2].toInt(), it[3].toInt(), it[4].toInt(), it[5].toInt())
             })
         }
         // vérifié il y a moins d'une minute : inutile de recommencer
         if (vu.first == cle && System.currentTimeMillis() - vu.second < 60_000) return@withLock
         try {
-            val recent = withContext(Dispatchers.IO) { recentes(ville) }
+            val (recent, jour) = withContext(Dispatchers.IO) { recentes(ville) }
             val era = historique?.takeIf { it.first == ville.cle }?.second
                 ?: ClimatStore.quotidien(contexte, ville, false).mapValues { it.value.tmax }
                     .also { historique = ville.cle to it }
-            val a = withContext(Dispatchers.Default) { Decodeur.analyser(era, recent, recent.keys.maxOf { it }) }
+            val a = withContext(Dispatchers.Default) { Decodeur.analyser(era, recent, jour) }
                 ?: throw IllegalStateException("données insuffisantes")
-            val texte = "${a.maxi};${a.normale};${a.serie};${a.rangChaud};${a.rangFroid}"
+            val texte = "${a.maxi};${a.normale};${a.serie};${a.rangChaud};${a.rangFroid};${a.suite}"
             if (texte != prefs.getString(cle, null)) {
                 prefs.edit().clear().putString(cle, texte).apply()
                 etat.value = EtatDecodeur(cle, a)
@@ -90,13 +91,16 @@ fun CarteDecodeur(ville: Ville, r: Reglages, w: Weather) {
     val contexte = LocalContext.current
     var essai by remember { mutableStateOf(0) }
     var infos by remember { mutableStateOf(false) }
+    var ouvert by remember(ville.cle) { mutableStateOf(false) }
     val etat by DecodeurStore.etat.collectAsState()
     LaunchedEffect(ville.cle, essai) { DecodeurStore.actualiser(contexte.applicationContext, ville) }
-    val courant = etat.takeIf { it.cle == "${ville.cle}|${LocalDate.now()}" }
+    val courant = etat.takeIf { it.cle == "${ville.cle}|${LocalDate.now()}|2" }
     Carton(Modifier.fillMaxWidth().padding(bottom = 8.dp), teinte = 3, transparent = true) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(lg.t(R.string.d_titre), Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                IconButton({ ouvert = !ouvert }, Modifier.size(32.dp)) { Text("💬", fontSize = 20.sp) }
+                Spacer(Modifier.width(8.dp))
                 IconButton({ infos = true }, Modifier.size(32.dp)) { Text("ⓘ", fontSize = 22.sp) }
             }
             val analyse = courant?.analyse
@@ -133,7 +137,12 @@ fun CarteDecodeur(ville: Ville, r: Reglages, w: Weather) {
                     a.rangFroid >= 80 -> lg.t(R.string.d_rang_froid, a.rangFroid)
                     else -> lg.t(R.string.d_courant)
                 }, fontSize = 14.sp)
-                w.previsions.firstOrNull()?.let { j ->
+                if (abs(e) >= 2 && a.serie >= 3 && a.suite >= 0) Text(
+                    if (a.suite >= 6) lg.t(R.string.d_continue)
+                    else lg.t(R.string.d_fin, LocalDate.now().plusDays(a.suite + 1L)
+                        .format(java.time.format.DateTimeFormatter.ofPattern("EEEE", lg.locale))),
+                    fontSize = 14.sp)
+                w.previsions.firstOrNull()?.takeIf { ouvert }?.let { j ->
                     Questions(a, j.tMin, j.tMax, j.pluiePct, w.ventKmh, w.uvMax, ville.lat)
                 }
             }

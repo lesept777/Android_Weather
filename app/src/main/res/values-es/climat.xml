@@ -88,7 +88,7 @@
     <string name="c_un">"Al menos un umbral"</string>
     <string name="c_hausse_ref">"Días por año: %1$d-%2$d respecto a %3$d-%4$d"</string>
     <string name="e_communes">"5 municipios más afectados"</string>
-    <string name="t_info">"Temperaturas\n# Medida\nLa máxima de cada día desde 1950.\n# Dos vistas\n• 31 días: el periodo en torno a la fecha de hoy.\n• Año: el año completo.\n# Gráfico\n• Cifra grande: media 1991-2020.\n• Azul: cada año. Naranja: media de 10 años.\n• Tendencia: grados por década, incertidumbre del 95 %.\n# Límite\nERA5-Land puede subestimar el calor fuerte frente a una estación.\n# Fuentes de datos\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
+    <string name="t_info">"Temperaturas\n# Medida\nLa máxima de cada día desde 1950.\n# Dos vistas\n• 31 días: el periodo en torno a la fecha de hoy.\n• Año: el año completo.\n# Gráfico\n• Cifra grande: media 1991-2020.\n• Azul: cada año. Naranja: media de 10 años.\n• Tendencia: grados por década, incertidumbre del 95 %. «±»: margen que muy probablemente contiene la tendencia real.\n# Límite\nERA5-Land puede subestimar el calor fuerte frente a una estación.\n# Fuentes de datos\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
     <string name="c_choisi">"Umbral elegido"</string>
     <string name="e_seulement_foret">"Solo incendios forestales"</string>
     <string name="e_tailles">"Tamaño de los incendios"</string>
@@ -108,7 +108,7 @@
     <string name="w_station">"Estación %1$s"</string>
     <string name="w_era5">"Estimación ERA5-Land: las lluvias intensas suelen subestimarse."</string>
     <string name="w_info_pluie">"Lluvias fuertes\n# Día contado\nLa lluvia del día alcanza el umbral (1 mm = 1 litro por m²).\n# Medidas\n• Días: número de días sobre el umbral.\n• Agua: lluvia recibida esos días.\n• Récord: el año con más, o el día más lluvioso.\n# Francia\nLas 5 estaciones con el mayor récord en un día.\n# Prudencia\nLluvia fuerte no implica inundación, y una tormenta local puede no registrarse.\n# Fuentes de datos\n• Météo-France (Licence Ouverte 2.0)\n• GHCN-Daily (NOAA)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
-    <string name="w_info_sec">"Sequía\n# Definiciones\n• Día seco: lluvia igual o inferior al umbral.\n• En sequía: al menos 15 días secos seguidos.\n• Récord: la racha seca más larga.\n# Lluvia por mes\n• Barras: el año o periodo tocado.\n• Curva: media 1991-2010, para comparar con un periodo anterior.\n# Límite\nSolo se mide la falta de lluvia, no suelos, acuíferos ni restricciones.\n# Fuentes de datos\n• Météo-France (Licence Ouverte 2.0)\n• GHCN-Daily (NOAA)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
+    <string name="w_info_sec">"Sequía\n# Definiciones\n• Día seco: lluvia igual o inferior al umbral.\n• En sequía: al menos el número elegido de días secos seguidos (de 5 a 15).\n• Récord: la racha seca más larga.\n# Lluvia por mes\n• Barras: el año o periodo tocado.\n• Curva: media 1991-2010, para comparar con un periodo anterior.\n# Límite\nSolo se mide la falta de lluvia, no suelos, acuíferos ni restricciones.\n# Fuentes de datos\n• Météo-France (Licence Ouverte 2.0)\n• GHCN-Daily (NOAA)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
     <string name="w_seuil_fort">"Lluvia fuerte: al menos %1$d mm"</string>
     <string name="w_seuil_sec">"Día seco: %1$s mm de lluvia como máximo"</string>
     <string name="w_mensuel">"Lluvia mensual"</string>
@@ -163,4 +163,7 @@
     <string name="k_sortie">"Buenas condiciones para salir.|Puede salir, con algunas precauciones.|No es buen día para una salida larga."</string>
     <string name="k_temp">"Evite las horas de más calor y beba a menudo.|Abríguese bien y cuidado con el hielo.|El sol es fuerte: proteja la piel y los ojos."</string>
     <string name="c_temperatures">"Temperaturas"</string>
+    <string name="d_continue">"La previsión a 7 días muestra que esta tendencia continúa."</string>
+    <string name="d_fin">"La previsión anuncia el fin de esta tendencia el %1$s."</string>
+    <string name="w_duree">"Sequía: al menos %1$d días secos seguidos"</string>
 </resources>

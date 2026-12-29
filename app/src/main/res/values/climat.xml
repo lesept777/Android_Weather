@@ -88,7 +88,7 @@
     <string name="c_un">"Au moins un seuil"</string>
     <string name="c_hausse_ref">"Jours par an : %1$d-%2$d par rapport à %3$d-%4$d"</string>
     <string name="e_communes">"5 communes les plus touchées"</string>
-    <string name="t_info">"Températures\n# La mesure\nLa maximale de chaque jour, depuis 1950.\n# Les deux vues\n• 31 jours : la période autour de la date du jour.\n• Année : l’année entière.\n# Le graphe\n• Grande valeur : moyenne 1991-2020.\n• Bleu : chaque année. Orange : moyenne sur 10 ans.\n• Tendance : degrés par décennie, incertitude à 95 %.\n# Limite\nERA5-Land peut sous-estimer les fortes chaleurs par rapport à une station.\n# Sources des données\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
+    <string name="t_info">"Températures\n# La mesure\nLa maximale de chaque jour, depuis 1950.\n# Les deux vues\n• 31 jours : la période autour de la date du jour.\n• Année : l’année entière.\n# Le graphe\n• Grande valeur : moyenne 1991-2020.\n• Bleu : chaque année. Orange : moyenne sur 10 ans.\n• Tendance : degrés par décennie, incertitude à 95 %. « ± » : marge dans laquelle se situe très probablement la vraie tendance.\n# Limite\nERA5-Land peut sous-estimer les fortes chaleurs par rapport à une station.\n# Sources des données\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
     <string name="c_choisi">"Seuil choisi"</string>
     <string name="e_seulement_foret">"Feux de forêt uniquement"</string>
     <string name="e_tailles">"Taille des feux"</string>
@@ -108,7 +108,7 @@
     <string name="w_station">"Station %1$s"</string>
     <string name="w_era5">"Estimation ERA5-Land : les pluies intenses sont souvent sous-estimées."</string>
     <string name="w_info_pluie">"Fortes pluies\n# Jour compté\nLa pluie du jour atteint le seuil choisi (1 mm = 1 litre par m²).\n# Les mesures\n• Jours : nombre de jours au-dessus du seuil.\n• Eau tombée : la pluie reçue ces jours-là.\n• Record : l’année la plus chargée, ou la plus forte pluie en un jour.\n# France\nLes 5 stations au plus fort record en un jour.\n# Prudence\nForte pluie ne veut pas dire inondation, et un orage local peut manquer la station.\n# Sources des données\n• Météo-France (Licence Ouverte 2.0)\n• GHCN-Daily (NOAA)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
-    <string name="w_info_sec">"Sécheresse\n# Définitions\n• Jour sec : pluie inférieure ou égale au seuil.\n• En sécheresse : au moins 15 jours secs d’affilée.\n• Record : la plus longue série sèche.\n# Pluie par mois\n• Barres : l’année ou la période touchée.\n• Courbe : moyenne 1991-2010, pour comparer à une période plus ancienne.\n# Limite\nSeul le manque de pluie est mesuré, pas les sols, les nappes ni les restrictions.\n# Sources des données\n• Météo-France (Licence Ouverte 2.0)\n• GHCN-Daily (NOAA)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
+    <string name="w_info_sec">"Sécheresse\n# Définitions\n• Jour sec : pluie inférieure ou égale au seuil.\n• En sécheresse : au moins le nombre de jours secs d’affilée choisi (5 à 15).\n• Record : la plus longue série sèche.\n# Pluie par mois\n• Barres : l’année ou la période touchée.\n• Courbe : moyenne 1991-2010, pour comparer à une période plus ancienne.\n# Limite\nSeul le manque de pluie est mesuré, pas les sols, les nappes ni les restrictions.\n# Sources des données\n• Météo-France (Licence Ouverte 2.0)\n• GHCN-Daily (NOAA)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
     <string name="w_seuil_fort">"Forte pluie : au moins %1$d mm"</string>
     <string name="w_seuil_sec">"Jour sec : %1$s mm de pluie au plus"</string>
     <string name="w_mensuel">"Pluie par mois"</string>
@@ -163,4 +163,7 @@
     <string name="k_sortie">"Les conditions sont bonnes pour sortir.|Vous pouvez sortir, avec quelques précautions.|La journée se prête mal à une longue sortie."</string>
     <string name="k_temp">"Évitez les heures les plus chaudes et buvez régulièrement.|Couvrez-vous bien et méfiez-vous du verglas.|Le soleil est fort : protégez votre peau et vos yeux."</string>
     <string name="c_temperatures">"Températures"</string>
+    <string name="d_continue">"La prévision à 7 jours montre que cette tendance continue."</string>
+    <string name="d_fin">"La prévision annonce la fin de cette tendance %1$s."</string>
+    <string name="w_duree">"Sécheresse : au moins %1$d jours secs d’affilée"</string>
 </resources>

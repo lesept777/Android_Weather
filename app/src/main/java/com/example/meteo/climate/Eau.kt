@@ -32,7 +32,7 @@ object Eau {
     }
 
     /** Les [duree] dernières années complètes (au plus 5 jours manquants). */
-    fun annuel(pluie: Map<LocalDate, Double>, seuil: Double, duree: Int = 50, maxSec: Double = SEC): List<AnneeEau> =
+    fun annuel(pluie: Map<LocalDate, Double>, seuil: Double, duree: Int = 50, maxSec: Double = SEC, duree_min: Int = SERIE): List<AnneeEau> =
         pluie.keys.groupBy { it.year }.filter { (an, j) -> j.size >= LocalDate.of(an, 12, 31).dayOfYear - 5 }
             .keys.sorted().takeLast(duree).map { an ->
                 val jours = pluie.keys.filter { it.year == an }.sorted()
@@ -44,7 +44,7 @@ object Eau {
                 var max = 0
                 var debut: LocalDate? = null
                 var avant: LocalDate? = null
-                fun clore() { if (serie >= SERIE) secheresse += serie }
+                fun clore() { if (serie >= duree_min) secheresse += serie }
                 for (d in jours) {
                     val sec = pluie.getValue(d) <= maxSec + 1e-9
                     // un jour manquant interrompt la série
