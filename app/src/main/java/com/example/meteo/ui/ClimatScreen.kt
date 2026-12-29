@@ -1,5 +1,9 @@
 package com.example.meteo.ui
 
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -48,8 +52,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import com.example.meteo.climate.*
 import kotlinx.coroutines.launch
 import com.example.meteo.Ville
@@ -85,12 +87,7 @@ fun ClimatScreen(ville: Ville, reglages: Reglages, fuseau: String) {
         }
         // laisse voir le fond
         androidx.compose.foundation.layout.Spacer(Modifier.height(36.dp))
-        TabRow(selectedTabIndex = vue.coerceIn(0, 3), containerColor = Color.Transparent) {
-            listOf(R.string.c_temperatures, R.string.c_canicules, R.string.e_evenements, R.string.p_onglet).forEachIndexed { i, nom ->
-                Tab(selected = vue == i, onClick = { vue = i },
-                    text = { Text(lg.t(nom), fontSize = 12.sp, maxLines = 1, fontWeight = FontWeight.Bold) })
-            }
-        }
+        Onglets(vue) { vue = it }
         if (vue == 0) Puces(listOf(R.string.c_jours, R.string.c_annee), periode) { periode = it }
         val b = etat.bilan.takeIf { etat.cle == ville.cle }
         if (vue == 3) VueProjections(ville, reglages)
@@ -290,5 +287,26 @@ private fun CourbeClimat(v: Vue, fahrenheit: Boolean) {
             if (mobile[choisi].isFinite()) drawCircle(Ambre, 5.dp.toPx(), Offset(x(choisi), y(mobile[choisi])))
         }
         if (derniere.isFinite()) drawCircle(Ambre, 4.dp.toPx(), Offset(x(v.annees.size - 1), y(derniere)))
+    }
+}
+
+/** Onglets dont la largeur suit la longueur du titre ; le texte n'est jamais tronqué. */
+@Composable
+private fun Onglets(choix: Int, choisir: (Int) -> Unit) {
+    val lg = LocalLangue.current
+    Row(Modifier.fillMaxWidth()) {
+        listOf(R.string.c_temperatures, R.string.c_canicules, R.string.e_evenements, R.string.p_onglet).forEachIndexed { i, nom ->
+            val titre = lg.t(nom)
+            var taille by remember(titre) { mutableStateOf(13f) }
+            Column(Modifier.weight(titre.length + 3f).clickable { choisir(i) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                // réduit la police si l'écran est étroit ou le texte agrandi
+                Text(titre, Modifier.padding(vertical = 12.dp), fontSize = taille.sp, maxLines = 1, softWrap = false,
+                    fontWeight = FontWeight.Bold,
+                    color = if (choix == i) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    onTextLayout = { if (it.hasVisualOverflow && taille > 8f) taille -= 0.5f })
+                Box(Modifier.fillMaxWidth().height(3.dp)
+                    .background(if (choix == i) MaterialTheme.colorScheme.primary else Color.Transparent))
+            }
+        }
     }
 }
