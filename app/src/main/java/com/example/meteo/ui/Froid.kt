@@ -105,7 +105,10 @@ fun Froid(ville: Ville) {
     Text(r.station?.let { lg.t(R.string.w_station, it) } ?: lg.t(R.string.w_era5), fontSize = 12.sp)
     if (pays == null) CircularProgressIndicator()
     else if (pays.isEmpty()) Text(lg.t(R.string.g_manque), fontSize = 13.sp)
-    else BlocFroid("France", filtre(national), 4)
+    else {
+        BlocFroid("France", filtre(national), 4)
+        if (france == 1) FroidPays(pays, selection)
+    }
     Text(lg.t(R.string.g_heure), fontSize = 11.sp)
 }
 
@@ -137,6 +140,28 @@ private fun BlocFroid(titre: String, l: List<AnneeFroid>, teinte: Int) {
                 ligne(R.string.g_serie, "${s.serie}", s.debutSerie?.format(format))
                 l.mapNotNull { it.dernier }.maxOrNull()?.let { ligne(R.string.g_dernier, it.format(format)) }
             }
+        }
+    }
+}
+
+/** Les 5 stations ayant relevé les températures les plus basses sur la période. */
+@Composable
+private fun FroidPays(pays: List<StationExtreme>, ans: List<Int>?) {
+    val lg = LocalLangue.current
+    val format = DateTimeFormatter.ofPattern("d MMM yyyy", lg.locale)
+    val premiers = pays.mapNotNull { s ->
+        s.annees.filter { (ans == null || it.an in ans) && it.tmin != null }.minByOrNull { it.tmin!! }?.let { s to it }
+    }.sortedBy { it.second.tmin }.take(5)
+    Carton(teinte = 5) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(lg.t(R.string.g_top_froid), fontWeight = FontWeight.Bold)
+            premiers.forEachIndexed { i, (s, a) ->
+                Row(Modifier.fillMaxWidth()) {
+                    Text("${i + 1}. ${s.nom} (${s.dep}) · ${a.dateMin?.format(format)}", Modifier.weight(1f), fontSize = 14.sp)
+                    Text(String.format(lg.locale, "%.1f °C", a.tmin), color = BleuFroid, fontWeight = FontWeight.Bold)
+                }
+            }
+            CarteFrance(premiers.mapIndexed { i, (s, _) -> Repere(i + 1, s.lon, s.lat, 1.0) }, flocon = true)
         }
     }
 }

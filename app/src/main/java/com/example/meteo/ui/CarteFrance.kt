@@ -34,7 +34,7 @@ private val RougeFonce = Color(0xFF7F0000)
 
 /** France métropolitaine simplifiée ; hors cadre (outre-mer), un repère n'est pas dessiné. */
 @Composable
-fun CarteFrance(reperes: List<Repere>, eau: Boolean = false) {
+fun CarteFrance(reperes: List<Repere>, eau: Boolean = false, flocon: Boolean = false) {
     val contexte = LocalContext.current
     val contour = remember {
         contexte.assets.open("france.txt").bufferedReader().readLines().map { ligne ->
@@ -73,6 +73,14 @@ fun CarteFrance(reperes: List<Repere>, eau: Boolean = false) {
             }
             drawCircle(Color.White, rayon(r) + 1.dp.toPx(), c)
             drawCircle(if (eau) (if (chevauche) Color(0xFF0D3C7A) else Color(0xFF1E88E5)) else if (chevauche) RougeFonce else Rouge, rayon(r), c)
+            if (flocon) {
+                drawCircle(Color(0xFF1565C0), rayon(r), c)
+                for (k in 0..2) {
+                    val t = k * Math.PI / 3
+                    val d = Offset((kotlin.math.cos(t) * rayon(r) * .75).toFloat(), (kotlin.math.sin(t) * rayon(r) * .75).toFloat())
+                    drawLine(Color.White, c - d, c + d, 1.5.dp.toPx())
+                }
+            }
             dessines.add(r)
         }
         // numéros après les points pour rester lisibles ; alternés gauche/droite si proches

@@ -85,15 +85,16 @@ fun ClimatScreen(ville: Ville, reglages: Reglages, fuseau: String) {
         }
         // laisse voir le fond
         androidx.compose.foundation.layout.Spacer(Modifier.height(36.dp))
-        TabRow(selectedTabIndex = vue.coerceIn(0, 2), containerColor = Color.Transparent) {
-            listOf(R.string.c_temperatures, R.string.c_canicules, R.string.e_evenements).forEachIndexed { i, nom ->
+        TabRow(selectedTabIndex = vue.coerceIn(0, 3), containerColor = Color.Transparent) {
+            listOf(R.string.c_temperatures, R.string.c_canicules, R.string.e_evenements, R.string.p_onglet).forEachIndexed { i, nom ->
                 Tab(selected = vue == i, onClick = { vue = i },
-                    text = { Text(lg.t(nom), fontSize = 13.sp, maxLines = 1, fontWeight = FontWeight.Bold) })
+                    text = { Text(lg.t(nom), fontSize = 12.sp, maxLines = 1, fontWeight = FontWeight.Bold) })
             }
         }
         if (vue == 0) Puces(listOf(R.string.c_jours, R.string.c_annee), periode) { periode = it }
         val b = etat.bilan.takeIf { etat.cle == ville.cle }
-        if (vue == 2) Evenements(ville)
+        if (vue == 3) VueProjections(ville, reglages)
+        else if (vue == 2) Evenements(ville)
         else if (b != null && vue == 1) CarteCanicules(b.canicules, reglages, b.station, ville)
         else if (b != null) Resultats(b, periode == 1, reglages)
         else if (etat.erreur) {

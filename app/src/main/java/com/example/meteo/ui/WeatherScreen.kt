@@ -222,7 +222,7 @@ fun WeatherScreen(vm: WeatherViewModel) {
             title = { Text(lg.t(R.string.about)) },
             text = {
                 Text(
-                    "GEOMIA 3.7 — by Lesept\n\n" +
+                    "GEOMIA 3.9 — by Lesept\n\n" +
                         lg.t(R.string.data_open_meteo_com_weather_air_quality_) + "\n\n" +
                         lg.t(R.string.icons) +
                         "Meteocons © Bas Milius (MIT) ; Weather Icons © Erik Flowers (SIL OFL 1.1) ; " +
@@ -273,7 +273,7 @@ fun WeatherContent(w: Weather, etat: UiState) {
                 Text(libelleMeteo(w.codeMeteo, lg), fontSize = 18.sp, fontWeight = FontWeight.Medium)
                 Text(lg.t(R.string.feels_like) + r.tempTxt(w.ressentie), fontSize = 14.sp)
                 if (aujourdhui != null) Text(
-                    "↑ ${r.tempTxt(aujourdhui.tMax, 0)}   ↓ ${r.tempTxt(aujourdhui.tMin, 0)}",
+                    "↑ ${r.tempTxt(aujourdhui.tMax)}   ↓ ${r.tempTxt(aujourdhui.tMin)}",
                     fontSize = 14.sp
                 )
             }
