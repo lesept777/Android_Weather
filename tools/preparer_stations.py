@@ -127,8 +127,23 @@ def extremes_station(obs, pluie, annees):
     return ",".join(champs)
 
 def population(dep):
+    if dep == "20":    # Météo-France regroupe la Corse ; l'INSEE la sépare en 2A et 2B
+        return population("2A") + population("2B")
     url = f"https://geo.api.gouv.fr/departements/{dep}/communes?fields=population"
     return sum(c.get("population", 0) for c in json.loads(lire_url(url)))
+
+def ponderer(deps, lire=population):
+    """Population de chaque département ; un échec isolé prend la valeur médiane des autres."""
+    poids = {}
+    for d in deps:
+        try:
+            poids[d] = lire(d) or None
+        except Exception as e:
+            print("Population indisponible pour le département", d, ":", e)
+            poids[d] = None
+    connus = sorted(p for p in poids.values() if p)
+    defaut = connus[len(connus) // 2] if connus else 1
+    return {d: p or defaut for d, p in poids.items()}
 
 def main(sortie):
     os.makedirs(sortie, exist_ok=True)
@@ -161,11 +176,7 @@ def main(sortie):
         raise SystemExit(f"Seulement {len(index)} stations : publication annulée.")
     with open(os.path.join(sortie, "index.csv"), "w", encoding="utf-8", newline="") as f:
         csv.writer(f, delimiter=";").writerows(index)
-    try:
-        poids = {d: population(d) for d in deps}
-    except Exception as e:
-        print("Populations indisponibles, départements à poids égal :", e)
-        poids = {d: 1 for d in deps}
+    poids = ponderer(deps)
     ecrire_national(sortie, "", deps, poids, annees)
     with open(os.path.join(sortie, "national_extremes.csv"), "w", encoding="utf-8") as f:
         f.writelines(f"{d};{n};{la};{lo};{poids[d]};{v}\n" for d, n, la, lo, v in extremes)

@@ -193,4 +193,5 @@
     <string name="p_aucun">"Aucune ville de la liste n’est assez proche."</string>
     <string name="p_ressemble">"Vers 2030-2049, le climat de %1$s ressemblerait à celui que connaît %2$s aujourd’hui. Comparaison indicative."</string>
     <string name="p_compare">"Été : %1$s (ville analogue : %2$s). Hiver : %3$s (%4$s)."</string>
+    <string name="f_seulement">"Records nationaux et incendies : données disponibles pour la France uniquement."</string>
 </resources>

@@ -63,7 +63,8 @@ fun Froid(ville: Ville) {
     val pays = extremes()
     val prefs = remember { contexte.getSharedPreferences("froid", 0) }
     var cran by remember { mutableStateOf(prefs.getInt("cran", -1)) }    // seuil = cran × 5 °C
-    var france by remember { mutableStateOf(0) }
+    var france by remember(ville.cle) { mutableStateOf(0) }
+    val enFrance = estEnFrance(ville)
     var pas by remember { mutableStateOf(1) }
     var choisi by remember(pas, france) { mutableStateOf(-1) }
     var infos by remember { mutableStateOf(false) }
@@ -88,7 +89,7 @@ fun Froid(ville: Ville) {
     val ici = remember(r, cran) { GrandFroid.local(r.data, cran * 5) }
     val national = remember(pays, cran) { GrandFroid.national(pays.orEmpty(), cran * 5) }
 
-    Puces(listOf(R.string.g_ville, R.string.g_france), france) { france = it }
+    if (enFrance) Puces(listOf(R.string.g_ville, R.string.g_france), france) { france = it }
     Puces(listOf(R.string.c_annuel, R.string.c_5ans), if (pas == 1) 0 else 1) { pas = if (it == 0) 1 else 5 }
     val periodes = tranches(if (france == 0) ici else national, pas) { it.an }
     Carton(teinte = 2) {
@@ -103,7 +104,8 @@ fun Froid(ville: Ville) {
     fun filtre(l: List<AnneeFroid>) = if (selection == null) l else l.filter { it.an in selection }
     BlocFroid(ville.nom, filtre(ici), 3)
     Text(r.station?.let { lg.t(R.string.w_station, it) } ?: lg.t(R.string.w_era5), fontSize = 12.sp)
-    if (pays == null) CircularProgressIndicator()
+    if (!enFrance) FranceSeulement()
+    else if (pays == null) CircularProgressIndicator()
     else if (pays.isEmpty()) Text(lg.t(R.string.g_manque), fontSize = 13.sp)
     else {
         BlocFroid("France", filtre(national), 4)

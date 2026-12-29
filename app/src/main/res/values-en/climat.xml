@@ -193,4 +193,5 @@
     <string name="p_aucun">"No city in the list is close enough."</string>
     <string name="p_ressemble">"Around 2030-2049, the climate of %1$s would resemble that of %2$s today. Indicative comparison."</string>
     <string name="p_compare">"Summer: %1$s (analogue city: %2$s). Winter: %3$s (%4$s)."</string>
+    <string name="f_seulement">"National records and wildfires: data available for France only."</string>
 </resources>

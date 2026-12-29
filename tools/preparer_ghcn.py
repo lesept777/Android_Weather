@@ -45,7 +45,9 @@ def meilleure(groupe, sortie, annees):
         if len(complets) < 40 or max(obs).year < annees[-1]:
             continue
         with gzip.open(os.path.join(sortie, ident + ".csv.gz"), "wt") as f:
-            f.writelines(f"{d},{x},{m},{pluie.get(d, '')}\n" for d, (x, m) in sorted(obs.items()))
+            for d in sorted(obs.keys() | pluie.keys()):
+                x, m = obs.get(d, ("", ""))
+                f.write(f"{d},{x},{m},{pluie.get(d, '')}\n")
         return [ident, nom, lat, lon, PAYS[ident[:2]]], masques(obs, complets), complets
     return None
 

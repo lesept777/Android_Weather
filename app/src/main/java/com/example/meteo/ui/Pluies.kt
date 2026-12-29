@@ -115,7 +115,7 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
     // 5 lieux du pays les plus arrosés, sur la barre touchée ou toute la période
     if (!secheresse) {
         val g = groupes.getOrNull(choisi)?.ifEmpty { null } ?: liste
-        PluiesPays(g.first().annee, g.last().annee)
+        if (estEnFrance(ville)) PluiesPays(g.first().annee, g.last().annee) else FranceSeulement()
     }
     // la comparaison à la normale suit la barre touchée
     if (secheresse) PluieMensuelle(s.pluie, groupes.getOrNull(choisi)?.map { it.annee }?.ifEmpty { null })

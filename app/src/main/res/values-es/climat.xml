@@ -193,4 +193,5 @@
     <string name="p_aucun">"Ninguna ciudad de la lista se parece lo suficiente."</string>
     <string name="p_ressemble">"Hacia 2030-2049, el clima de %1$s se parecería al que tiene hoy %2$s. Comparación indicativa."</string>
     <string name="p_compare">"Verano: %1$s (ciudad análoga: %2$s). Invierno: %3$s (%4$s)."</string>
+    <string name="f_seulement">"Récords nacionales e incendios: datos disponibles solo para Francia."</string>
 </resources>

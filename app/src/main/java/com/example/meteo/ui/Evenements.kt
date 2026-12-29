@@ -43,9 +43,10 @@ private class Commune(val debut: Int, val fin: Int, val critere: String, val nom
 @Composable
 fun Evenements(ville: com.example.meteo.Ville) {
     var type by remember { mutableStateOf(0) }
+    val enFrance = estEnFrance(ville)
     Choix4(type) { type = it }
     when (type) {
-        0 -> Feux()
+        0 -> if (enFrance) Feux() else FranceSeulement()
         3 -> Froid(ville)
         else -> Pluies(ville, type == 1)
     }
@@ -147,6 +148,21 @@ private fun Feux() {
     }
     Text(lg.t(R.string.e_source), fontSize = 12.sp)
     if (infos) DialogueInfo(lg.t(R.string.e_info)) { infos = false }
+}
+
+@Composable
+internal fun estEnFrance(ville: com.example.meteo.Ville): Boolean {
+    val contexte = LocalContext.current
+    return remember(ville.cle) {
+        com.example.meteo.climate.France.contient(
+            contexte.assets.open("france.txt").bufferedReader().readLines(), ville.lat, ville.lon)
+    }
+}
+
+/** Remplace un bloc dont les données ne couvrent que la France. */
+@Composable
+internal fun FranceSeulement() {
+    Text(LocalLangue.current.t(R.string.f_seulement), fontSize = 13.sp)
 }
 
 /** Les quatre évènements sur une seule ligne, largeur selon la longueur du libellé. */
