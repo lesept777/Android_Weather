@@ -209,5 +209,8 @@
     <string name="a_nombre">"En moyenne %1$s période(s) par an"</string>
     <string name="a_jours">"En moyenne %1$s jours par an dans ces périodes"</string>
     <string name="a_records">"Les plus longues périodes"</string>
-    <string name="a_info">"Au-dessus des normales\n# Une période\nDes jours de suite dont la maximale dépasse la normale d’au moins l’écart choisi, pendant au moins la durée choisie.\n# La normale\nMoyenne 1991-2020 de la même date, à 7 jours près.\n# Les graphes\n• Plus longue période : en jours, par année.\n• Total des jours : tous les jours passés dans ces périodes.\n• Avec « 5 ans » : moyenne par an.\n# À savoir\n• Toutes les saisons comptent, hiver compris.\n• Une période est rattachée à l’année où elle commence.\n• L’historique a quelques jours de retard.\n# Sources des données\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
+    <string name="a_info">"Au-dessus des normales\n# Une période\nDes jours de suite dont la maximale dépasse la normale d’au moins l’écart choisi, pendant au moins la durée choisie.\n# La normale\nMoyenne 1991-2020 de la même date, à 7 jours près.\n# Le pays\nÉcart moyen des stations du pays (en France, pondéré par la population), depuis 1970. La moyenne lisse les extrêmes. Mise à jour chaque mois.\n# Les graphes\n• Plus longue période : en jours, par année.\n• Total des jours : tous les jours passés dans ces périodes.\n• Avec « 5 ans » : moyenne par an.\n# À savoir\n• Toutes les saisons comptent, hiver compris.\n• Une période est rattachée à l’année où elle commence.\n• L’historique a quelques jours de retard.\n# Sources des données\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
+    <string name="a_pays">"Pays"</string>
+    <string name="a_pays_manque">"Données du pays pas encore disponibles (« Données des stations » sur GitHub) ou pas de réseau."</string>
+    <string name="a_pics">"Les plus grands dépassements"</string>
 </resources>

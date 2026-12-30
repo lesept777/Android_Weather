@@ -17,6 +17,8 @@ import com.example.meteo.climate.Ecarts
 import com.example.meteo.climate.Periode
 import com.example.meteo.climate.tranches
 import java.time.LocalDate
+import java.io.File
+import com.example.meteo.climate.Stations
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -31,18 +33,27 @@ fun VueEcarts(ville: Ville) {
     val prefs = remember { contexte.getSharedPreferences("ecarts", 0) }
     var seuil by remember { mutableStateOf(prefs.getInt("seuil", 3)) }    // °C au-dessus de la normale
     var duree by remember { mutableStateOf(prefs.getInt("duree", 5)) }
+    var portee by remember(ville.cle) { mutableStateOf(0) }    // 0 ville, 1 pays
+    val enFrance = estEnFrance(ville)
     var mesure by remember { mutableStateOf(0) }
     var pas by remember { mutableStateOf(1) }
-    var choisi by remember(pas, ville.cle) { mutableStateOf(-1) }
+    var choisi by remember(pas, portee, ville.cle) { mutableStateOf(-1) }
     var infos by remember { mutableStateOf(false) }
     var essai by remember { mutableStateOf(0) }
     var erreur by remember { mutableStateOf(false) }
-    val anomalies by produceState<Map<LocalDate, Double>?>(null, ville.cle, essai) {
+    val anomalies by produceState<Map<LocalDate, Double>?>(null, ville.cle, portee, essai) {
         value = null
         erreur = false
         try {
-            val data = ClimatStore.quotidien(contexte, ville, false)
-            value = withContext(Dispatchers.Default) { Ecarts.anomalies(data.mapValues { it.value.tmax }) }
+            value = if (portee == 0) {
+                val data = ClimatStore.quotidien(contexte, ville, false)
+                withContext(Dispatchers.Default) { Ecarts.anomalies(data.mapValues { it.value.tmax }) }
+            } else withContext(Dispatchers.IO) {
+                val dossier = File(contexte.filesDir, "climat")
+                // hors de France, le pays est celui de la station la plus proche
+                val suffixe = if (enFrance) "" else "_" + Stations.proche(dossier, ville.lat, ville.lon)!!.libelle.substringBefore('|')
+                Stations.ecartsPays(dossier, suffixe)
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -55,6 +66,7 @@ fun VueEcarts(ville: Ville) {
         IconButton({ infos = true }) { Text("ⓘ", fontSize = 22.sp) }
     }
     if (infos) DialogueInfo(lg.t(R.string.a_info)) { infos = false }
+    Puces(listOf(R.string.g_ville, R.string.a_pays), portee) { portee = it }
     fun degres(v: Double, decimales: Int) =
         String.format(lg.locale, "+%.${decimales}f %s", if (un.imperial) v * 1.8 else v, if (un.imperial) "°F" else "°C")
     Curseur({ lg.t(R.string.a_seuil, degres(it.toDouble(), if (un.imperial) 1 else 0)) }, seuil, 1, 10, Color(0xFFE08A00)) {
@@ -68,7 +80,7 @@ fun VueEcarts(ville: Ville) {
     val a = anomalies
     if (a == null) {
         if (erreur) {
-            Text(lg.t(R.string.climat_erreur))
+            Text(lg.t(if (portee == 1) R.string.a_pays_manque else R.string.climat_erreur))
             Button({ essai++ }) { Text(lg.t(R.string.climat_reessayer)) }
         } else CircularProgressIndicator()
         return
@@ -112,10 +124,25 @@ fun VueEcarts(ville: Ville) {
             fun moyenne(v: Double) = String.format(lg.locale, "%.1f", v)
             Text(lg.t(R.string.a_nombre, moyenne(selection.sumOf { it.periodes.size }.toDouble() / selection.size)), fontSize = 14.sp)
             Text(lg.t(R.string.a_jours, moyenne(selection.sumOf { it.total }.toDouble() / selection.size)), fontSize = 14.sp)
-            val records = selection.flatMap { it.periodes }.sortedByDescending { it.jours }.take(3)
-            if (records.isNotEmpty()) Text(lg.t(R.string.a_records), fontWeight = FontWeight.Bold, fontSize = 14.sp)
-            records.forEach { p ->
-                Text("• ${p.jours} ${lg.t(R.string.p_jours)} · ${dates(p)} · ${degres(p.ecartMoyen, 1)}", fontSize = 13.sp)
+        }
+    }
+    if (pas == 5) {
+        val toutes = selection.flatMap { it.periodes }
+        if (toutes.isEmpty()) return
+        Carton(teinte = 4) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(lg.t(R.string.a_records), fontWeight = FontWeight.Bold)
+                toutes.sortedByDescending { it.jours }.take(5).forEachIndexed { i, p ->
+                    Text("${i + 1}. ${p.jours} ${lg.t(R.string.p_jours)} · ${dates(p)} · ${degres(p.ecartMoyen, 1)}", fontSize = 13.sp)
+                }
+            }
+        }
+        Carton(teinte = 5) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(lg.t(R.string.a_pics), fontWeight = FontWeight.Bold)
+                toutes.sortedByDescending { it.pic }.take(5).forEachIndexed { i, p ->
+                    Text("${i + 1}. ${degres(p.pic, 1)} · ${p.datePic.format(format)} · ${p.jours} ${lg.t(R.string.p_jours)}", fontSize = 13.sp)
+                }
             }
         }
     }

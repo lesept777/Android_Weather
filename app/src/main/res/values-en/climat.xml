@@ -209,5 +209,8 @@
     <string name="a_nombre">"On average %1$s spell(s) per year"</string>
     <string name="a_jours">"On average %1$s days per year in these spells"</string>
     <string name="a_records">"Longest spells"</string>
-    <string name="a_info">"Above normal\n# A spell\nConsecutive days whose high exceeds the normal by at least the chosen gap, for at least the chosen length.\n# The normal\n1991-2020 average for the same date, within 7 days.\n# Charts\n• Longest spell: in days, per year.\n• Total days: all days spent in these spells.\n• With “5 years”: yearly average.\n# Good to know\n• All seasons count, including winter.\n• A spell belongs to the year it starts in.\n• The archive lags by a few days.\n# Data sources\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
+    <string name="a_info">"Above normal\n# A spell\nConsecutive days whose high exceeds the normal by at least the chosen gap, for at least the chosen length.\n# The normal\n1991-2020 average for the same date, within 7 days.\n# The country\nAverage gap of the country’s stations (weighted by population in France), since 1970. Averaging smooths extremes. Updated monthly.\n# Charts\n• Longest spell: in days, per year.\n• Total days: all days spent in these spells.\n• With “5 years”: yearly average.\n# Good to know\n• All seasons count, including winter.\n• A spell belongs to the year it starts in.\n• The archive lags by a few days.\n# Data sources\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
+    <string name="a_pays">"Country"</string>
+    <string name="a_pays_manque">"Country data not available yet (run “Données des stations” on GitHub) or no network."</string>
+    <string name="a_pics">"Largest exceedances"</string>
 </resources>

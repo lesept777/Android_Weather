@@ -209,5 +209,8 @@
     <string name="a_nombre">"De media %1$s período(s) al año"</string>
     <string name="a_jours">"De media %1$s días al año en estos períodos"</string>
     <string name="a_records">"Períodos más largos"</string>
-    <string name="a_info">"Por encima de lo normal\n# Un período\nDías seguidos cuya máxima supera la normal al menos en la diferencia elegida, durante al menos la duración elegida.\n# La normal\nMedia 1991-2020 de la misma fecha, ± 7 días.\n# Los gráficos\n• Período más largo: en días, por año.\n• Total de días: todos los días en estos períodos.\n• Con «5 años»: media anual.\n# Conviene saber\n• Cuentan todas las estaciones, también el invierno.\n• Un período se asigna al año en que empieza.\n• El archivo va con unos días de retraso.\n# Fuentes de datos\n• ERA5-Land (Copernicus / ECMWF), vía Open-Meteo.com"</string>
+    <string name="a_info">"Por encima de lo normal\n# Un período\nDías seguidos cuya máxima supera la normal al menos en la diferencia elegida, durante al menos la duración elegida.\n# La normal\nMedia 1991-2020 de la misma fecha, ± 7 días.\n# El país\nDiferencia media de las estaciones del país (en Francia, ponderada por población), desde 1970. La media suaviza los extremos. Actualización mensual.\n# Los gráficos\n• Período más largo: en días, por año.\n• Total de días: todos los días en estos períodos.\n• Con «5 años»: media anual.\n# Conviene saber\n• Cuentan todas las estaciones, también el invierno.\n• Un período se asigna al año en que empieza.\n• El archivo va con unos días de retraso.\n# Fuentes de datos\n• ERA5-Land (Copernicus / ECMWF), vía Open-Meteo.com"</string>
+    <string name="a_pays">"País"</string>
+    <string name="a_pays_manque">"Datos del país aún no disponibles («Données des stations» en GitHub) o sin red."</string>
+    <string name="a_pics">"Mayores superaciones"</string>
 </resources>

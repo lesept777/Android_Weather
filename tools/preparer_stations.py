@@ -145,6 +145,42 @@ def ponderer(deps, lire=population):
     defaut = connus[len(connus) // 2] if connus else 1
     return {d: p or defaut for d, p in poids.items()}
 
+def anomalies(chemin):
+    """Écart quotidien de la maximale d'une station à sa normale 1991-2020 (même date ± 7 jours)."""
+    maxi = {}
+    with gzip.open(chemin, "rt") as f:
+        for ligne in f:
+            c = ligne.split(",")
+            if c[1]:
+                maxi[date.fromisoformat(c[0])] = float(c[1])
+    normales, ecarts = {}, {}
+    for d, v in maxi.items():
+        cle = (d.month, d.day)
+        if cle not in normales:
+            centre = d.replace(day=28) if cle == (2, 29) else d
+            valeurs = [maxi[j] for a in range(1991, 2021) for i in range(-7, 8)
+                       if (j := centre.replace(year=a) + timedelta(i)) in maxi]
+            normales[cle] = sum(valeurs) / len(valeurs) if len(valeurs) >= 300 else None
+        if normales[cle] is not None:
+            ecarts[d] = v - normales[cle]
+    return ecarts
+
+def ecrire_ecarts(sortie, suffixe, groupes, poids):
+    """Moyenne des stations de chaque groupe puis moyenne pondérée des groupes, jour par jour."""
+    somme, masse = {}, {}
+    for cle, idents in groupes.items():
+        jours = {}
+        for ident in idents:
+            for d, v in anomalies(os.path.join(sortie, ident + ".csv.gz")).items():
+                jours.setdefault(d, []).append(v)
+        for d, l in jours.items():
+            somme[d] = somme.get(d, 0) + poids[cle] * sum(l) / len(l)
+            masse[d] = masse.get(d, 0) + poids[cle]
+    total = sum(poids[c] for c in groupes)
+    with open(os.path.join(sortie, f"national_ecarts{suffixe}.csv"), "w", encoding="utf-8") as f:
+        # un jour n'est gardé que s'il couvre au moins 80 % du pays
+        f.writelines(f"{d},{somme[d] / masse[d]:.2f}\n" for d in sorted(somme) if masse[d] >= 0.8 * total)
+
 def main(sortie):
     os.makedirs(sortie, exist_ok=True)
     index, an, deps, extremes = [], date.today().year, {}, []
@@ -177,6 +213,10 @@ def main(sortie):
     with open(os.path.join(sortie, "index.csv"), "w", encoding="utf-8", newline="") as f:
         csv.writer(f, delimiter=";").writerows(index)
     poids = ponderer(deps)
+    groupes = {}
+    for ligne in index:
+        groupes.setdefault(ligne[0].split("_")[0], []).append(ligne[0])
+    ecrire_ecarts(sortie, "", groupes, poids)
     ecrire_national(sortie, "", deps, poids, annees)
     with open(os.path.join(sortie, "national_extremes.csv"), "w", encoding="utf-8") as f:
         f.writelines(f"{d};{n};{la};{lo};{poids[d]};{v}\n" for d, n, la, lo, v in extremes)

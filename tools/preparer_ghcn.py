@@ -3,7 +3,7 @@ import csv, gzip, io, math, os, sys, time, urllib.request
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
-from preparer_stations import complet, ecrire_national, masques
+from preparer_stations import complet, ecrire_national, masques, ecrire_ecarts
 
 BASE = "https://www.ncei.noaa.gov/pub/data/ghcn/daily/"
 # code GHCN (FIPS) -> code ISO
@@ -81,6 +81,10 @@ def main(sortie):
             for (_, _, lat, lon, _), jours, complets in stations:
                 cases2[math.floor(lat / 2), math.floor(lon / 2)].append((jours, complets))
             ecrire_national(sortie, f"_{pays}", cases2, {c: 1 for c in cases2}, annees)
+            zones = defaultdict(list)
+            for (ident, _, lat, lon, _), _, _ in stations:
+                zones[math.floor(lat / 2), math.floor(lon / 2)].append(ident)
+            ecrire_ecarts(sortie, f"_{pays}", zones, {c: 1 for c in zones})
         print(pays, len(stations), "stations")
     with open(os.path.join(sortie, "index_ghcn.csv"), "w", encoding="utf-8", newline="") as f:
         csv.writer(f, delimiter=";").writerows(r[0] for r in retenues)

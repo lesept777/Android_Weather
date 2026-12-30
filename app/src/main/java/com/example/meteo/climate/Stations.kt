@@ -47,6 +47,13 @@ object Stations {
             })
         }
 
+    /** Écarts quotidiens moyens d'un pays ("" pour la France). Hors du fil principal. */
+    fun ecartsPays(dossier: File, suffixe: String): Map<LocalDate, Double> =
+        fichier(dossier, "national_ecarts$suffixe.csv").readLines().associate {
+            val c = it.split(",")
+            LocalDate.parse(c[0]) to c[1].toDouble()
+        }
+
     private fun distance(a: Double, b: Double, c: Double, d: Double): Double {
         val x = Math.toRadians(d - b) * cos(Math.toRadians((a + c) / 2))
         val y = Math.toRadians(c - a)

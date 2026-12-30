@@ -3,7 +3,8 @@ package com.example.meteo.climate
 import java.time.LocalDate
 
 /** Jours consécutifs où la maximale dépasse la normale d'au moins le seuil choisi. */
-class Periode(val debut: LocalDate, val fin: LocalDate, val jours: Int, val ecartMoyen: Double)
+class Periode(val debut: LocalDate, val fin: LocalDate, val jours: Int, val ecartMoyen: Double,
+              val pic: Double, val datePic: LocalDate)
 
 class AnneeEcart(val an: Int, val periodes: List<Periode>) {
     val total get() = periodes.sumOf { it.jours }
@@ -30,8 +31,11 @@ object Ecarts {
         val liste = mutableListOf<Periode>()
         val serie = mutableListOf<LocalDate>()
         fun clore() {
-            if (serie.size >= duree) liste.add(Periode(serie.first(), serie.last(), serie.size,
-                serie.sumOf { anomalies.getValue(it) } / serie.size))
+            if (serie.size >= duree) {
+                val pic = serie.maxByOrNull { anomalies.getValue(it) }!!
+                liste.add(Periode(serie.first(), serie.last(), serie.size,
+                    serie.sumOf { anomalies.getValue(it) } / serie.size, anomalies.getValue(pic), pic))
+            }
             serie.clear()
         }
         for (d in anomalies.keys.sorted()) {
