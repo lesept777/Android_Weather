@@ -19,6 +19,19 @@ android {
         resourceConfigurations += listOf("fr", "en", "es")
     }
 
+    // Clé fixe (recréée par GitHub à partir d'un secret) : les mises à jour s'installent par-dessus
+    signingConfigs {
+        getByName("debug") {
+            val cle = rootProject.file("geomia.keystore")
+            if (cle.exists()) {
+                storeFile = cle
+                storePassword = "android"
+                keyAlias = "geomia"
+                keyPassword = "android"
+            }
+        }
+    }
+
     buildTypes {
         release {
             // R8 : supprime le code et les ressources inutilisés -> moins de classes à charger en mémoire

@@ -20,15 +20,15 @@ jobs:
         with:
           gradle-version: 8.7
 
-      - name: Créer la clé de debug si elle n'existe pas
+      - name: Clé de signature
+        env:
+          CLE: ${{ secrets.CLE_SIGNATURE }}
         run: |
-          mkdir -p ~/.android
-          if [ ! -f ~/.android/debug.keystore ]; then
-            keytool -genkey -v -keystore ~/.android/debug.keystore \
-              -storepass android -alias androiddebugkey -keypass android \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
+          if [ -z "$CLE" ]; then
+            echo "Secret CLE_SIGNATURE manquant : Settings > Secrets and variables > Actions"
+            exit 1
           fi
+          echo "$CLE" | base64 -d > geomia.keystore
 
       - name: Tester les calculs climatiques
         run: gradle testDebugUnitTest
