@@ -14,7 +14,7 @@ import com.example.meteo.R
 import com.example.meteo.Ville
 import com.example.meteo.climate.ClimatStore
 import com.example.meteo.climate.Ecarts
-import com.example.meteo.climate.Periode
+import com.example.meteo.climate.PeriodeDouce
 import com.example.meteo.climate.tranches
 import java.time.LocalDate
 import java.io.File
@@ -88,7 +88,7 @@ fun VueEcarts(ville: Ville) {
     val liste = remember(a, seuil, duree) { Ecarts.periodes(a, seuil.toDouble(), duree) }
     val annees = remember(a, liste) { Ecarts.parAnnee(a, liste) }
     val format = DateTimeFormatter.ofPattern("d MMM yyyy", lg.locale)
-    fun dates(p: Periode) = "${p.debut.format(format)} → ${p.fin.format(format)}"
+    fun dates(p: PeriodeDouce) = "${p.debut.format(format)} → ${p.fin.format(format)}"
 
     // période encore en cours à la dernière date de l'historique
     val derniere = a.keys.maxOfOrNull { it }
