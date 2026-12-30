@@ -88,10 +88,11 @@ fun ClimatScreen(ville: Ville, reglages: Reglages, fuseau: String) {
         // laisse voir le fond
         androidx.compose.foundation.layout.Spacer(Modifier.height(36.dp))
         Onglets(vue) { vue = it }
-        if (vue == 0) Puces(listOf(R.string.c_jours, R.string.c_annee), periode) { periode = it }
+        if (vue == 0) Puces(listOf(R.string.c_jours, R.string.c_annee, R.string.a_onglet), periode) { periode = it }
         val b = etat.bilan.takeIf { etat.cle == ville.cle }
         if (vue == 3) VueProjections(ville, reglages)
         else if (vue == 2) Evenements(ville)
+        else if (vue == 0 && periode == 2) VueEcarts(ville)
         else if (b != null && vue == 1) CarteCanicules(b.canicules, reglages, b.station, ville)
         else if (b != null) Resultats(b, periode == 1, reglages)
         else if (etat.erreur) {
