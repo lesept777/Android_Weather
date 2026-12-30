@@ -1,0 +1,122 @@
+package com.example.meteo.ui
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.meteo.R
+import com.example.meteo.Ville
+import com.example.meteo.climate.ClimatStore
+import com.example.meteo.climate.Ecarts
+import com.example.meteo.climate.Periode
+import com.example.meteo.climate.tranches
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** Périodes durablement au-dessus des normales de saison. */
+@Composable
+fun VueEcarts(ville: Ville) {
+    val lg = LocalLangue.current
+    val un = LocalUnites.current
+    val contexte = LocalContext.current
+    val prefs = remember { contexte.getSharedPreferences("ecarts", 0) }
+    var seuil by remember { mutableStateOf(prefs.getInt("seuil", 3)) }    // °C au-dessus de la normale
+    var duree by remember { mutableStateOf(prefs.getInt("duree", 5)) }
+    var mesure by remember { mutableStateOf(0) }
+    var pas by remember { mutableStateOf(1) }
+    var choisi by remember(pas, ville.cle) { mutableStateOf(-1) }
+    var infos by remember { mutableStateOf(false) }
+    var essai by remember { mutableStateOf(0) }
+    var erreur by remember { mutableStateOf(false) }
+    val anomalies by produceState<Map<LocalDate, Double>?>(null, ville.cle, essai) {
+        value = null
+        erreur = false
+        try {
+            val data = ClimatStore.quotidien(contexte, ville, false)
+            value = withContext(Dispatchers.Default) { Ecarts.anomalies(data.mapValues { it.value.tmax }) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            erreur = true
+        }
+    }
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(lg.t(R.string.a_titre), Modifier.weight(1f), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        IconButton({ infos = true }) { Text("ⓘ", fontSize = 22.sp) }
+    }
+    if (infos) DialogueInfo(lg.t(R.string.a_info)) { infos = false }
+    fun degres(v: Double, decimales: Int) =
+        String.format(lg.locale, "+%.${decimales}f %s", if (un.imperial) v * 1.8 else v, if (un.imperial) "°F" else "°C")
+    Curseur({ lg.t(R.string.a_seuil, degres(it.toDouble(), if (un.imperial) 1 else 0)) }, seuil, 1, 10, Color(0xFFE08A00)) {
+        seuil = it
+        prefs.edit().putInt("seuil", it).apply()
+    }
+    Curseur({ lg.t(R.string.a_duree, it) }, duree, 2, 15, Color(0xFFE08A00)) {
+        duree = it
+        prefs.edit().putInt("duree", it).apply()
+    }
+    val a = anomalies
+    if (a == null) {
+        if (erreur) {
+            Text(lg.t(R.string.climat_erreur))
+            Button({ essai++ }) { Text(lg.t(R.string.climat_reessayer)) }
+        } else CircularProgressIndicator()
+        return
+    }
+    val liste = remember(a, seuil, duree) { Ecarts.periodes(a, seuil.toDouble(), duree) }
+    val annees = remember(a, liste) { Ecarts.parAnnee(a, liste) }
+    val format = DateTimeFormatter.ofPattern("d MMM yyyy", lg.locale)
+    fun dates(p: Periode) = "${p.debut.format(format)} → ${p.fin.format(format)}"
+
+    // période encore en cours à la dernière date de l'historique
+    val derniere = a.keys.maxOfOrNull { it }
+    liste.lastOrNull()?.takeIf { it.fin == derniere }?.let { p ->
+        Carton(teinte = 1) {
+            Column(Modifier.padding(12.dp)) {
+                Text(lg.t(R.string.a_en_cours, p.jours), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text("${dates(p)} · ${degres(p.ecartMoyen, 1)}", fontSize = 13.sp)
+            }
+        }
+    }
+
+    Puces(listOf(R.string.a_longue, R.string.a_total), mesure) { mesure = it }
+    Puces(listOf(R.string.c_annuel, R.string.c_5ans), if (pas == 1) 0 else 1) { pas = if (it == 0) 1 else 5 }
+    val groupes = tranches(annees, pas) { it.an }
+    Carton(teinte = 2) {
+        Column(Modifier.padding(12.dp)) {
+            Histogramme(groupes.map { it.debut to it.fin },
+                groupes.map { g ->
+                    if (g.elements.isEmpty()) 0.0
+                    else g.elements.sumOf { if (mesure == 0) it.plusLongue else it.total }.toDouble() / g.elements.size
+                }, choisi) { choisi = it }
+            Incomplet(groupes)
+        }
+    }
+    val selection = groupes.getOrNull(choisi)?.elements?.ifEmpty { null } ?: annees
+    if (selection.isEmpty()) return
+    val debut = selection.first().an
+    val fin = selection.last().an
+    Carton(teinte = 3) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(if (debut == fin) "$debut" else "$debut-$fin", fontWeight = FontWeight.Bold)
+            fun moyenne(v: Double) = String.format(lg.locale, "%.1f", v)
+            Text(lg.t(R.string.a_nombre, moyenne(selection.sumOf { it.periodes.size }.toDouble() / selection.size)), fontSize = 14.sp)
+            Text(lg.t(R.string.a_jours, moyenne(selection.sumOf { it.total }.toDouble() / selection.size)), fontSize = 14.sp)
+            val records = selection.flatMap { it.periodes }.sortedByDescending { it.jours }.take(3)
+            if (records.isNotEmpty()) Text(lg.t(R.string.a_records), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            records.forEach { p ->
+                Text("• ${p.jours} ${lg.t(R.string.p_jours)} · ${dates(p)} · ${degres(p.ecartMoyen, 1)}", fontSize = 13.sp)
+            }
+        }
+    }
+}
