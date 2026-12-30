@@ -81,7 +81,7 @@
     <string name="e_foret">"Forêt"</string>
     <string name="e_surface">"Total"</string>
     <string name="e_source">"Source : BDIFF, Licence Ouverte. 2006-2025."</string>
-    <string name="e_info">"Incendies\n# Ce qui est compté\nTous les départs de feu, même minuscules : 74 % ont brûlé moins d’1 ha.\n# Surfaces\n1 % des incendies représente 71 % de la surface brûlée.\n# Case « forêt uniquement »\n• Cochée : feux ayant touché la forêt, surface de forêt.\n• Décochée : tous les feux, toute la surface.\n# Communes\nLes 5 plus grandes surfaces cumulées, avec la date du plus grand feu.\n# Prudence\nUne évolution n’est pas due au seul climat : activités, prévention et recensement comptent aussi.\n# Sources des données\n• BDIFF (Licence Ouverte), 2006-2025"</string>
+    <string name="e_info" formatted="false">"Incendies\n# Ce qui est compté\nTous les départs de feu, même minuscules : 74 % ont brûlé moins d’1 ha.\n# Surfaces\n1 % des incendies représente 71 % de la surface brûlée.\n# Case « forêt uniquement »\n• Cochée : feux ayant touché la forêt, surface de forêt.\n• Décochée : tous les feux, toute la surface.\n# Communes\nLes 5 plus grandes surfaces cumulées, avec la date du plus grand feu.\n# Prudence\nUne évolution n’est pas due au seul climat : activités, prévention et recensement comptent aussi.\n# Sources des données\n• BDIFF (Licence Ouverte), 2006-2025"</string>
     <string name="c_toucher">"Touche une colonne du graphe pour voir le détail de la période."</string>
     <string name="l_distance">"Distance"</string>
     <string name="c_deux">"Les deux seuils"</string>

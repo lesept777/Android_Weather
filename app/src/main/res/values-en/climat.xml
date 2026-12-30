@@ -81,7 +81,7 @@
     <string name="e_foret">"Forest"</string>
     <string name="e_surface">"Total"</string>
     <string name="e_source">"Source: BDIFF, Open Licence. 2006-2025."</string>
-    <string name="e_info">"Wildfires\n# What is counted\nEvery fire, however small: 74% burned less than 1 ha.\n# Areas\n1% of fires account for 71% of the burned area.\n# “Forest only” box\n• Ticked: fires reaching forest, forest area.\n• Unticked: all fires, whole area.\n# Municipalities\nThe 5 largest cumulated areas, dated by their largest fire.\n# Caution\nA change is not due to climate alone: activity, prevention and reporting matter too.\n# Data sources\n• BDIFF (Licence Ouverte), 2006-2025"</string>
+    <string name="e_info" formatted="false">"Wildfires\n# What is counted\nEvery fire, however small: 74% burned less than 1 ha.\n# Areas\n1% of fires account for 71% of the burned area.\n# “Forest only” box\n• Ticked: fires reaching forest, forest area.\n• Unticked: all fires, whole area.\n# Municipalities\nThe 5 largest cumulated areas, dated by their largest fire.\n# Caution\nA change is not due to climate alone: activity, prevention and reporting matter too.\n# Data sources\n• BDIFF (Licence Ouverte), 2006-2025"</string>
     <string name="c_toucher">"Tap a bar of the chart to see that period."</string>
     <string name="l_distance">"Distance"</string>
     <string name="c_deux">"Both thresholds"</string>

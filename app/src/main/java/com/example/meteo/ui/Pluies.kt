@@ -127,6 +127,7 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
 
 @Composable
 private fun BlocEau(selection: List<AnneeEau>, secheresse: Boolean, moyenne: Boolean) {
+    val un = LocalUnites.current
     val lg = LocalLangue.current
     val format = DateTimeFormatter.ofPattern("d MMM yyyy", lg.locale)
     fun nombre(v: Double) = String.format(lg.locale, "%,.0f", v)

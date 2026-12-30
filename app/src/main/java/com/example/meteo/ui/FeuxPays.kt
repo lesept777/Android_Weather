@@ -14,6 +14,7 @@ import com.example.meteo.R
 import com.example.meteo.Ville
 import com.example.meteo.climate.Brulis
 import com.example.meteo.climate.SurfacesBrulees
+import com.example.meteo.climate.tranches
 import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.CancellationException

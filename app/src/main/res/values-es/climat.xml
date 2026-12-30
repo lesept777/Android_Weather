@@ -81,7 +81,7 @@
     <string name="e_foret">"Bosque"</string>
     <string name="e_surface">"Total"</string>
     <string name="e_source">"Fuente: BDIFF, Licencia Abierta. 2006-2025."</string>
-    <string name="e_info">"Incendios\n# Qué se cuenta\nTodos los fuegos, incluso mínimos: el 74 % quemó menos de 1 ha.\n# Superficies\nEl 1 % de los incendios supone el 71 % de la superficie quemada.\n# Casilla «solo bosque»\n• Marcada: fuegos que afectan al bosque, superficie forestal.\n• Sin marcar: todos los fuegos, toda la superficie.\n# Municipios\nLas 5 mayores superficies acumuladas, con la fecha del mayor incendio.\n# Prudencia\nUn cambio no se debe solo al clima: cuentan la actividad, la prevención y el registro.\n# Fuentes de datos\n• BDIFF (Licence Ouverte), 2006-2025"</string>
+    <string name="e_info" formatted="false">"Incendios\n# Qué se cuenta\nTodos los fuegos, incluso mínimos: el 74 % quemó menos de 1 ha.\n# Superficies\nEl 1 % de los incendios supone el 71 % de la superficie quemada.\n# Casilla «solo bosque»\n• Marcada: fuegos que afectan al bosque, superficie forestal.\n• Sin marcar: todos los fuegos, toda la superficie.\n# Municipios\nLas 5 mayores superficies acumuladas, con la fecha del mayor incendio.\n# Prudencia\nUn cambio no se debe solo al clima: cuentan la actividad, la prevención y el registro.\n# Fuentes de datos\n• BDIFF (Licence Ouverte), 2006-2025"</string>
     <string name="c_toucher">"Toca una barra del gráfico para ver ese periodo."</string>
     <string name="l_distance">"Distancia"</string>
     <string name="c_deux">"Ambos umbrales"</string>
