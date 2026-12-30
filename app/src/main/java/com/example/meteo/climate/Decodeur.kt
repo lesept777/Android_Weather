@@ -51,7 +51,8 @@ object Decodeur {
         }
         val passe = autour(era, jour, 1950 until jour.year)
         if (passe.isEmpty()) return null
-        return Analyse(maxi, normale, serie,
+        // affichage : la prévision telle quelle, et la normale ramenée à son échelle (même écart)
+        return Analyse(maxi + biais, normale + biais, serie,
             passe.count { it < maxi } * 100 / passe.size, passe.count { it > maxi } * 100 / passe.size, suite)
     }
 }

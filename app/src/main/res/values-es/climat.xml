@@ -25,8 +25,8 @@
     <string name="c_normale">"Media 1991-2020"</string>
     <string name="c_comparaison">"Comparación"</string>
     <string name="c_dix">"vs 10 años anteriores"</string>
-    <string name="c_incertitude">"Incertidumbre"</string>
-    <string name="c_confiance">"de la tendencia, 95 %"</string>
+    <string name="c_incertitude">"Incertidumbre de la tendencia"</string>
+    <string name="c_confiance">"por década, 95 %"</string>
     <string name="c_tendance">"Tendencia climática"</string>
     <string name="c_moyennes">Medias</string>
     <string name="c_canicules">"Olas de calor"</string>
@@ -78,8 +78,8 @@
     <string name="e_evenements">"Eventos"</string>
     <string name="e_incendies">"Incendios · Francia"</string>
     <string name="e_nombre">"Número"</string>
-    <string name="e_foret">"Bosque (ha)"</string>
-    <string name="e_surface">"Total (ha)"</string>
+    <string name="e_foret">"Bosque"</string>
+    <string name="e_surface">"Total"</string>
     <string name="e_source">"Fuente: BDIFF, Licencia Abierta. 2006-2025."</string>
     <string name="e_info">"Incendios\n# Qué se cuenta\nTodos los fuegos, incluso mínimos: el 74 % quemó menos de 1 ha.\n# Superficies\nEl 1 % de los incendios supone el 71 % de la superficie quemada.\n# Casilla «solo bosque»\n• Marcada: fuegos que afectan al bosque, superficie forestal.\n• Sin marcar: todos los fuegos, toda la superficie.\n# Municipios\nLas 5 mayores superficies acumuladas, con la fecha del mayor incendio.\n# Prudencia\nUn cambio no se debe solo al clima: cuentan la actividad, la prevención y el registro.\n# Fuentes de datos\n• BDIFF (Licence Ouverte), 2006-2025"</string>
     <string name="c_toucher">"Toca una barra del gráfico para ver ese periodo."</string>
@@ -98,7 +98,7 @@
     <string name="w_20">"≥ 20 mm"</string>
     <string name="w_50">"≥ 50 mm"</string>
     <string name="w_jours">"Días de lluvia fuerte"</string>
-    <string name="w_mm">"Agua caída (mm)"</string>
+    <string name="w_mm">"Agua caída"</string>
     <string name="w_secs">"Días secos"</string>
     <string name="w_en_secheresse">"Días de sequía"</string>
     <string name="w_cumul">"Total"</string>
@@ -109,8 +109,8 @@
     <string name="w_era5">"Estimación ERA5-Land: las lluvias intensas suelen subestimarse."</string>
     <string name="w_info_pluie">"Lluvias fuertes\n# Día contado\nLa lluvia del día alcanza el umbral (1 mm = 1 litro por m²).\n# Medidas\n• Días: número de días sobre el umbral.\n• Agua: lluvia recibida esos días.\n• Récord: el año con más, o el día más lluvioso.\n# Francia\nLas 5 estaciones con el mayor récord en un día.\n# Prudencia\nLluvia fuerte no implica inundación, y una tormenta local puede no registrarse.\n# Fuentes de datos\n• Météo-France (Licence Ouverte 2.0)\n• GHCN-Daily (NOAA)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
     <string name="w_info_sec">"Sequía\n# Definiciones\n• Día seco: lluvia igual o inferior al umbral.\n• En sequía: al menos el número elegido de días secos seguidos (de 5 a 15).\n• Récord: la racha seca más larga.\n# Lluvia por mes\n• Barras: el año o periodo tocado.\n• Curva: media 1991-2010, para comparar con un periodo anterior.\n# Límite\nSolo se mide la falta de lluvia, no suelos, acuíferos ni restricciones.\n# Fuentes de datos\n• Météo-France (Licence Ouverte 2.0)\n• GHCN-Daily (NOAA)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
-    <string name="w_seuil_fort">"Lluvia fuerte: al menos %1$d mm"</string>
-    <string name="w_seuil_sec">"Día seco: %1$s mm de lluvia como máximo"</string>
+    <string name="w_seuil_fort">"Lluvia fuerte: al menos %1$s"</string>
+    <string name="w_seuil_sec">"Día seco: como máximo %1$s de lluvia"</string>
     <string name="w_mensuel">"Lluvia mensual"</string>
     <string name="w_normale">"Normal 1991-2010"</string>
     <string name="w_ecart">"Total de %1$d meses (año / normal)"</string>
@@ -120,7 +120,7 @@
     <string name="e_carte">"Punto en el centro del municipio, mayor según la superficie. Ultramar: solo en la lista."</string>
     <string name="g_froid">"Frío intenso"</string>
     <string name="g_titre">"Días de mucho frío"</string>
-    <string name="g_seuil">"Umbral: %1$d °C o menos"</string>
+    <string name="g_seuil">"Umbral: %1$s o menos"</string>
     <string name="g_ville">"Ciudad"</string>
     <string name="g_an">"Días por año de media"</string>
     <string name="g_total">"Total de días"</string>
@@ -139,13 +139,13 @@
     <string name="d_tres_chaud">"Mucho más cálido de lo normal"</string>
     <string name="d_froid">"Más fresco de lo normal"</string>
     <string name="d_tres_froid">"Mucho más frío de lo normal"</string>
-    <string name="d_phrase">"Máxima de hoy: %1$s, frente a una normal de %2$s (1991-2020)."</string>
+    <string name="d_phrase">"Máxima de hoy: %1$s, frente a una normal estacional ajustada de %2$s (1991-2020)."</string>
     <string name="d_serie_chaud">"%1$d días seguidos por encima de lo normal."</string>
     <string name="d_serie_froid">"%1$d días seguidos por debajo de lo normal."</string>
     <string name="d_rang_chaud">"Más cálido que el %1$d %% de los días de esta época desde 1950."</string>
     <string name="d_rang_froid">"Más frío que el %1$d %% de los días de esta época desde 1950."</string>
     <string name="d_courant">"Una temperatura habitual para la estación."</string>
-    <string name="d_info">"# Qué muestra la tarjeta\nCompara la máxima de hoy con lo habitual en esta fecha en su ciudad.\n# Los colores\nAzul: más fresco. Naranja: más cálido. Rojo: mucho más cálido. Una diferencia menor de 2 °C es normal; a partir de 5 °C, muy marcada.\n# El cálculo\n• Normal: media de las máximas de 1991 a 2020, misma fecha ± 7 días.\n• Racha: días seguidos del mismo lado de la normal.\n• Posición: parte de los días de esta época, desde 1950, menos cálidos (o menos fríos).\n# Por qué la máxima puede diferir\nLa previsión y los archivos no miden exactamente igual. La máxima se ajusta con la diferencia media de los últimos 3 meses para comparar lo comparable.\n# ¿Y la inteligencia artificial?\nEl teléfono no usa IA. La aplicación calcula la tarjeta y las respuestas 💬 son textos escritos de antemano, elegidos según el tiempo del día. No hay servidor y no se envía nada para generarlas.\n# Fuentes de datos\n• Open-Meteo.com\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
+    <string name="d_info">"# Qué muestra la tarjeta\nCompara la máxima de hoy con lo habitual en esta fecha en su ciudad.\n# Los colores\nAzul: más fresco. Naranja: más cálido. Rojo: mucho más cálido. Una diferencia menor de 2 °C es normal; a partir de 5 °C, muy marcada.\n# El cálculo\n• Normal: media de las máximas de 1991 a 2020, misma fecha ± 7 días.\n• Racha: días seguidos del mismo lado de la normal.\n• Posición: parte de los días de esta época, desde 1950, menos cálidos (o menos fríos).\n# La normal mostrada\nLa máxima es la previsión, como arriba en la pantalla.\nLa previsión y el archivo ERA5-Land no miden igual. Se suma a la normal su diferencia media de los últimos 3 meses, por lo que puede diferir de la oficial.\n# ¿Y la inteligencia artificial?\nEl teléfono no usa IA. La aplicación calcula la tarjeta y las respuestas 💬 son textos escritos de antemano, elegidos según el tiempo del día. No hay servidor y no se envía nada para generarlas.\n# Fuentes de datos\n• Open-Meteo.com\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
     <string name="d_q1">"¿Qué tiene de particular hoy?"</string>
     <string name="d_q2">"¿Cómo me visto?"</string>
     <string name="d_q3">"¿Buen día para salir?"</string>
@@ -175,7 +175,7 @@
     <string name="p_partiel">"Resultado parcial: %1$d de 4 modelos."</string>
     <string name="p_ete">"Máximas de verano"</string>
     <string name="p_hiver">"Mínimas de invierno"</string>
-    <string name="p_chauds">"Días de más de 30 °C al año"</string>
+    <string name="p_chauds">"Días de más de %1$s al año"</string>
     <string name="p_gel">"Días de helada al año"</string>
     <string name="p_pluie">"Lluvia anual"</string>
     <string name="p_pluie_ete">"Lluvia de verano"</string>
@@ -185,7 +185,7 @@
     <string name="p_info">"Proyecciones\n# Qué se compara\n2030-2049 frente a 1995-2014, en su ciudad.\n# Cómo leer\n• Cifra grande: cambio medio de los 4 modelos.\n• No es una previsión para un año concreto.\n# Análogo climático\nCiudad de una lista cuyos veranos, inviernos y lluvia anual actuales más se acercan a los valores proyectados. Sus valores son aproximados.\n# Los 4 puntos bajo cada cifra\n• Cada punto es el cambio calculado por uno de los 4 modelos.\n• La barra vertical marca «sin cambio».\n• A la derecha: aumento. A la izquierda: descenso.\n• Puntos juntos: los modelos coinciden. Separados: mucha incertidumbre.\n• La escala cambia de un bloque a otro: compare cifras, no posiciones.\n# Escenario\nEmisiones altas, cercanas al RCP8.5. Hasta 2050 los escenarios aún difieren poco.\n# Límites\n4 modelos no cubren toda la incertidumbre. El calor local puede subestimarse.\n# Fuentes de datos\n• CMIP6 HighResMIP (MRI, EC-Earth, MPI, CMCC), CC BY 4.0\n• Open-Meteo.com, ajustado con ERA5-Land"</string>
     <string name="g_top_froid">"Los 5 lugares más fríos"</string>
     <string name="p_synthese">"En resumen"</string>
-    <string name="p_s_ete">"Hacia 2030-2049, en %1$s, las máximas de verano cambiarían %2$s, con %3$s días de más de 30 °C al año."</string>
+    <string name="p_s_ete">"Hacia 2030-2049, en %1$s, las máximas de verano cambiarían %2$s, con %3$s días de más de %4$s al año."</string>
     <string name="p_s_hiver">"En invierno, las mínimas cambiarían %1$s y los días de helada %2$s al año."</string>
     <string name="p_s_pluie">"La lluvia de verano cambiaría alrededor de un %1$s %%."</string>
     <string name="p_s_pluie_incertaine">"Para la lluvia de verano, los modelos no muestran una tendencia clara."</string>
@@ -193,5 +193,10 @@
     <string name="p_aucun">"Ninguna ciudad de la lista se parece lo suficiente."</string>
     <string name="p_ressemble">"Hacia 2030-2049, el clima de %1$s se parecería al que tiene hoy %2$s. Comparación indicativa."</string>
     <string name="p_compare">"Verano: %1$s (ciudad análoga: %2$s). Invierno: %3$s (%4$s)."</string>
-    <string name="f_seulement">"Récords nacionales e incendios: datos disponibles solo para Francia."</string>
+    <string name="f_seulement">"Récords nacionales: datos disponibles solo para Francia."</string>
+    <string name="b_titre">"Superficie quemada por año"</string>
+    <string name="b_erreur">"Sin datos para este país o sin red."</string>
+    <string name="b_moyenne">"Media: %1$s al año"</string>
+    <string name="b_record">"Año récord: %1$d, con %2$s"</string>
+    <string name="b_info">"Superficie quemada\n# Qué se cuenta\nLas superficies vistas como quemadas por satélite, en todo el país.\n• Incendios forestales, pero también quemas agrícolas.\n• Los fuegos pequeños a menudo no se detectan.\n# Prudencia\nNo es comparable con la base francesa, que registra cada incendio.\n# Lectura\nCon «5 años», cada barra es una media anual.\n# Fuentes de datos\n• GWIS (Comisión Europea, JRC), satélite MODIS de la NASA, 2002-2025, CC BY 4.0\n• Archivo: github.com/datasets/burned-area-by-country"</string>
 </resources>

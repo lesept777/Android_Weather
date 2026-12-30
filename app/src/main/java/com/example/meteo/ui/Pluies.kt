@@ -28,6 +28,7 @@ private class Source(val station: String?, val pluie: Map<LocalDate, Double>)
 /** Fortes pluies ou sécheresse de la ville : station proche, sinon ERA5-Land. */
 @Composable
 fun Pluies(ville: Ville, secheresse: Boolean) {
+    val un = LocalUnites.current
     val lg = LocalLangue.current
     val contexte = LocalContext.current
     var essai by remember { mutableStateOf(0) }
@@ -78,10 +79,10 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
         IconButton({ infos = true }) { Text("ⓘ", fontSize = 22.sp) }
     }
     val bleu = Color(0xFF3C9BD6)
-    if (secheresse) Curseur({ lg.t(R.string.w_seuil_sec, String.format(lg.locale, "%.1f", it / 2.0)) }, sec, 0, 6, bleu) {
+    if (secheresse) Curseur({ lg.t(R.string.w_seuil_sec, un.pluieTxt(it / 2.0, lg.locale, 1)) }, sec, 0, 6, bleu) {
         sec = it
         prefs.edit().putInt("secDemi", it).apply()
-    } else Curseur({ lg.t(R.string.w_seuil_fort, it * 5) }, seuil / 5, 2, 20, bleu) {    // pas de 5 mm
+    } else Curseur({ lg.t(R.string.w_seuil_fort, un.pluieTxt(it * 5.0, lg.locale)) }, seuil / 5, 2, 20, bleu) {    // pas de 5 mm
         seuil = it * 5
         prefs.edit().putInt("fort", it * 5).apply()
     }
@@ -105,7 +106,8 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
     val valeurs = groupes.map { g -> if (record) g.maxOfOrNull { valeur(it) } ?: 0.0 else g.sumOf { valeur(it) } / (if (mode == 1) g.size.coerceAtLeast(1) else 1) }
     Carton(teinte = 2) {
         Column(Modifier.padding(12.dp)) {
-            Histogramme(periodes.map { it.debut to it.fin }, valeurs, choisi) { choisi = it }
+            Histogramme(periodes.map { it.debut to it.fin },
+                if (!secheresse && mesure == 1) valeurs.map { un.pluie(it) } else valeurs, choisi) { choisi = it }
             Incomplet(periodes)
         }
     }
@@ -146,9 +148,9 @@ private fun BlocEau(selection: List<AnneeEau>, secheresse: Boolean, moyenne: Boo
                 }
             } else {
                 LigneEau(lg.t(R.string.w_jours), quantite(selection.sumOf { it.joursForts }.toDouble()))
-                LigneEau(lg.t(R.string.w_mm), quantite(selection.sumOf { it.mmForts }) + " mm")
+                LigneEau(lg.t(R.string.w_mm), quantite(un.pluie(selection.sumOf { it.mmForts })) + " " + un.unitePluie)
                 val a = selection.maxByOrNull { it.maxJour }!!
-                LigneEau(lg.t(R.string.w_max), nombre(a.maxJour) + " mm")
+                LigneEau(lg.t(R.string.w_max), un.pluieTxt(a.maxJour, lg.locale))
                 a.dateMax?.let { Text(it.format(format), fontSize = 12.sp) }
             }
         }

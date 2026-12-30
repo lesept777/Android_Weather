@@ -95,6 +95,7 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(
                     LocalPackIcones provides etat.reglages.icones,
                     LocalLangue provides etat.reglages.langue,
+                    com.example.meteo.ui.LocalUnites provides com.example.meteo.ui.Unites(etat.reglages.uTemp == com.example.meteo.data.UniteTemp.F),
                     LocalTextStyle provides LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                     com.example.meteo.ui.LocalStyleBlocs provides when {
                         sombre -> 0

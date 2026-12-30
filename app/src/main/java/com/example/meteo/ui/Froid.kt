@@ -39,6 +39,7 @@ private fun extremes(): List<StationExtreme>? {
 
 @Composable
 fun Froid(ville: Ville) {
+    val un = LocalUnites.current
     val lg = LocalLangue.current
     val contexte = LocalContext.current
     var essai by remember { mutableStateOf(0) }
@@ -74,7 +75,7 @@ fun Froid(ville: Ville) {
         IconButton({ infos = true }) { Text("ⓘ", fontSize = 22.sp) }
     }
     if (infos) DialogueInfo(lg.t(R.string.g_info)) { infos = false }
-    Curseur({ lg.t(R.string.g_seuil, it * 5) }, cran, -6, 0, BleuFroid) {
+    Curseur({ lg.t(R.string.g_seuil, un.temp(it * 5.0, lg.locale, 0)) }, cran, -6, 0, BleuFroid) {
         cran = it
         prefs.edit().putInt("cran", it).apply()
     }
@@ -116,6 +117,7 @@ fun Froid(ville: Ville) {
 
 @Composable
 private fun BlocFroid(titre: String, l: List<AnneeFroid>, teinte: Int) {
+    val un = LocalUnites.current
     val lg = LocalLangue.current
     if (l.isEmpty()) return
     val format = DateTimeFormatter.ofPattern("d MMM yyyy", lg.locale)
@@ -134,7 +136,7 @@ private fun BlocFroid(titre: String, l: List<AnneeFroid>, teinte: Int) {
             Text("$titre · " + if (debut == fin) "$debut" else "$debut-$fin", fontWeight = FontWeight.Bold)
             ligne(R.string.g_an, String.format(lg.locale, "%.1f", l.sumOf { it.jours } / l.size))
             val m = l.minByOrNull { it.tmin }!!
-            ligne(R.string.g_min, String.format(lg.locale, "%.1f °C", m.tmin),
+            ligne(R.string.g_min, un.temp(m.tmin, lg.locale),
                 listOfNotNull(m.date?.format(format), m.lieu).joinToString(" · "))
             if (l.first().lieu == null) {
                 ligne(R.string.g_total, String.format(lg.locale, "%.0f", l.sumOf { it.jours }))
@@ -149,6 +151,7 @@ private fun BlocFroid(titre: String, l: List<AnneeFroid>, teinte: Int) {
 /** Les 5 stations ayant relevé les températures les plus basses sur la période. */
 @Composable
 private fun FroidPays(pays: List<StationExtreme>, ans: List<Int>?) {
+    val un = LocalUnites.current
     val lg = LocalLangue.current
     val format = DateTimeFormatter.ofPattern("d MMM yyyy", lg.locale)
     val premiers = pays.mapNotNull { s ->
@@ -160,7 +163,7 @@ private fun FroidPays(pays: List<StationExtreme>, ans: List<Int>?) {
             premiers.forEachIndexed { i, (s, a) ->
                 Row(Modifier.fillMaxWidth()) {
                     Text("${i + 1}. ${s.nom} (${s.dep}) · ${a.dateMin?.format(format)}", Modifier.weight(1f), fontSize = 14.sp)
-                    Text(String.format(lg.locale, "%.1f °C", a.tmin), color = BleuFroid, fontWeight = FontWeight.Bold)
+                    Text(un.temp(a.tmin!!, lg.locale), color = BleuFroid, fontWeight = FontWeight.Bold)
                 }
             }
             CarteFrance(premiers.mapIndexed { i, (s, _) -> Repere(i + 1, s.lon, s.lat, 1.0) }, flocon = true)
@@ -171,6 +174,7 @@ private fun FroidPays(pays: List<StationExtreme>, ans: List<Int>?) {
 /** Record de pluie en un jour : les 5 stations les plus touchées sur la période. */
 @Composable
 fun PluiesPays(debut: Int, fin: Int) {
+    val un = LocalUnites.current
     val lg = LocalLangue.current
     val pays = extremes() ?: return
     if (pays.isEmpty()) {
@@ -187,7 +191,7 @@ fun PluiesPays(debut: Int, fin: Int) {
             premiers.forEachIndexed { i, (s, a) ->
                 Row(Modifier.fillMaxWidth()) {
                     Text("${i + 1}. ${s.nom} (${s.dep}) · ${a.datePluie?.format(format)}", Modifier.weight(1f), fontSize = 14.sp)
-                    Text(String.format(lg.locale, "%.0f mm", a.pluie), color = BleuFroid, fontWeight = FontWeight.Bold)
+                    Text(un.pluieTxt(a.pluie!!, lg.locale), color = BleuFroid, fontWeight = FontWeight.Bold)
                 }
             }
             CarteFrance(premiers.mapIndexed { i, (s, a) -> Repere(i + 1, s.lon, s.lat, a.pluie!!) }, eau = true)

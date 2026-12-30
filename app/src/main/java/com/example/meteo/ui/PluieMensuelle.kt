@@ -41,10 +41,11 @@ fun PluieMensuelle(pluie: Map<LocalDate, Double>, selection: List<Int>?) {
         if (v.isEmpty()) null else v.average()
     }
     var choisi by remember(periode) { mutableStateOf(-1) }
-    fun nombre(v: Double?) = if (v == null) "—" else String.format(lg.locale, "%.0f mm", v)
+    val un = LocalUnites.current
+    fun nombre(v: Double?) = if (v == null) "—" else String.format(lg.locale, if (un.imperial) "%.1f in" else "%.0f mm", un.pluie(v))
     fun ecart(v: Double, n: Double) = if (n > 0) String.format(lg.locale, "%+.0f %%", 100 * (v - n) / n) else "—"
     val maximum = (valeurs + normale).filterNotNull().maxOrNull() ?: return
-    val pas = ceil(maximum / 4 / 10).coerceAtLeast(1.0) * 10
+    val pas = if (un.imperial) ceil(un.pluie(maximum) / 4).coerceAtLeast(1.0) else ceil(maximum / 4 / 10).coerceAtLeast(1.0) * 10
 
     val gris = MaterialTheme.colorScheme.onSurfaceVariant
     val texte = rememberTextMeasurer()
@@ -83,16 +84,16 @@ fun PluieMensuelle(pluie: Map<LocalDate, Double>, selection: List<Int>?) {
                 for (m in 0..11) {
                     val x = gauche + m * large
                     if (m == choisi) drawRect(gris.copy(alpha = .18f), Offset(x, sommet), Size(large, base - sommet))
-                    valeurs[m]?.let { drawRect(Jaune, Offset(x + large * .15f, y(it)), Size(large * .7f, base - y(it))) }
+                    valeurs[m]?.let { drawRect(Jaune, Offset(x + large * .15f, y(un.pluie(it))), Size(large * .7f, base - y(un.pluie(it)))) }
                     val t = texte.measure(Month.of(m + 1).getDisplayName(java.time.format.TextStyle.NARROW, lg.locale), style)
                     drawText(t, topLeft = Offset(x + (large - t.size.width) / 2, base + 2.dp.toPx()))
                 }
                 for (m in 0..11) {
                     val n = normale[m] ?: continue
-                    val point = Offset(gauche + (m + .5f) * large, y(n))
+                    val point = Offset(gauche + (m + .5f) * large, y(un.pluie(n)))
                     drawCircle(BleuNormale, 3.dp.toPx(), point)
                     normale.getOrNull(m + 1)?.let {
-                        drawLine(BleuNormale, point, Offset(point.x + large, y(it)), 2.dp.toPx())
+                        drawLine(BleuNormale, point, Offset(point.x + large, y(un.pluie(it))), 2.dp.toPx())
                     }
                 }
             }

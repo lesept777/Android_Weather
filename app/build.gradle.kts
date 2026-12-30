@@ -13,8 +13,8 @@ android {
         applicationId = "com.example.meteo"
         minSdk = 26          // Android 8.0
         targetSdk = 34
-        versionCode = 18
-        versionName = "3.11"
+        versionCode = 20
+        versionName = "3.13"
         // Ne garde que les ressources (textes) des bibliothèques en français et anglais
         resourceConfigurations += listOf("fr", "en", "es")
     }

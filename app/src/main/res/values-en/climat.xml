@@ -25,8 +25,8 @@
     <string name="c_normale">"1991-2020 average"</string>
     <string name="c_comparaison">"Comparison"</string>
     <string name="c_dix">"vs previous 10 years"</string>
-    <string name="c_incertitude">"Uncertainty"</string>
-    <string name="c_confiance">"on the trend, 95%"</string>
+    <string name="c_incertitude">"Trend uncertainty"</string>
+    <string name="c_confiance">"per decade, 95%"</string>
     <string name="c_tendance">"Climate trend"</string>
     <string name="c_moyennes">Averages</string>
     <string name="c_canicules">"Heatwaves"</string>
@@ -78,8 +78,8 @@
     <string name="e_evenements">"Events"</string>
     <string name="e_incendies">"Wildfires · France"</string>
     <string name="e_nombre">"Count"</string>
-    <string name="e_foret">"Forest (ha)"</string>
-    <string name="e_surface">"Total (ha)"</string>
+    <string name="e_foret">"Forest"</string>
+    <string name="e_surface">"Total"</string>
     <string name="e_source">"Source: BDIFF, Open Licence. 2006-2025."</string>
     <string name="e_info">"Wildfires\n# What is counted\nEvery fire, however small: 74% burned less than 1 ha.\n# Areas\n1% of fires account for 71% of the burned area.\n# “Forest only” box\n• Ticked: fires reaching forest, forest area.\n• Unticked: all fires, whole area.\n# Municipalities\nThe 5 largest cumulated areas, dated by their largest fire.\n# Caution\nA change is not due to climate alone: activity, prevention and reporting matter too.\n# Data sources\n• BDIFF (Licence Ouverte), 2006-2025"</string>
     <string name="c_toucher">"Tap a bar of the chart to see that period."</string>
@@ -98,7 +98,7 @@
     <string name="w_20">"≥ 20 mm"</string>
     <string name="w_50">"≥ 50 mm"</string>
     <string name="w_jours">"Heavy rain days"</string>
-    <string name="w_mm">"Rainfall (mm)"</string>
+    <string name="w_mm">"Water fallen"</string>
     <string name="w_secs">"Dry days"</string>
     <string name="w_en_secheresse">"Drought days"</string>
     <string name="w_cumul">"Total"</string>
@@ -109,8 +109,8 @@
     <string name="w_era5">"ERA5-Land estimate: intense rain is often underestimated."</string>
     <string name="w_info_pluie">"Heavy rain\n# Counted day\nThe day’s rain reaches the chosen threshold (1 mm = 1 litre per m²).\n# Measures\n• Days: number of days above the threshold.\n• Water: rain received on those days.\n• Record: the busiest year, or the heaviest single day.\n# France\nThe 5 stations with the highest one-day record.\n# Caution\nHeavy rain does not mean flooding, and a local storm may miss the station.\n# Data sources\n• Météo-France (Licence Ouverte 2.0)\n• GHCN-Daily (NOAA)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
     <string name="w_info_sec">"Drought\n# Definitions\n• Dry day: rain at or below the threshold.\n• In drought: at least the chosen number of dry days in a row (5 to 15).\n• Record: the longest dry spell.\n# Monthly rain\n• Bars: the selected year or period.\n• Line: 1991-2010 average, to compare with an earlier period.\n# Limit\nOnly lack of rain is measured, not soils, groundwater or restrictions.\n# Data sources\n• Météo-France (Licence Ouverte 2.0)\n• GHCN-Daily (NOAA)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
-    <string name="w_seuil_fort">"Heavy rain: at least %1$d mm"</string>
-    <string name="w_seuil_sec">"Dry day: at most %1$s mm of rain"</string>
+    <string name="w_seuil_fort">"Heavy rain: at least %1$s"</string>
+    <string name="w_seuil_sec">"Dry day: at most %1$s of rain"</string>
     <string name="w_mensuel">"Monthly rainfall"</string>
     <string name="w_normale">"1991-2010 normal"</string>
     <string name="w_ecart">"Total over %1$d months (year / normal)"</string>
@@ -120,7 +120,7 @@
     <string name="e_carte">"Dot at the centre of the municipality, larger for larger areas. Overseas: list only."</string>
     <string name="g_froid">"Extreme cold"</string>
     <string name="g_titre">"Very cold days"</string>
-    <string name="g_seuil">"Threshold: %1$d °C or below"</string>
+    <string name="g_seuil">"Threshold: %1$s or below"</string>
     <string name="g_ville">"City"</string>
     <string name="g_an">"Days per year on average"</string>
     <string name="g_total">"Total days"</string>
@@ -139,13 +139,13 @@
     <string name="d_tres_chaud">"Much warmer than normal"</string>
     <string name="d_froid">"Cooler than normal"</string>
     <string name="d_tres_froid">"Much colder than normal"</string>
-    <string name="d_phrase">"Today’s high: %1$s, against a normal of %2$s (1991-2020)."</string>
+    <string name="d_phrase">"Today’s high: %1$s, against an adjusted seasonal normal of %2$s (1991-2020)."</string>
     <string name="d_serie_chaud">"%1$d days in a row above normal."</string>
     <string name="d_serie_froid">"%1$d days in a row below normal."</string>
     <string name="d_rang_chaud">"Warmer than %1$d%% of days at this time of year since 1950."</string>
     <string name="d_rang_froid">"Colder than %1$d%% of days at this time of year since 1950."</string>
     <string name="d_courant">"A usual temperature for the season."</string>
-    <string name="d_info">"# What the card shows\nIt compares today’s high with what is usual for this date in your city.\n# Colours\nBlue: cooler. Orange: warmer. Red: much warmer. A gap under 2 °C counts as normal, 5 °C or more as very marked.\n# The calculation\n• Normal: average high from 1991 to 2020, same date within 7 days.\n• Streak: days in a row on the same side of normal.\n• Rank: share of days at this time of year, since 1950, that were less warm (or less cold).\n# Why the high may differ\nThe forecast and the archive do not measure quite alike. The high is therefore adjusted by the average gap over the last 3 months, to compare like with like.\n# What about AI?\nNo AI runs on the phone. The card is computed by the app and the 💬 answers are pre-written texts, chosen from today’s weather. No server is involved and nothing is sent to produce them.\n# Data sources\n• Open-Meteo.com\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
+    <string name="d_info">"# What the card shows\nIt compares today’s high with what is usual for this date in your city.\n# Colours\nBlue: cooler. Orange: warmer. Red: much warmer. A gap under 2 °C counts as normal, 5 °C or more as very marked.\n# The calculation\n• Normal: average high from 1991 to 2020, same date within 7 days.\n• Streak: days in a row on the same side of normal.\n• Rank: share of days at this time of year, since 1950, that were less warm (or less cold).\n# The normal shown\nThe high is the forecast, as at the top of the screen.\nThe forecast and the ERA5-Land archive do not measure quite alike. Their average gap over the last 3 months is added to the normal, which may differ from the official one.\n# What about AI?\nNo AI runs on the phone. The card is computed by the app and the 💬 answers are pre-written texts, chosen from today’s weather. No server is involved and nothing is sent to produce them.\n# Data sources\n• Open-Meteo.com\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
     <string name="d_q1">"What is special about today?"</string>
     <string name="d_q2">"What should I wear?"</string>
     <string name="d_q3">"A good day to go out?"</string>
@@ -175,7 +175,7 @@
     <string name="p_partiel">"Partial result: %1$d of 4 models."</string>
     <string name="p_ete">"Summer highs"</string>
     <string name="p_hiver">"Winter lows"</string>
-    <string name="p_chauds">"Days above 30 °C per year"</string>
+    <string name="p_chauds">"Days above %1$s per year"</string>
     <string name="p_gel">"Frost days per year"</string>
     <string name="p_pluie">"Annual rainfall"</string>
     <string name="p_pluie_ete">"Summer rainfall"</string>
@@ -185,7 +185,7 @@
     <string name="p_info">"Projections\n# What is compared\n2030-2049 against 1995-2014, for your city.\n# How to read\n• Large figure: average change of the 4 models.\n• Not a forecast for any given year.\n# Climate analogue\nThe city in a list whose current summers, winters and annual rainfall are closest to the projected values. Its values are approximate.\n# The 4 dots under each figure\n• Each dot is the change computed by one of the 4 models.\n• The vertical bar marks “no change”.\n• Right of the bar: increase. Left: decrease.\n• Close dots: the models agree. Spread dots: high uncertainty.\n• The scale differs between blocks: compare figures, not positions.\n# Scenario\nHigh emissions, close to RCP8.5. Up to 2050 scenarios still differ rather little.\n# Limits\n4 models do not cover all uncertainty. Local heat may be underestimated.\n# Data sources\n• CMIP6 HighResMIP (MRI, EC-Earth, MPI, CMCC), CC BY 4.0\n• Open-Meteo.com, adjusted to ERA5-Land"</string>
     <string name="g_top_froid">"The 5 coldest places"</string>
     <string name="p_synthese">"In short"</string>
-    <string name="p_s_ete">"Around 2030-2049, in %1$s, summer highs would change by %2$s, with %3$s days above 30 °C per year."</string>
+    <string name="p_s_ete">"Around 2030-2049, in %1$s, summer highs would change by %2$s, with %3$s days above %4$s per year."</string>
     <string name="p_s_hiver">"In winter, lows would change by %1$s and frost days by %2$s per year."</string>
     <string name="p_s_pluie">"Summer rainfall would change by about %1$s%%."</string>
     <string name="p_s_pluie_incertaine">"For summer rainfall, the models show no clear trend."</string>
@@ -193,5 +193,10 @@
     <string name="p_aucun">"No city in the list is close enough."</string>
     <string name="p_ressemble">"Around 2030-2049, the climate of %1$s would resemble that of %2$s today. Indicative comparison."</string>
     <string name="p_compare">"Summer: %1$s (analogue city: %2$s). Winter: %3$s (%4$s)."</string>
-    <string name="f_seulement">"National records and wildfires: data available for France only."</string>
+    <string name="f_seulement">"National records: data available for France only."</string>
+    <string name="b_titre">"Burned area per year"</string>
+    <string name="b_erreur">"No data for this country, or no network."</string>
+    <string name="b_moyenne">"Average: %1$s per year"</string>
+    <string name="b_record">"Record year: %1$d, with %2$s"</string>
+    <string name="b_info">"Burned area\n# What is counted\nAreas seen as burned by satellite, over the whole country.\n• Forest fires, but also farm burning and planned burns.\n• Small fires are often missed.\n# Caution\nNot comparable with the French database, which records every fire.\n# Reading\nWith “5 years”, each bar is a yearly average.\n# Data sources\n• GWIS (European Commission, JRC), NASA MODIS satellite, 2002-2025, CC BY 4.0\n• File: github.com/datasets/burned-area-by-country"</string>
 </resources>

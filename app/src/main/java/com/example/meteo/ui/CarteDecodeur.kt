@@ -53,7 +53,7 @@ object DecodeurStore {
     private var vu = "" to 0L
 
     suspend fun actualiser(contexte: Context, ville: Ville): Unit = verrou.withLock {
-        val cle = "${ville.cle}|${LocalDate.now()}|2"
+        val cle = "${ville.cle}|${LocalDate.now()}|3"
         val prefs = contexte.getSharedPreferences("decodeur", Context.MODE_PRIVATE)
         if (etat.value.cle != cle) {
             val v = prefs.getString(cle, null)?.split(";")
@@ -94,7 +94,7 @@ fun CarteDecodeur(ville: Ville, r: Reglages, w: Weather) {
     var ouvert by remember(ville.cle) { mutableStateOf(false) }
     val etat by DecodeurStore.etat.collectAsState()
     LaunchedEffect(ville.cle, essai) { DecodeurStore.actualiser(contexte.applicationContext, ville) }
-    val courant = etat.takeIf { it.cle == "${ville.cle}|${LocalDate.now()}|2" }
+    val courant = etat.takeIf { it.cle == "${ville.cle}|${LocalDate.now()}|3" }
     Carton(Modifier.fillMaxWidth().padding(bottom = 8.dp), teinte = 3, transparent = true) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

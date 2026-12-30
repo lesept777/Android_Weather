@@ -140,13 +140,13 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
             Carte(lg.t(R.string.c_comparaison) + " " + v.annees.last(), teinte = 3) {
                 Text("vs 1991-2020", fontSize = 12.sp)
                 Text(ecart(v.actuelle - v.normale), fontSize = 22.sp, color = Ambre)
-                Text(lg.t(R.string.c_dix), fontSize = 12.sp)
+                Text("vs ${v.annees.last() - 10}-${v.annees.last() - 1}", fontSize = 12.sp)
                 Text(ecart(v.actuelle - v.dixAns), fontSize = 22.sp, color = Cyan)
             }
         }
         Column(Modifier.weight(1f)) {
             Carte(lg.t(R.string.c_incertitude), teinte = 3) {
-                Text(if (v.marge.isFinite()) String.format(lg.locale, "± %.1f %s", v.marge * f, unite) else "—", fontSize = 22.sp)
+                Text(if (v.marge.isFinite()) String.format(lg.locale, "± %.2f %s", v.marge * f, unite) else "—", fontSize = 22.sp)
                 Text(lg.t(R.string.c_confiance), fontSize = 12.sp)
                 Canvas(Modifier.fillMaxWidth().height(36.dp)) {
                     val p = Path().apply {

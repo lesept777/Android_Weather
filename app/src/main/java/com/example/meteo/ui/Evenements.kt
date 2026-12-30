@@ -46,7 +46,7 @@ fun Evenements(ville: com.example.meteo.Ville) {
     val enFrance = estEnFrance(ville)
     Choix4(type) { type = it }
     when (type) {
-        0 -> if (enFrance) Feux() else FranceSeulement()
+        0 -> if (enFrance) Feux() else FeuxPays(ville)
         3 -> Froid(ville)
         else -> Pluies(ville, type == 1)
     }
@@ -54,6 +54,7 @@ fun Evenements(ville: com.example.meteo.Ville) {
 
 @Composable
 private fun Feux() {
+    val un = LocalUnites.current
     val lg = LocalLangue.current
     val contexte = LocalContext.current
     fun lignes(nom: String) = contexte.assets.open(nom).bufferedReader().readLines().map { it.split(";") }
@@ -82,7 +83,8 @@ private fun Feux() {
     val groupes = periodes.map { it.elements }
     val valeurs = groupes.map { g ->
         val somme = g.sumOf { it.valeurs[colonnes[mesure]] }
-        if (total && pas > 1) somme else somme / g.size
+        val v = if (total && pas > 1) somme else somme / g.size
+        if (mesure == 1) un.surface(v.toDouble()) else v.toDouble()
     }
     fun nombre(v: Double) = String.format(lg.locale, "%,.0f", v)
 
@@ -114,7 +116,7 @@ private fun Feux() {
                 listOf(R.string.e_nombre, R.string.e_surface).forEachIndexed { i, nom ->
                     Row(Modifier.fillMaxWidth()) {
                         Text(lg.t(nom), Modifier.weight(1f))
-                        Text(nombre(selection.sumOf { it.valeurs[colonnes[i]] }), color = Bleu, fontWeight = FontWeight.Bold)
+                        Text(nombre(selection.sumOf { it.valeurs[colonnes[i]] }.toDouble().let { if (i == 1) un.surface(it) else it }), color = Bleu, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -136,7 +138,7 @@ private fun Feux() {
                     Row(Modifier.fillMaxWidth()) {
                         Text("${rang + 1}. ${c.nom} (${c.departement}) · " + if (debut == fin) mois else "$mois ${c.annee}",
                             Modifier.weight(1f), fontSize = 14.sp)
-                        Text(nombre(c.hectares) + " ha", color = Bleu, fontWeight = FontWeight.Bold)
+                        Text(nombre(un.surface(c.hectares)) + " " + un.uniteSurface, color = Bleu, fontWeight = FontWeight.Bold)
                     }
                 }
                 CarteFrance(premieres.mapIndexedNotNull { rang, c ->
@@ -245,10 +247,13 @@ private val TEINTES = listOf(
     Color(0xFFF6D39A), Color(0xFFE4A64A), Color(0xFF9FD0F0), Color(0xFF3C9BD6), Color(0xFF1F5A8A)
 )
 private val CLASSES = listOf("< 1 ha", "1 – 10 ha", "10 – 100 ha", "100 – 1000 ha", "≥ 1000 ha")
+// mêmes classes, bornes converties
+private val CLASSES_ACRES = listOf("< 2.5 ac", "2.5 – 25 ac", "25 – 250 ac", "250 – 2500 ac", "≥ 2500 ac")
 
 /** Répartition des feux par surface brûlée ; la légende garde les parts trop fines pour être vues. */
 @Composable
 private fun Camembert(effectifs: List<Int>) {
+    val libelles = if (LocalUnites.current.imperial) CLASSES_ACRES else CLASSES
     val lg = LocalLangue.current
     val somme = effectifs.sum()
     if (somme == 0) return
@@ -266,7 +271,7 @@ private fun Camembert(effectifs: List<Int>) {
                 val part = 100.0 * n / somme
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Canvas(Modifier.size(10.dp)) { drawRect(TEINTES[i]) }
-                    Text(CLASSES[i], Modifier.weight(1f).padding(start = 4.dp), fontSize = 11.sp, maxLines = 1)
+                    Text(libelles[i], Modifier.weight(1f).padding(start = 4.dp), fontSize = 11.sp, maxLines = 1)
                     Text(String.format(lg.locale, "%,d", n), fontSize = 11.sp, maxLines = 1)
                     Text(
                         String.format(lg.locale, if (part in 0.0001..1.0) "%.1f %%" else "%.0f %%", part),

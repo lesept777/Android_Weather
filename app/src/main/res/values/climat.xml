@@ -25,8 +25,8 @@
     <string name="c_normale">"Moyenne 1991-2020"</string>
     <string name="c_comparaison">"Comparaison"</string>
     <string name="c_dix">"vs 10 ans précédents"</string>
-    <string name="c_incertitude">"Incertitude"</string>
-    <string name="c_confiance">"sur la tendance, à 95 %"</string>
+    <string name="c_incertitude">"Incertitude de la tendance"</string>
+    <string name="c_confiance">"par décennie, à 95 %"</string>
     <string name="c_tendance">"Tendance climatique"</string>
     <string name="c_moyennes">Moyennes</string>
     <string name="c_canicules">"Canicules"</string>
@@ -78,8 +78,8 @@
     <string name="e_evenements">"Événements"</string>
     <string name="e_incendies">"Incendies · France"</string>
     <string name="e_nombre">"Nombre"</string>
-    <string name="e_foret">"Forêt (ha)"</string>
-    <string name="e_surface">"Total (ha)"</string>
+    <string name="e_foret">"Forêt"</string>
+    <string name="e_surface">"Total"</string>
     <string name="e_source">"Source : BDIFF, Licence Ouverte. 2006-2025."</string>
     <string name="e_info">"Incendies\n# Ce qui est compté\nTous les départs de feu, même minuscules : 74 % ont brûlé moins d’1 ha.\n# Surfaces\n1 % des incendies représente 71 % de la surface brûlée.\n# Case « forêt uniquement »\n• Cochée : feux ayant touché la forêt, surface de forêt.\n• Décochée : tous les feux, toute la surface.\n# Communes\nLes 5 plus grandes surfaces cumulées, avec la date du plus grand feu.\n# Prudence\nUne évolution n’est pas due au seul climat : activités, prévention et recensement comptent aussi.\n# Sources des données\n• BDIFF (Licence Ouverte), 2006-2025"</string>
     <string name="c_toucher">"Touche une colonne du graphe pour voir le détail de la période."</string>
@@ -98,7 +98,7 @@
     <string name="w_20">"≥ 20 mm"</string>
     <string name="w_50">"≥ 50 mm"</string>
     <string name="w_jours">"Jours de forte pluie"</string>
-    <string name="w_mm">"Eau tombée (mm)"</string>
+    <string name="w_mm">"Eau tombée"</string>
     <string name="w_secs">"Jours secs"</string>
     <string name="w_en_secheresse">"Jours en sécheresse"</string>
     <string name="w_cumul">"Cumul"</string>
@@ -109,8 +109,8 @@
     <string name="w_era5">"Estimation ERA5-Land : les pluies intenses sont souvent sous-estimées."</string>
     <string name="w_info_pluie">"Fortes pluies\n# Jour compté\nLa pluie du jour atteint le seuil choisi (1 mm = 1 litre par m²).\n# Les mesures\n• Jours : nombre de jours au-dessus du seuil.\n• Eau tombée : la pluie reçue ces jours-là.\n• Record : l’année la plus chargée, ou la plus forte pluie en un jour.\n# France\nLes 5 stations au plus fort record en un jour.\n# Prudence\nForte pluie ne veut pas dire inondation, et un orage local peut manquer la station.\n# Sources des données\n• Météo-France (Licence Ouverte 2.0)\n• GHCN-Daily (NOAA)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
     <string name="w_info_sec">"Sécheresse\n# Définitions\n• Jour sec : pluie inférieure ou égale au seuil.\n• En sécheresse : au moins le nombre de jours secs d’affilée choisi (5 à 15).\n• Record : la plus longue série sèche.\n# Pluie par mois\n• Barres : l’année ou la période touchée.\n• Courbe : moyenne 1991-2010, pour comparer à une période plus ancienne.\n# Limite\nSeul le manque de pluie est mesuré, pas les sols, les nappes ni les restrictions.\n# Sources des données\n• Météo-France (Licence Ouverte 2.0)\n• GHCN-Daily (NOAA)\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
-    <string name="w_seuil_fort">"Forte pluie : au moins %1$d mm"</string>
-    <string name="w_seuil_sec">"Jour sec : %1$s mm de pluie au plus"</string>
+    <string name="w_seuil_fort">"Forte pluie : au moins %1$s"</string>
+    <string name="w_seuil_sec">"Jour sec : %1$s de pluie au plus"</string>
     <string name="w_mensuel">"Pluie par mois"</string>
     <string name="w_normale">"Normale 1991-2010"</string>
     <string name="w_ecart">"Total sur %1$d mois (année / normale)"</string>
@@ -120,7 +120,7 @@
     <string name="e_carte">"Point au centre de la commune, plus gros si la surface est grande. Outre-mer : dans la liste seulement."</string>
     <string name="g_froid">"Grand froid"</string>
     <string name="g_titre">"Jours de grand froid"</string>
-    <string name="g_seuil">"Seuil : %1$d °C ou moins"</string>
+    <string name="g_seuil">"Seuil : %1$s ou moins"</string>
     <string name="g_ville">"Ville"</string>
     <string name="g_an">"Jours par an en moyenne"</string>
     <string name="g_total">"Total des jours"</string>
@@ -139,13 +139,13 @@
     <string name="d_tres_chaud">"Bien plus chaud que la normale"</string>
     <string name="d_froid">"Plus frais que la normale"</string>
     <string name="d_tres_froid">"Bien plus froid que la normale"</string>
-    <string name="d_phrase">"Maximale du jour : %1$s, pour une normale de %2$s (1991-2020)."</string>
+    <string name="d_phrase">"Maximale du jour : %1$s, pour une normale de saison ajustée de %2$s (1991-2020)."</string>
     <string name="d_serie_chaud">"%1$d jours de suite au-dessus de la normale."</string>
     <string name="d_serie_froid">"%1$d jours de suite en dessous de la normale."</string>
     <string name="d_rang_chaud">"Plus chaud que %1$d %% des journées de cette période depuis 1950."</string>
     <string name="d_rang_froid">"Plus froid que %1$d %% des journées de cette période depuis 1950."</string>
     <string name="d_courant">"Une température courante pour la saison."</string>
-    <string name="d_info">"# Ce que montre la carte\nElle situe la température maximale d’aujourd’hui par rapport à ce qui est habituel à cette date dans votre ville.\n# Les couleurs\nBleu : plus frais. Orange : plus chaud. Rouge : bien plus chaud. Un écart de moins de 2 °C est considéré comme normal, à partir de 5 °C comme très marqué.\n# Le calcul\n• Normale : moyenne des maximales de 1991 à 2020, à la même date à 7 jours près.\n• Série : nombre de jours de suite du même côté de la normale.\n• Rang : part des journées de la même période, depuis 1950, qui ont été moins chaudes (ou moins froides).\n# Pourquoi la maximale peut différer\nLa prévision et les archives ne mesurent pas tout à fait pareil. La maximale est donc ajustée avec l’écart moyen des 3 derniers mois, pour comparer ce qui est comparable.\n# Et l’intelligence artificielle ?\nAucune IA n’est utilisée sur le téléphone. La carte est calculée par l’appli et les réponses 💬 sont des textes écrits à l’avance, choisis selon la météo du jour. Elles fonctionnent sans serveur et rien n’est envoyé pour les produire.\n# Sources des données\n• Open-Meteo.com\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
+    <string name="d_info">"# Ce que montre la carte\nElle situe la température maximale d’aujourd’hui par rapport à ce qui est habituel à cette date dans votre ville.\n# Les couleurs\nBleu : plus frais. Orange : plus chaud. Rouge : bien plus chaud. Un écart de moins de 2 °C est considéré comme normal, à partir de 5 °C comme très marqué.\n# Le calcul\n• Normale : moyenne des maximales de 1991 à 2020, à la même date à 7 jours près.\n• Série : nombre de jours de suite du même côté de la normale.\n• Rang : part des journées de la même période, depuis 1950, qui ont été moins chaudes (ou moins froides).\n# La normale affichée\nLa maximale est la prévision, comme en haut de l’écran.\nLa prévision et les archives ERA5-Land ne mesurent pas tout à fait pareil. On ajoute donc à la normale leur écart moyen des 3 derniers mois : elle peut différer de la normale officielle.\n# Et l’intelligence artificielle ?\nAucune IA n’est utilisée sur le téléphone. La carte est calculée par l’appli et les réponses 💬 sont des textes écrits à l’avance, choisis selon la météo du jour. Elles fonctionnent sans serveur et rien n’est envoyé pour les produire.\n# Sources des données\n• Open-Meteo.com\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
     <string name="d_q1">"Qu’a cette journée de particulier ?"</string>
     <string name="d_q2">"Comment m’habiller ?"</string>
     <string name="d_q3">"Une bonne journée pour sortir ?"</string>
@@ -175,7 +175,7 @@
     <string name="p_partiel">"Résultat partiel : %1$d modèle(s) sur 4."</string>
     <string name="p_ete">"Maximales d’été"</string>
     <string name="p_hiver">"Minimales d’hiver"</string>
-    <string name="p_chauds">"Jours à plus de 30 °C par an"</string>
+    <string name="p_chauds">"Jours à plus de %1$s par an"</string>
     <string name="p_gel">"Jours de gel par an"</string>
     <string name="p_pluie">"Pluie annuelle"</string>
     <string name="p_pluie_ete">"Pluie d’été"</string>
@@ -185,7 +185,7 @@
     <string name="p_info">"Projections\n# Ce qui est comparé\nLa période 2030-2049 face à 1995-2014, pour votre ville.\n# La lecture\n• Grande valeur : changement moyen des 4 modèles.\n• Ce n’est pas une prévision pour une année donnée.\n# Analogue climatique\nVille d’une liste dont les étés, les hivers et la pluie annuelle actuels sont les plus proches des valeurs projetées. Ses valeurs sont approchées.\n# Les 4 points sous chaque chiffre\n• Chaque point est le changement calculé par un des 4 modèles.\n• Le trait vertical marque « aucun changement ».\n• À droite du trait : hausse. À gauche : baisse.\n• Points serrés : les modèles sont d’accord. Points écartés : forte incertitude.\n• L’échelle change d’un bloc à l’autre : comparez les chiffres, pas les positions.\n# Scénario\nÉmissions élevées, proches du RCP8.5. Jusqu’en 2050, les scénarios diffèrent encore assez peu.\n# Limites\n4 modèles ne couvrent pas toute l’incertitude. Les fortes chaleurs locales peuvent être sous-estimées.\n# Sources des données\n• CMIP6 HighResMIP (MRI, EC-Earth, MPI, CMCC), licence CC BY 4.0\n• Open-Meteo.com, ajusté sur ERA5-Land"</string>
     <string name="g_top_froid">"Les 5 lieux les plus froids"</string>
     <string name="p_synthese">"En résumé"</string>
-    <string name="p_s_ete">"Vers 2030-2049, à %1$s, les maximales d’été changeraient de %2$s, avec %3$s jours à plus de 30 °C par an."</string>
+    <string name="p_s_ete">"Vers 2030-2049, à %1$s, les maximales d’été changeraient de %2$s, avec %3$s jours à plus de %4$s par an."</string>
     <string name="p_s_hiver">"En hiver, les minimales changeraient de %1$s et le nombre de jours de gel de %2$s par an."</string>
     <string name="p_s_pluie">"Les pluies d’été changeraient d’environ %1$s %%."</string>
     <string name="p_s_pluie_incertaine">"Pour les pluies d’été, les modèles ne dégagent pas de tendance claire."</string>
@@ -193,5 +193,10 @@
     <string name="p_aucun">"Aucune ville de la liste n’est assez proche."</string>
     <string name="p_ressemble">"Vers 2030-2049, le climat de %1$s ressemblerait à celui que connaît %2$s aujourd’hui. Comparaison indicative."</string>
     <string name="p_compare">"Été : %1$s (ville analogue : %2$s). Hiver : %3$s (%4$s)."</string>
-    <string name="f_seulement">"Records nationaux et incendies : données disponibles pour la France uniquement."</string>
+    <string name="f_seulement">"Records nationaux : données disponibles pour la France uniquement."</string>
+    <string name="b_titre">"Surface brûlée par an"</string>
+    <string name="b_erreur">"Données indisponibles pour ce pays ou pas de réseau."</string>
+    <string name="b_moyenne">"En moyenne : %1$s par an"</string>
+    <string name="b_record">"Année record : %1$d, avec %2$s"</string>
+    <string name="b_info">"Surface brûlée\n# Ce qui est compté\nLes surfaces vues comme brûlées par satellite, dans tout le pays.\n• Feux de forêt, mais aussi brûlages agricoles et feux volontaires.\n• Les petits feux échappent souvent au satellite.\n# Prudence\nCes chiffres ne sont pas comparables à la base française, qui recense chaque départ de feu.\n# Lecture\nAvec « 5 ans », chaque barre est une moyenne par an.\n# Sources des données\n• GWIS (Commission européenne, JRC), satellite MODIS de la NASA, 2002-2025, CC BY 4.0\n• Fichier : github.com/datasets/burned-area-by-country"</string>
 </resources>

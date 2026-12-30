@@ -26,6 +26,7 @@ import kotlinx.coroutines.withContext
 
 @Composable
 fun VueProjections(ville: Ville, r: Reglages) {
+    val un = LocalUnites.current
     val lg = LocalLangue.current
     val contexte = LocalContext.current
     val prefs = remember { contexte.getSharedPreferences("projections", 0) }
@@ -97,7 +98,7 @@ fun VueProjections(ville: Ville, r: Reglages) {
     Carton(teinte = 3) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(lg.t(R.string.p_synthese), fontWeight = FontWeight.Bold)
-            Text(lg.t(R.string.p_s_ete, ville.nom, degres(ecart(0)), jours(ecart(2))), fontSize = 14.sp)
+            Text(lg.t(R.string.p_s_ete, ville.nom, degres(ecart(0)), jours(ecart(2)), un.temp(30.0, lg.locale, 0)), fontSize = 14.sp)
             Text(lg.t(R.string.p_s_hiver, degres(ecart(1)), jours(ecart(3))), fontSize = 14.sp)
             Text(if (pluiesEte.min() < 0 && pluiesEte.max() > 0) lg.t(R.string.p_s_pluie_incertaine)
                 else lg.t(R.string.p_s_pluie, String.format(lg.locale, "%+.0f", pluiesEte.average())), fontSize = 14.sp)
@@ -118,7 +119,7 @@ fun VueProjections(ville: Ville, r: Reglages) {
 
     val noms = listOf(R.string.p_ete, R.string.p_hiver, R.string.p_chauds, R.string.p_gel, R.string.p_pluie, R.string.p_pluie_ete)
     noms.forEachIndexed { i, nom ->
-        fun absolu(v: Double) = if (i < 2) r.temperature(v) else v
+        fun absolu(v: Double) = if (i < 2) r.temperature(v) else if (i >= 4) un.pluie(v) else v
         val avant = resultats.map { absolu(it[i]) }.average()
         val apres = resultats.map { absolu(it[i + 6]) }.average()
         // pluie en %, températures dans l'unité choisie, sinon jours
@@ -130,11 +131,11 @@ fun VueProjections(ville: Ville, r: Reglages) {
             }
         }
         val unite = if (i < 2) (if (f) "°F" else "°C") else if (i < 4) lg.t(R.string.p_jours) else "%"
-        val valeur = if (i < 2) "°" else if (i < 4) "" else " mm"
+        val valeur = if (i < 2) "°" else if (i < 4) "" else " " + un.unitePluie
         fun n(v: Double, signe: Boolean = false) = String.format(lg.locale, if (signe) "%+.1f" else "%.1f", v)
         Carton(teinte = i) {
             Column(Modifier.padding(12.dp)) {
-                Text(lg.t(nom), fontWeight = FontWeight.Bold)
+                Text(lg.t(nom, un.temp(30.0, lg.locale, 0)), fontWeight = FontWeight.Bold)
                 Text("${n(ecarts.average(), true)} $unite", fontSize = 24.sp, fontWeight = FontWeight.Bold,
                     color = Color(if (i < 4) 0xFFE08A00 else 0xFF1E88E5))
                 Text("1995-2014 : ${n(avant)}$valeur → 2030-2049 : ${n(apres)}$valeur", fontSize = 13.sp)
