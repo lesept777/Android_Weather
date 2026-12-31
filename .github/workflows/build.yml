@@ -36,6 +36,15 @@ jobs:
       - name: Build release APK (allégé)
         run: gradle assembleRelease
 
+      - name: Vérifier la signature
+        run: |
+          OUTIL=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner
+          $OUTIL verify --print-certs app/build/outputs/apk/release/*.apk | tee certif.txt
+          if ! grep -qi 7bff5757edbaef55ee2cad42e02b2dae5ac2fb76d88009f879f49dd7b11d9d9a certif.txt; then
+            echo "::error::APK signé avec une autre clé : vérifier app/build.gradle.kts et le secret CLE_SIGNATURE"
+            exit 1
+          fi
+
       - uses: actions/upload-artifact@v4
         with:
           name: meteo-apk
