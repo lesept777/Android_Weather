@@ -213,4 +213,6 @@
     <string name="a_pays">"País"</string>
     <string name="a_pays_manque">"Datos del país aún no disponibles («Données des stations» en GitHub) o sin red."</string>
     <string name="a_pics">"Mayores superaciones"</string>
+    <string name="a_pic">"Mayor superación"</string>
+    <string name="a_globale">"Todo el período %1$s"</string>
 </resources>

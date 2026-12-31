@@ -213,4 +213,6 @@
     <string name="a_pays">"Country"</string>
     <string name="a_pays_manque">"Country data not available yet (run “Données des stations” on GitHub) or no network."</string>
     <string name="a_pics">"Largest exceedances"</string>
+    <string name="a_pic">"Largest exceedance"</string>
+    <string name="a_globale">"Whole period %1$s"</string>
 </resources>

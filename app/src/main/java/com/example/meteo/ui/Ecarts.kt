@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.meteo.R
 import com.example.meteo.Ville
+import com.example.meteo.climate.AnneeEcart
 import com.example.meteo.climate.ClimatStore
 import com.example.meteo.climate.Ecarts
 import com.example.meteo.climate.PeriodeDouce
@@ -104,28 +105,46 @@ fun VueEcarts(ville: Ville) {
     Puces(listOf(R.string.a_longue, R.string.a_total), mesure) { mesure = it }
     Puces(listOf(R.string.c_annuel, R.string.c_5ans), if (pas == 1) 0 else 1) { pas = if (it == 0) 1 else 5 }
     val groupes = tranches(annees, pas) { it.an }
+    fun moyenne(v: Double) = String.format(lg.locale, "%.1f", v)
+    fun valeur(l: List<AnneeEcart>) =
+        if (l.isEmpty()) 0.0 else l.sumOf { if (mesure == 0) it.plusLongue else it.total }.toDouble() / l.size
+    fun libelle(l: List<AnneeEcart>) =
+        if (l.first().an == l.last().an) "${l.first().an}" else "${l.first().an}-${l.last().an}"
+    val touche = groupes.getOrNull(choisi)?.elements?.ifEmpty { null }
     Carton(teinte = 2) {
         Column(Modifier.padding(12.dp)) {
+            // année (ou période) et valeur de la barre touchée
+            Text(touche?.let {
+                val v = valeur(it)
+                "${libelle(it)} : ${if (v % 1.0 == 0.0) String.format(lg.locale, "%.0f", v) else moyenne(v)} ${lg.t(R.string.p_jours)}"
+            } ?: " ", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color(0xFFE08A00))
             Histogramme(groupes.map { it.debut to it.fin },
-                groupes.map { g ->
-                    if (g.elements.isEmpty()) 0.0
-                    else g.elements.sumOf { if (mesure == 0) it.plusLongue else it.total }.toDouble() / g.elements.size
-                }, choisi, pasAnnees = 20) { choisi = it }
+                groupes.map { valeur(it.elements) }, choisi, pasAnnees = 20) { choisi = it }
             Incomplet(groupes)
         }
     }
     val selection = groupes.getOrNull(choisi)?.elements?.ifEmpty { null } ?: annees
     if (selection.isEmpty()) return
-    val debut = selection.first().an
-    val fin = selection.last().an
-    Carton(teinte = 3) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(if (debut == fin) "$debut" else "$debut-$fin", fontWeight = FontWeight.Bold)
-            fun moyenne(v: Double) = String.format(lg.locale, "%.1f", v)
-            Text(lg.t(R.string.a_nombre, moyenne(selection.sumOf { it.periodes.size }.toDouble() / selection.size)), fontSize = 14.sp)
-            Text(lg.t(R.string.a_jours, moyenne(selection.sumOf { it.total }.toDouble() / selection.size)), fontSize = 14.sp)
+    @Composable
+    fun statistiques(l: List<AnneeEcart>, titre: String, teinte: Int) {
+        Carton(teinte = teinte) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(titre, fontWeight = FontWeight.Bold)
+                Text(lg.t(R.string.a_nombre, moyenne(l.sumOf { it.periodes.size }.toDouble() / l.size)), fontSize = 14.sp)
+                Text(lg.t(R.string.a_jours, moyenne(l.sumOf { it.total }.toDouble() / l.size)), fontSize = 14.sp)
+                val toutes = l.flatMap { it.periodes }
+                toutes.maxByOrNull { it.jours }?.let { p ->
+                    Text("${lg.t(R.string.a_longue)} : ${p.jours} ${lg.t(R.string.p_jours)} · ${dates(p)}", fontSize = 13.sp)
+                }
+                toutes.maxByOrNull { it.pic }?.let { p ->
+                    Text("${lg.t(R.string.a_pic)} : ${degres(p.pic, 1)} · ${p.datePic.format(format)}", fontSize = 13.sp)
+                }
+            }
         }
     }
+    // la barre touchée, puis toujours la période complète
+    touche?.let { statistiques(it, libelle(it), 1) }
+    statistiques(annees, lg.t(R.string.a_globale, libelle(annees)), 3)
     if (pas == 5) {
         val toutes = selection.flatMap { it.periodes }
         if (toutes.isEmpty()) return
