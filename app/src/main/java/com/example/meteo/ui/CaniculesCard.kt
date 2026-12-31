@@ -382,8 +382,10 @@ private fun Barres(
     val gris = MaterialTheme.colorScheme.onSurfaceVariant
     val mesure = rememberTextMeasurer()
     val style = TextStyle(fontSize = 9.sp, color = gris)
-    // échelle : au moins 4 jours, multiple de 4 pour des graduations entières
-    val haut = (ceil(maxOf(barres.maxOf { it.second }, france.maxOfOrNull { it ?: 0.0 } ?: 0.0) / 4).toInt() * 4).coerceAtLeast(4)
+    // graduations rondes (5, 10, 20, puis 50, 100…) selon la valeur maximale : 5 intervalles au plus
+    val maximum = maxOf(barres.maxOf { it.second }, france.maxOfOrNull { it ?: 0.0 } ?: 0.0)
+    val graduation = listOf(5, 10, 20, 50, 100, 200, 500).firstOrNull { maximum <= it * 5 } ?: 1000
+    val haut = (ceil(maximum / graduation).toInt() * graduation).coerceAtLeast(graduation)
     // le détecteur de toucher doit lire la sélection à jour
     val courant by rememberUpdatedState(choisi)
     val changer by rememberUpdatedState(choisir)
@@ -410,8 +412,7 @@ private fun Barres(
         val sommet = 14.dp.toPx()
         val base = size.height - (if (pas > 1) 26 else 14).dp.toPx()
         fun y(v: Double) = (base - (base - sommet) * v / haut).toFloat()
-        for (k in 0..4) {
-            val v = haut * k / 4
+        for (v in 0..haut step graduation) {
             drawLine(gris.copy(alpha = .2f), Offset(gauche, y(v.toDouble())), Offset(size.width, y(v.toDouble())))
             val t = mesure.measure("$v", style)
             drawText(t, topLeft = Offset(0f, y(v.toDouble()) - t.size.height / 2))

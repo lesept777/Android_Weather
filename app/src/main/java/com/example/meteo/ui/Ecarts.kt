@@ -74,7 +74,7 @@ fun VueEcarts(ville: Ville) {
         seuil = it
         prefs.edit().putInt("seuil", it).apply()
     }
-    Curseur({ lg.t(R.string.a_duree, it) }, duree, 2, 15, Color(0xFFE08A00)) {
+    Curseur({ lg.t(R.string.a_duree, it) }, duree, 2, 15, Color(0xFF3C9BD6)) {
         duree = it
         prefs.edit().putInt("duree", it).apply()
     }
