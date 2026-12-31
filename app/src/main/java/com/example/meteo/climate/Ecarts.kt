@@ -47,9 +47,9 @@ object Ecarts {
     }
 
     /** Années d'au moins 350 jours ; une période est comptée dans l'année où elle commence. */
-    fun parAnnee(anomalies: Map<LocalDate, Double>, periodes: List<PeriodeDouce>): List<AnneeEcart> {
+    fun parAnnee(anomalies: Map<LocalDate, Double>, periodes: List<PeriodeDouce>, depuis: Int = 0): List<AnneeEcart> {
         val parDebut = periodes.groupBy { it.debut.year }
-        return anomalies.keys.groupBy { it.year }.filter { it.value.size >= 350 }.keys.sorted()
+        return anomalies.keys.groupBy { it.year }.filter { it.key >= depuis && it.value.size >= 350 }.keys.sorted()
             .map { AnneeEcart(it, parDebut[it].orEmpty()) }
     }
 }

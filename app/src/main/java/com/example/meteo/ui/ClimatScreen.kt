@@ -249,8 +249,8 @@ private fun CourbeClimat(v: Vue, fahrenheit: Boolean) {
             t += pas
         }
         v.annees.forEachIndexed { i, an ->
+            if (an % 10 == 0) drawLine(gris.copy(alpha = .2f), Offset(x(i), marge), Offset(x(i), base))
             if (an % 20 == 0) {
-                drawLine(gris.copy(alpha = .2f), Offset(x(i), marge), Offset(x(i), base))
                 val txt = mesure.measure(an.toString(), style)
                 val gaucheTxt = (x(i) - txt.size.width / 2).coerceAtMost(size.width - txt.size.width)
                 drawText(txt, topLeft = Offset(gaucheTxt, base + 2.dp.toPx()))

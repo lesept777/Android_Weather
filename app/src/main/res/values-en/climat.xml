@@ -199,8 +199,8 @@
     <string name="b_moyenne">"Average: %1$s per year"</string>
     <string name="b_record">"Record year: %1$d, with %2$s"</string>
     <string name="b_info">"Burned area\n# What is counted\nAreas seen as burned by satellite, over the whole country.\n• Forest fires, but also farm burning and planned burns.\n• Small fires are often missed.\n# Caution\nNot comparable with the French database, which records every fire.\n# Reading\nWith “5 years”, each bar is a yearly average.\n# Data sources\n• GWIS (European Commission, JRC), NASA MODIS satellite, 2002-2025, CC BY 4.0\n• File: github.com/datasets/burned-area-by-country"</string>
-    <string name="a_onglet">"Above"</string>
-    <string name="a_titre">"Above normal"</string>
+    <string name="a_onglet">"Warm spells"</string>
+    <string name="a_titre">"Spells warmer than normal"</string>
     <string name="a_seuil">"Gap: at least %1$s"</string>
     <string name="a_duree">"Length: at least %1$d days"</string>
     <string name="a_en_cours">"Ongoing: %1$d days in a row"</string>
@@ -209,7 +209,7 @@
     <string name="a_nombre">"On average %1$s spell(s) per year"</string>
     <string name="a_jours">"On average %1$s days per year in these spells"</string>
     <string name="a_records">"Longest spells"</string>
-    <string name="a_info">"Above normal\n# A spell\nConsecutive days whose high exceeds the normal by at least the chosen gap, for at least the chosen length.\n# The normal\n1991-2020 average for the same date, within 7 days.\n# The country\nAverage gap of the country’s stations (weighted by population in France), since 1970. Averaging smooths extremes. Updated monthly.\n# Charts\n• Longest spell: in days, per year.\n• Total days: all days spent in these spells.\n• With “5 years”: yearly average.\n# Good to know\n• All seasons count, including winter.\n• A spell belongs to the year it starts in.\n• The archive lags by a few days.\n# Data sources\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
+    <string name="a_info">"Spells warmer than normal\n# A spell\nConsecutive days whose high exceeds the normal by at least the chosen gap, for at least the chosen length.\n# The normal\n1991-2020 average for the same date, within 7 days.\n# The country\nAverage gap of the country’s stations (weighted by population in France), since 1950 where stations allow. Averaging smooths extremes. Updated monthly.\n# Charts\n• Longest spell: in days, per year.\n• Total days: all days spent in these spells.\n• With “5 years”: yearly average.\n# Good to know\n• All seasons count, including winter.\n• A spell belongs to the year it starts in.\n• The archive lags by a few days.\n# Data sources\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
     <string name="a_pays">"Country"</string>
     <string name="a_pays_manque">"Country data not available yet (run “Données des stations” on GitHub) or no network."</string>
     <string name="a_pics">"Largest exceedances"</string>

@@ -25,7 +25,7 @@ object ClimatStore {
 
     suspend fun charger(contexte: Context, ville: Ville) {
         val dossier = File(contexte.filesDir, "climat")
-        val fichier = File(dossier, String.format(Locale.US, "%.2f_%.2f.json", ville.lat, ville.lon))
+        val fichier = File(dossier, String.format(Locale.US, "%.2f_%.2f_v3.json", ville.lat, ville.lon))
         var courant = etat.value.takeIf { it.cle == ville.cle }?.bilan
             ?: withContext(Dispatchers.IO) { runCatching { lire(fichier.readText()) }.getOrNull() }
         etat.value = EtatClimat(ville.cle, courant)
@@ -57,10 +57,11 @@ object ClimatStore {
         }
 
     private fun vue(serie: Map<Int, Double?>, dernier: Int): Vue {
-        val ans = serie.keys.filter { it <= dernier }.sorted()
+        val affichee = serie.filterKeys { it <= dernier }
+        val ans = affichee.keys.sorted()
         val mobile = ClimateAnalysis.movingAverage(serie)
         fun moyenne(a: IntRange) = a.mapNotNull { serie[it] }.let { if (it.isEmpty()) Double.NaN else it.average() }
-        val t = ClimateAnalysis.trend(serie.filterKeys { it <= dernier })
+        val t = ClimateAnalysis.trend(affichee)
         return Vue(ans, ans.map { serie[it] ?: Double.NaN }, ans.map { mobile[it] ?: Double.NaN },
             moyenne(1991..2020), serie[dernier] ?: Double.NaN, moyenne(dernier - 10 until dernier),
             t.slopePerDecade, t.halfWidth95, ClimateAnalysis.periods(serie, dernier))

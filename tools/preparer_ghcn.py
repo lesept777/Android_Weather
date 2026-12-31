@@ -26,9 +26,9 @@ def lire(nom):
 def observations(ident):
     t, x, n, p = gzip.decompress(lire(f"by_station/{ident}.csv.gz")).decode(), {}, {}, {}
     for l in csv.reader(io.StringIO(t)):
-        if len(l) > 5 and l[2] == "PRCP" and not l[5] and l[1] >= "1970":
+        if len(l) > 5 and l[2] == "PRCP" and not l[5] and l[1] >= "1950":
             p[date(int(l[1][:4]), int(l[1][4:6]), int(l[1][6:]))] = int(l[3]) / 10
-        if len(l) > 5 and l[2] in ("TMAX", "TMIN") and not l[5] and l[1] >= "1970":
+        if len(l) > 5 and l[2] in ("TMAX", "TMIN") and not l[5] and l[1] >= "1950":
             (x if l[2] == "TMAX" else n)[l[1]] = int(l[3]) / 10
     return {date(int(j[:4]), int(j[4:6]), int(j[6:])): (x[j], n[j])
             for j in x.keys() & n.keys() if x[j] >= n[j]}, p

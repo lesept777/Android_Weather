@@ -199,8 +199,8 @@
     <string name="b_moyenne">"En moyenne : %1$s par an"</string>
     <string name="b_record">"Année record : %1$d, avec %2$s"</string>
     <string name="b_info">"Surface brûlée\n# Ce qui est compté\nLes surfaces vues comme brûlées par satellite, dans tout le pays.\n• Feux de forêt, mais aussi brûlages agricoles et feux volontaires.\n• Les petits feux échappent souvent au satellite.\n# Prudence\nCes chiffres ne sont pas comparables à la base française, qui recense chaque départ de feu.\n# Lecture\nAvec « 5 ans », chaque barre est une moyenne par an.\n# Sources des données\n• GWIS (Commission européenne, JRC), satellite MODIS de la NASA, 2002-2025, CC BY 4.0\n• Fichier : github.com/datasets/burned-area-by-country"</string>
-    <string name="a_onglet">"Au-dessus"</string>
-    <string name="a_titre">"Au-dessus des normales"</string>
+    <string name="a_onglet">"Hors normes"</string>
+    <string name="a_titre">"Séries plus chaudes que la normale"</string>
     <string name="a_seuil">"Écart : au moins %1$s"</string>
     <string name="a_duree">"Durée : au moins %1$d jours"</string>
     <string name="a_en_cours">"En cours : %1$d jours de suite"</string>
@@ -209,7 +209,7 @@
     <string name="a_nombre">"En moyenne %1$s période(s) par an"</string>
     <string name="a_jours">"En moyenne %1$s jours par an dans ces périodes"</string>
     <string name="a_records">"Les plus longues périodes"</string>
-    <string name="a_info">"Au-dessus des normales\n# Une période\nDes jours de suite dont la maximale dépasse la normale d’au moins l’écart choisi, pendant au moins la durée choisie.\n# La normale\nMoyenne 1991-2020 de la même date, à 7 jours près.\n# Le pays\nÉcart moyen des stations du pays (en France, pondéré par la population), depuis 1970. La moyenne lisse les extrêmes. Mise à jour chaque mois.\n# Les graphes\n• Plus longue période : en jours, par année.\n• Total des jours : tous les jours passés dans ces périodes.\n• Avec « 5 ans » : moyenne par an.\n# À savoir\n• Toutes les saisons comptent, hiver compris.\n• Une période est rattachée à l’année où elle commence.\n• L’historique a quelques jours de retard.\n# Sources des données\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
+    <string name="a_info">"Séries plus chaudes que la normale\n# Une période\nDes jours de suite dont la maximale dépasse la normale d’au moins l’écart choisi, pendant au moins la durée choisie.\n# La normale\nMoyenne 1991-2020 de la même date, à 7 jours près.\n# Le pays\nÉcart moyen des stations du pays (en France, pondéré par la population), depuis 1950 quand les stations le permettent. La moyenne lisse les extrêmes. Mise à jour chaque mois.\n# Les graphes\n• Plus longue période : en jours, par année.\n• Total des jours : tous les jours passés dans ces périodes.\n• Avec « 5 ans » : moyenne par an.\n# À savoir\n• Toutes les saisons comptent, hiver compris.\n• Une période est rattachée à l’année où elle commence.\n• L’historique a quelques jours de retard.\n# Sources des données\n• ERA5-Land (Copernicus / ECMWF), via Open-Meteo.com"</string>
     <string name="a_pays">"Pays"</string>
     <string name="a_pays_manque">"Données du pays pas encore disponibles (« Données des stations » sur GitHub) ou pas de réseau."</string>
     <string name="a_pics">"Les plus grands dépassements"</string>

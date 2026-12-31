@@ -167,19 +167,20 @@ internal fun FranceSeulement() {
     Text(LocalLangue.current.t(R.string.f_seulement), fontSize = 13.sp)
 }
 
-/** Les quatre évènements sur une seule ligne, largeur selon la longueur du libellé. */
+/** Les quatre évènements sur une seule ligne, avec les mêmes puces que les autres choix. */
 @Composable
 private fun Choix4(choix: Int, choisir: (Int) -> Unit) {
     val lg = LocalLangue.current
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         listOf(R.string.w_incendies, R.string.w_secheresse, R.string.w_pluies, R.string.g_froid).forEachIndexed { i, nom ->
-            val couleurs = MaterialTheme.colorScheme
-            Text(lg.t(nom),
-                Modifier.weight(lg.t(nom).length + 3f).clip(RoundedCornerShape(14.dp))
-                    .background(if (choix == i) couleurs.primary else couleurs.surfaceVariant)
-                    .clickable { choisir(i) }.padding(vertical = 8.dp),
-                color = if (choix == i) couleurs.onPrimary else couleurs.onSurfaceVariant,
-                fontSize = 11.sp, maxLines = 1, textAlign = TextAlign.Center)
+            val titre = lg.t(nom)
+            var taille by remember(titre) { mutableStateOf(12f) }
+            Puce(choix == i, { choisir(i) }, {
+                // la police se réduit si l'écran est étroit : le libellé n'est jamais coupé
+                Text(titre, Modifier.fillMaxWidth(), fontSize = taille.sp, maxLines = 1, softWrap = false,
+                    textAlign = TextAlign.Center,
+                    onTextLayout = { if (it.hasVisualOverflow && taille > 7f) taille -= 0.5f })
+            }, i + 4, Modifier.weight(titre.length + 3f))
         }
     }
 }
@@ -193,7 +194,8 @@ internal fun Puces(noms: List<Int>, choix: Int, choisir: (Int) -> Unit) {
 }
 
 @Composable
-internal fun Histogramme(periodes: List<Pair<Int, Int>>, valeurs: List<Double>, choisi: Int, choisir: (Int) -> Unit) {
+internal fun Histogramme(periodes: List<Pair<Int, Int>>, valeurs: List<Double>, choisi: Int, pasAnnees: Int = 10,
+                         choisir: (Int) -> Unit) {
     val lg = LocalLangue.current
     val gris = MaterialTheme.colorScheme.onSurfaceVariant
     val texte = rememberTextMeasurer()
@@ -226,15 +228,18 @@ internal fun Histogramme(periodes: List<Pair<Int, Int>>, valeurs: List<Double>, 
             val t = texte.measure(nombre(pas * k), style)
             drawText(t, topLeft = Offset(0f, y - t.size.height / 2))
         }
+        val annuel = periodes.all { it.first == it.second }
         valeurs.forEachIndexed { i, v ->
             val x = gauche + i * large
             val (debut, fin) = periodes[i]
             if (i == choisi) drawRect(gris.copy(alpha = .18f), Offset(x, sommet), Size(large, base - sommet))
-            val repere = debut != fin || debut % 5 == 0
+            // axe lisible : une année sur dix, ou une période de 5 ans sur deux, quand les barres sont nombreuses
+            val repere = if (annuel) debut % (if (periodes.size > 20) 10 else 5) == 0
+                else periodes.size <= 8 || (periodes.size - 1 - i) % 2 == 0
             if (repere) drawLine(gris.copy(alpha = .2f), Offset(x + large / 2, sommet), Offset(x + large / 2, base))
             val h = ((base - sommet) * v / haut).toFloat()
             drawRect(Orange, Offset(x + large * .12f, base - h), Size(large * .76f, h))
-            if (repere) listOfNotNull(debut, fin.takeIf { it != debut }).forEachIndexed { ligne, an ->
+            if (repere && (!annuel || debut % pasAnnees == 0)) listOfNotNull(debut, fin.takeIf { it != debut }).forEachIndexed { ligne, an ->
                 val t = texte.measure("$an", style)
                 drawText(t, topLeft = Offset((x + (large - t.size.width) / 2).coerceIn(0f, size.width - t.size.width),
                     base + 2.dp.toPx() + ligne * 11.dp.toPx()))

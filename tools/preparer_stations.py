@@ -178,8 +178,8 @@ def ecrire_ecarts(sortie, suffixe, groupes, poids):
             masse[d] = masse.get(d, 0) + poids[cle]
     total = sum(poids[c] for c in groupes)
     with open(os.path.join(sortie, f"national_ecarts{suffixe}.csv"), "w", encoding="utf-8") as f:
-        # un jour n'est gardé que s'il couvre au moins 80 % du pays
-        f.writelines(f"{d},{somme[d] / masse[d]:.2f}\n" for d in sorted(somme) if masse[d] >= 0.8 * total)
+        # un jour n'est gardé que s'il couvre au moins 60 % du pays
+        f.writelines(f"{d},{somme[d] / masse[d]:.2f}\n" for d in sorted(somme) if masse[d] >= 0.6 * total)
 
 def main(sortie):
     os.makedirs(sortie, exist_ok=True)
@@ -193,14 +193,14 @@ def main(sortie):
             print("Département ignoré", dep, e)
             continue
         for i, (nom, (lat, lon, obs)) in enumerate(sorted(toutes.items())):
-            obs = {d: v for d, v in obs.items() if d.year >= 1970}
+            obs = {d: v for d, v in obs.items() if d.year >= 1950}
             # station encore active et au moins 40 années complètes
             if not obs or max(obs).year < an - 1 or sum(complet(obs, a) for a in range(an - 50, an)) < 40:
                 continue
             ident = f"{dep}_{i}"
             with gzip.open(os.path.join(sortie, ident + ".csv.gz"), "wt") as f:
                 pluie = PLUIE.get((dep, nom), {})
-                for d in sorted(obs.keys() | {d for d in pluie if d.year >= 1970}):
+                for d in sorted(obs.keys() | {d for d in pluie if d.year >= 1950}):
                     x, m = obs.get(d, ("", ""))
                     f.write(f"{d},{x},{m},{pluie.get(d, '')}\n")
             pleines = sum(min(sum(d.year == a for d in obs), sum(d.year == a for d in pluie)) >= 360 for a in annees)

@@ -36,11 +36,12 @@ fun Carton(
 
 /** Bouton à choix, vert dans le thème Vert. */
 @Composable
-fun Puce(choisi: Boolean, action: () -> Unit, libelle: @Composable () -> Unit, teinte: Int = 0) {
+fun Puce(choisi: Boolean, action: () -> Unit, libelle: @Composable () -> Unit, teinte: Int = 0,
+         modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
     val style = LocalStyleBlocs.current
-    if (style == 0) FilterChip(choisi, action, libelle)
+    if (style == 0) FilterChip(choisi, action, libelle, modifier = modifier)
     else FilterChip(
-        choisi, action, libelle,
+        choisi, action, libelle, modifier = modifier,
         // fonds opaques : le globe de l'onglet Climat passe derrière les boutons
         colors = FilterChipDefaults.filterChipColors(
             containerColor = if (style == 1) VERTS[1] else CREME,

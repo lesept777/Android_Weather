@@ -199,8 +199,8 @@
     <string name="b_moyenne">"Media: %1$s al año"</string>
     <string name="b_record">"Año récord: %1$d, con %2$s"</string>
     <string name="b_info">"Superficie quemada\n# Qué se cuenta\nLas superficies vistas como quemadas por satélite, en todo el país.\n• Incendios forestales, pero también quemas agrícolas.\n• Los fuegos pequeños a menudo no se detectan.\n# Prudencia\nNo es comparable con la base francesa, que registra cada incendio.\n# Lectura\nCon «5 años», cada barra es una media anual.\n# Fuentes de datos\n• GWIS (Comisión Europea, JRC), satélite MODIS de la NASA, 2002-2025, CC BY 4.0\n• Archivo: github.com/datasets/burned-area-by-country"</string>
-    <string name="a_onglet">"Por encima"</string>
-    <string name="a_titre">"Por encima de lo normal"</string>
+    <string name="a_onglet">"Rachas cálidas"</string>
+    <string name="a_titre">"Rachas más cálidas de lo normal"</string>
     <string name="a_seuil">"Diferencia: al menos %1$s"</string>
     <string name="a_duree">"Duración: al menos %1$d días"</string>
     <string name="a_en_cours">"En curso: %1$d días seguidos"</string>
@@ -209,7 +209,7 @@
     <string name="a_nombre">"De media %1$s período(s) al año"</string>
     <string name="a_jours">"De media %1$s días al año en estos períodos"</string>
     <string name="a_records">"Períodos más largos"</string>
-    <string name="a_info">"Por encima de lo normal\n# Un período\nDías seguidos cuya máxima supera la normal al menos en la diferencia elegida, durante al menos la duración elegida.\n# La normal\nMedia 1991-2020 de la misma fecha, ± 7 días.\n# El país\nDiferencia media de las estaciones del país (en Francia, ponderada por población), desde 1970. La media suaviza los extremos. Actualización mensual.\n# Los gráficos\n• Período más largo: en días, por año.\n• Total de días: todos los días en estos períodos.\n• Con «5 años»: media anual.\n# Conviene saber\n• Cuentan todas las estaciones, también el invierno.\n• Un período se asigna al año en que empieza.\n• El archivo va con unos días de retraso.\n# Fuentes de datos\n• ERA5-Land (Copernicus / ECMWF), vía Open-Meteo.com"</string>
+    <string name="a_info">"Rachas más cálidas de lo normal\n# Un período\nDías seguidos cuya máxima supera la normal al menos en la diferencia elegida, durante al menos la duración elegida.\n# La normal\nMedia 1991-2020 de la misma fecha, ± 7 días.\n# El país\nDiferencia media de las estaciones del país (en Francia, ponderada por población), desde 1950 cuando las estaciones lo permiten. La media suaviza los extremos. Actualización mensual.\n# Los gráficos\n• Período más largo: en días, por año.\n• Total de días: todos los días en estos períodos.\n• Con «5 años»: media anual.\n# Conviene saber\n• Cuentan todas las estaciones, también el invierno.\n• Un período se asigna al año en que empieza.\n• El archivo va con unos días de retraso.\n# Fuentes de datos\n• ERA5-Land (Copernicus / ECMWF), vía Open-Meteo.com"</string>
     <string name="a_pays">"País"</string>
     <string name="a_pays_manque">"Datos del país aún no disponibles («Données des stations» en GitHub) o sin red."</string>
     <string name="a_pics">"Mayores superaciones"</string>

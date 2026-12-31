@@ -110,7 +110,7 @@ fun VueEcarts(ville: Ville) {
                 groupes.map { g ->
                     if (g.elements.isEmpty()) 0.0
                     else g.elements.sumOf { if (mesure == 0) it.plusLongue else it.total }.toDouble() / g.elements.size
-                }, choisi) { choisi = it }
+                }, choisi, pasAnnees = 20) { choisi = it }
             Incomplet(groupes)
         }
     }
