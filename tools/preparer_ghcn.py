@@ -48,7 +48,8 @@ def meilleure(groupe, sortie, annees):
             for d in sorted(obs.keys() | pluie.keys()):
                 x, m = obs.get(d, ("", ""))
                 f.write(f"{d},{x},{m},{pluie.get(d, '')}\n")
-        return [ident, nom, lat, lon, PAYS[ident[:2]]], masques(obs, complets), complets
+        historique = {a for a in range(1950, annees[-1] + 1) if complet(obs, a)}
+        return [ident, nom, lat, lon, PAYS[ident[:2]]], masques(obs, historique), historique
     return None
 
 def main(sortie):
@@ -80,7 +81,7 @@ def main(sortie):
             cases2 = defaultdict(list)    # cases de 2 degrés, à poids égal
             for (_, _, lat, lon, _), jours, complets in stations:
                 cases2[math.floor(lat / 2), math.floor(lon / 2)].append((jours, complets))
-            ecrire_national(sortie, f"_{pays}", cases2, {c: 1 for c in cases2}, annees)
+            ecrire_national(sortie, f"_{pays}", cases2, {c: 1 for c in cases2}, range(1950, an))
             zones = defaultdict(list)
             for (ident, _, lat, lon, _), _, _ in stations:
                 zones[math.floor(lat / 2), math.floor(lon / 2)].append(ident)

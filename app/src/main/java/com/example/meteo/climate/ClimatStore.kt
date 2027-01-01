@@ -25,7 +25,7 @@ object ClimatStore {
 
     suspend fun charger(contexte: Context, ville: Ville) {
         val dossier = File(contexte.filesDir, "climat")
-        val fichier = File(dossier, String.format(Locale.US, "%.2f_%.2f_v3.json", ville.lat, ville.lon))
+        val fichier = File(dossier, String.format(Locale.US, "%.2f_%.2f_v4.json", ville.lat, ville.lon))
         var courant = etat.value.takeIf { it.cle == ville.cle }?.bilan
             ?: withContext(Dispatchers.IO) { runCatching { lire(fichier.readText()) }.getOrNull() }
         etat.value = EtatClimat(ville.cle, courant)

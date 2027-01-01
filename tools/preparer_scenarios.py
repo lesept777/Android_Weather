@@ -15,16 +15,20 @@ REFERENCE, FUTUR = range(1995, 2015), range(2030, 2050)
 BOITES = [(354.5, 359.875), (0.0, 9.875)]
 SUD, NORD = 41.25, 51.25
 
+ESSAIS = 10
+CACHE = "cache"   # années déjà téléchargées, reprises à la relance
+
 def lire_url(url):
-    for essai in range(5):
+    # le serveur NASA coupe souvent la connexion : on insiste, avec des pauses de plus en plus longues
+    for essai in range(ESSAIS):
         try:
             with urllib.request.urlopen(url, timeout=300) as r:
                 return r.read()
         except Exception as e:
-            if essai == 4:
+            if essai == ESSAIS - 1:
                 raise
             print("Nouvel essai après :", e, flush=True)
-            time.sleep(30 * (essai + 1))
+            time.sleep(min(30 * 2 ** essai, 600))
 
 def nom_fichier(catalogue, var, modele, scenario, an):
     """Dernière version publiée du fichier annuel (grille gn ou gr, suffixe _v1.x ou _v2.0)."""
@@ -52,6 +56,19 @@ def extraire(chemin, var, an):
                 parties.append(np.ma.filled(np.ma.asarray(d[var][:], dtype="f4"), np.nan))
     return lats, np.concatenate(lons), np.concatenate(parties, axis=2), np.array([x.month for x in dates])
 
+def extraire_avec_cache(chemin, var, an):
+    fichier = os.path.join(CACHE, os.path.basename(chemin) + ".npz")
+    if os.path.exists(fichier):
+        with np.load(fichier) as d:
+            return d["lats"], d["lons"], d["valeurs"], d["mois"]
+    lats, lons, valeurs, mois = extraire(chemin, var, an)
+    os.makedirs(CACHE, exist_ok=True)
+    # écriture en deux temps : jamais de fichier à moitié écrit dans le cache
+    with open(fichier + ".tmp", "wb") as f:
+        np.savez_compressed(f, lats=lats, lons=lons, valeurs=valeurs, mois=mois)
+    os.replace(fichier + ".tmp", fichier)
+    return lats, lons, valeurs, mois
+
 def indicateurs(annees):
     """annees : liste de (maxi °C, mini °C, pluie mm, mois). Renvoie [6, lat, lon], mêmes définitions que l'appli."""
     ete, hiver = (6, 7, 8), (12, 1, 2)
@@ -72,7 +89,7 @@ def periode(modele, scenario, annees):
         valeurs = {}
         for v, cat in catalogues.items():
             chemin = f"{DOSSIER}/{modele}/{scenario}/r1i1p1f1/{v}/{nom_fichier(cat, v, modele, scenario, an)}"
-            lats, lons, valeurs[v], mois = extraire(chemin, v, an)
+            lats, lons, valeurs[v], mois = extraire_avec_cache(chemin, v, an)
         # kelvins -> °C ; flux de pluie (kg/m²/s) -> mm par jour
         res.append((valeurs["tasmax"] - 273.15, valeurs["tasmin"] - 273.15, valeurs["pr"] * 86400, mois))
         print(modele, scenario, an, flush=True)

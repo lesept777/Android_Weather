@@ -45,7 +45,9 @@ fun PluieMensuelle(pluie: Map<LocalDate, Double>, selection: List<Int>?) {
     fun nombre(v: Double?) = if (v == null) "—" else String.format(lg.locale, if (un.imperial) "%.1f in" else "%.0f mm", un.pluie(v))
     fun ecart(v: Double, n: Double) = if (n > 0) String.format(lg.locale, "%+.0f %%", 100 * (v - n) / n) else "—"
     val maximum = (valeurs + normale).filterNotNull().maxOrNull() ?: return
-    val pas = if (un.imperial) ceil(un.pluie(maximum) / 4).coerceAtLeast(1.0) else ceil(maximum / 4 / 10).coerceAtLeast(1.0) * 10
+    val petit = un.pluie(maximum) <= 5
+    val intervalles = if (petit) ceil(un.pluie(maximum)).toInt().coerceAtLeast(1) else 4
+    val pas = if (petit) 1.0 else if (un.imperial) ceil(un.pluie(maximum) / 4).coerceAtLeast(1.0) else ceil(maximum / 4 / 10).coerceAtLeast(1.0) * 10
 
     val gris = MaterialTheme.colorScheme.onSurfaceVariant
     val texte = rememberTextMeasurer()
@@ -75,8 +77,8 @@ fun PluieMensuelle(pluie: Map<LocalDate, Double>, selection: List<Int>?) {
                 val sommet = 6.dp.toPx()
                 val base = size.height - 14.dp.toPx()
                 val large = (size.width - gauche) / 12
-                fun y(v: Double) = (base - (base - sommet) * v / (pas * 4)).toFloat()
-                for (k in 0..4) {
+                fun y(v: Double) = (base - (base - sommet) * v / (pas * intervalles)).toFloat()
+                for (k in 0..intervalles) {
                     drawLine(gris.copy(alpha = .2f), Offset(gauche, y(pas * k)), Offset(size.width, y(pas * k)))
                     val t = texte.measure("${(pas * k).toInt()}", style)
                     drawText(t, topLeft = Offset(0f, y(pas * k) - t.size.height / 2))

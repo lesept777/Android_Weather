@@ -16,7 +16,7 @@ object Stations {
 
     /** Fichier local, retéléchargé après une semaine ; l'ancien sert si le réseau manque. */
     private fun fichier(dossier: File, nom: String): File {
-        val f = File(dossier, "st2_$nom")
+        val f = File(dossier, "st3_$nom")
         if (f.exists() && System.currentTimeMillis() - f.lastModified() < 7 * 86_400_000L) return f
         try {
             val c = URL(base + nom).openConnection() as HttpURLConnection

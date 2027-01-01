@@ -112,14 +112,14 @@ def ecrire_national(sortie, suffixe, groupes, poids, annees):
     ecrire(os.path.join(sortie, f"national3_jours{suffixe}.csv"), couvertes, lambda i, an: compte[an][i])
     ecrire(os.path.join(sortie, f"national3_un{suffixe}.csv"), couvertes, un_seuil)
 
-def extremes_station(obs, pluie, annees):
+def extremes_station(obs, pluie, annees, debut_froid):
     """an:tmin:date:pluie max:date:jours sous 0,-5…-30 °C (champs vides si l'année est incomplète)."""
     champs = []
     for an in annees:
         t = [(v[1], d) for d, v in obs.items() if d.year == an]
         p = [(v, d) for d, v in pluie.items() if d.year == an]
         froid = ["", "", ""]
-        if len(t) >= 350:
+        if an >= debut_froid and len(t) >= 350:
             mini, jour = min(t)
             froid = [mini, jour, "|".join(str(sum(x <= s for x, _ in t)) for s in range(0, -31, -5))]
         fort, quand = max(p) if len(p) >= 350 else ("", "")
@@ -185,6 +185,7 @@ def main(sortie):
     os.makedirs(sortie, exist_ok=True)
     index, an, deps, extremes = [], date.today().year, {}, []
     annees = range(an - 50, an)
+    historique = range(1950, an)    # canicules et pluies nationales
     for n in range(1, 96):
         dep = f"{n:02d}"
         try:
@@ -205,8 +206,8 @@ def main(sortie):
                     f.write(f"{d},{x},{m},{pluie.get(d, '')}\n")
             pleines = sum(min(sum(d.year == a for d in obs), sum(d.year == a for d in pluie)) >= 360 for a in annees)
             index.append([ident, nom, lat, lon, "FR", pleines])
-            extremes.append((dep, nom, lat, lon, extremes_station(obs, pluie, annees)))
-            complets = {a for a in annees if complet(obs, a)}
+            extremes.append((dep, nom, lat, lon, extremes_station(obs, pluie, historique, annees[0])))
+            complets = {a for a in historique if complet(obs, a)}
             deps.setdefault(dep, []).append((masques(obs, complets), complets))
     if len(index) < 50:
         raise SystemExit(f"Seulement {len(index)} stations : publication annulée.")
@@ -217,7 +218,7 @@ def main(sortie):
     for ligne in index:
         groupes.setdefault(ligne[0].split("_")[0], []).append(ligne[0])
     ecrire_ecarts(sortie, "", groupes, poids)
-    ecrire_national(sortie, "", deps, poids, annees)
+    ecrire_national(sortie, "", deps, poids, historique)
     with open(os.path.join(sortie, "national_extremes.csv"), "w", encoding="utf-8") as f:
         f.writelines(f"{d};{n};{la};{lo};{poids[d]};{v}\n" for d, n, la, lo, v in extremes)
     print(len(index), "stations")

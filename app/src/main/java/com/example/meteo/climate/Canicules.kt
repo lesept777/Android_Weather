@@ -25,13 +25,13 @@ object Canicules {
         return data.filterValues { it.tmax >= seuilJour - 1e-9 && it.tmin >= seuilNuit - 1e-9 }.keys
     }
 
-    /** Les [duree] dernières années complètes (saison chaude complète). */
-    fun annuel(data: Map<LocalDate, Jour>, duree: Int = 50, seuilJour: Double = SEUIL_JOUR,
+    /** Années complètes (saison chaude complète) depuis 1950, limitées aux [duree] dernières. */
+    fun annuel(data: Map<LocalDate, Jour>, duree: Int = Int.MAX_VALUE, seuilJour: Double = SEUIL_JOUR,
                seuilNuit: Double = SEUIL_NUIT): List<AnneeCanicule> {
         val marques = joursCaniculaires(data, seuilJour, seuilNuit).groupBy { it.year }
         // saison chaude presque complète : 145 jours sur 153 de mai à septembre
         return data.keys.filter { it.monthValue in 5..9 }.groupingBy { it.year }.eachCount()
-            .filter { (_, n) -> n >= 145 }
+            .filter { (an, n) -> n >= 145 && an >= ClimateAnalysis.FIRST_YEAR }
             .keys.sorted().takeLast(duree).map { an ->
                 val jours = marques[an].orEmpty().sorted()
                 var episodes = 0

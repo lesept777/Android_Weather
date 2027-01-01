@@ -207,8 +207,10 @@ internal fun Histogramme(periodes: List<Pair<Int, Int>>, valeurs: List<Double>, 
     // quatre graduations « rondes »
     val brut = maximum / 4
     val unite = 10.0.pow(floor(log10(brut)))
-    val pas = listOf(1.0, 2.0, 2.5, 5.0, 10.0).first { it * unite >= brut } * unite
-    val haut = pas * 4
+    val petit = maximum <= 5   // jusqu’à 5 : un trait par unité
+    val pas = if (petit) 1.0 else listOf(1.0, 2.0, 2.5, 5.0, 10.0).first { it * unite >= brut } * unite
+    val intervalles = if (petit) ceil(maximum).toInt() else 4
+    val haut = pas * intervalles
 
     Canvas(Modifier.fillMaxWidth().height(210.dp).pointerInput(periodes) {
         detectTapGestures { point ->
@@ -222,8 +224,8 @@ internal fun Histogramme(periodes: List<Pair<Int, Int>>, valeurs: List<Double>, 
         val sommet = 6.dp.toPx()
         val base = size.height - 26.dp.toPx()
         val large = (size.width - gauche) / valeurs.size
-        for (k in 0..4) {
-            val y = base - (base - sommet) * k / 4
+        for (k in 0..intervalles) {
+            val y = base - (base - sommet) * k / intervalles
             drawLine(gris.copy(alpha = .2f), Offset(gauche, y), Offset(size.width, y))
             val t = texte.measure(nombre(pas * k), style)
             drawText(t, topLeft = Offset(0f, y - t.size.height / 2))

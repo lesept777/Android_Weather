@@ -87,8 +87,8 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
     val calcul by produceState<List<AnneeCanicule>?>(null, quotidien, niveauJour, niveauNuit) {
         val data = quotidien ?: return@produceState
         value = withContext(Dispatchers.Default) {
-            Canicules.annuel(data, 50, if (niveauJour > 0) niveauJour.toDouble() else -999.0,
-                if (niveauNuit > 0) niveauNuit.toDouble() else -999.0)
+            Canicules.annuel(data, seuilJour = if (niveauJour > 0) niveauJour.toDouble() else -999.0,
+                seuilNuit = if (niveauNuit > 0) niveauNuit.toDouble() else -999.0)
         }
     }
     val brut = calcul ?: if (niveauJour == 35 && niveauNuit == 20) defaut else null
@@ -384,7 +384,7 @@ private fun Barres(
     val style = TextStyle(fontSize = 9.sp, color = gris)
     // graduations rondes (5, 10, 20, puis 50, 100…) selon la valeur maximale : 5 intervalles au plus
     val maximum = maxOf(barres.maxOf { it.second }, france.maxOfOrNull { it ?: 0.0 } ?: 0.0)
-    val graduation = listOf(5, 10, 20, 50, 100, 200, 500).firstOrNull { maximum <= it * 5 } ?: 1000
+    val graduation = listOf(1, 5, 10, 20, 50, 100, 200, 500).firstOrNull { maximum <= it * 5 } ?: 1000
     val haut = (ceil(maximum / graduation).toInt() * graduation).coerceAtLeast(graduation)
     // le détecteur de toucher doit lire la sélection à jour
     val courant by rememberUpdatedState(choisi)
@@ -430,11 +430,13 @@ private fun Barres(
                 val t = mesure.measure(String.format(lg.locale, if (cumul) "%.0f" else "%.1f", v), style)
                 drawText(t, topLeft = Offset(x + (large - t.size.width) / 2, y(v) - t.size.height))
             }
-            if (pas > 1 || an % 10 == 0) {
+            // beaucoup de périodes : une date sur deux, pour qu'elles restent lisibles
+            val dater = pas == 1 || barres.size <= 10 || (barres.size - 1 - i) % 2 == 0
+            if (if (pas == 1) an % 10 == 0 else dater) {
                 val t = mesure.measure("$an", style)
                 drawText(t, topLeft = Offset((x + (large - t.size.width) / 2).coerceIn(0f, size.width - t.size.width), base + 2.dp.toPx()))
             }
-            if (pas > 1) {
+            if (pas > 1 && dater) {
                 val f = mesure.measure("${fins[i]}", style)
                 drawText(f, topLeft = Offset((x + (large - f.size.width) / 2).coerceIn(0f, size.width - f.size.width),
                     base + 13.dp.toPx()))

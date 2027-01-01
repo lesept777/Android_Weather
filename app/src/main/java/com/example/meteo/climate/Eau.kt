@@ -31,9 +31,9 @@ object Eau {
         if (v.size >= 15) v.average() else null
     }
 
-    /** Les [duree] dernières années complètes (au plus 5 jours manquants). */
-    fun annuel(pluie: Map<LocalDate, Double>, seuil: Double, duree: Int = 50, maxSec: Double = SEC, duree_min: Int = SERIE): List<AnneeEau> =
-        pluie.keys.groupBy { it.year }.filter { (an, j) -> j.size >= LocalDate.of(an, 12, 31).dayOfYear - 5 }
+    /** Années complètes (au plus 5 jours manquants) depuis 1950, limitées aux [duree] dernières. */
+    fun annuel(pluie: Map<LocalDate, Double>, seuil: Double, duree: Int = Int.MAX_VALUE, maxSec: Double = SEC, duree_min: Int = SERIE): List<AnneeEau> =
+        pluie.keys.groupBy { it.year }.filter { (an, j) -> an >= ClimateAnalysis.FIRST_YEAR && j.size >= LocalDate.of(an, 12, 31).dayOfYear - 5 }
             .keys.sorted().takeLast(duree).map { an ->
                 val jours = pluie.keys.filter { it.year == an }.sorted()
                 val forts = jours.filter { pluie.getValue(it) >= seuil }
