@@ -222,7 +222,7 @@ fun WeatherScreen(vm: WeatherViewModel) {
             title = { Text(lg.t(R.string.about)) },
             text = {
                 Text(
-                    "GEOMIA 3.21 — by Lesept\n\n" +
+                    "GEOMIA 3.24 — by Lesept\n\n" +
                         lg.t(R.string.data_open_meteo_com_weather_air_quality_) + "\n\n" +
                         lg.t(R.string.icons) +
                         "Meteocons © Bas Milius (MIT) ; Weather Icons © Erik Flowers (SIL OFL 1.1) ; " +
@@ -288,6 +288,8 @@ fun WeatherContent(w: Weather, etat: UiState) {
             Mesure(lg.t(R.string.pressure), r.pressionTxt(w.pressionHpa))
         }
     }
+
+    CarteAlertes(etat.ville, r, w)
 
     CarteDecodeur(etat.ville, r, w)
 

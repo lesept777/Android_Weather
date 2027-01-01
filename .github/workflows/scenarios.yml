@@ -1,0 +1,43 @@
+name: Scénarios climatiques
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  modele:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        modele: [MRI-ESM2-0, EC-Earth3, MPI-ESM1-2-HR, CMCC-ESM2]
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install netCDF4 numpy
+      - run: python tools/preparer_scenarios.py ${{ matrix.modele }} sortie
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scenario-${{ matrix.modele }}
+          path: sortie/*.csv
+
+  publier:
+    needs: modele
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: resultats
+      - run: pip install numpy
+      - run: python tools/preparer_scenarios.py --fusion resultats
+      - name: Publier sur la branche scenarios
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir pub && cp scenarios_fr.csv pub/ && cd pub
+          git init -q -b scenarios && git add .
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Scénarios"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" scenarios

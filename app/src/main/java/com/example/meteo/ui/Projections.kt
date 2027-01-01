@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.sp
 import com.example.meteo.R
 import com.example.meteo.Ville
 import com.example.meteo.climate.Analogues
+import com.example.meteo.climate.Scenarios
 import com.example.meteo.climate.Projections
 import com.example.meteo.data.Reglages
 import com.example.meteo.data.UniteTemp
@@ -75,25 +76,41 @@ fun VueProjections(ville: Ville, r: Reglages) {
         IconButton({ infos = true }) { Text("ⓘ", fontSize = 22.sp) }
     }
     if (infos) DialogueInfo(lg.t(R.string.p_info)) { infos = false }
-    if (!complet) {
-        val occupe = message != null && message != R.string.p_erreur
-        Button(enabled = !occupe, onClick = { message = R.string.p_calcul; lancer++ }) { Text(lg.t(R.string.p_lancer)) }
-        if (occupe) LinearProgressIndicator(progress = { resultats.size / 4f }, modifier = Modifier.fillMaxWidth())
-        message?.let { Text(lg.t(it), fontSize = 13.sp) }
+    // en France : trois niveaux d'émissions si le fichier préparé est disponible
+    val enFrance = estEnFrance(ville)
+    val lignes by produceState(emptyList<String>(), ville.cle) {
+        value = if (enFrance) withContext(Dispatchers.IO) { chargerScenarios(contexte) } else emptyList()
     }
-    if (resultats.isEmpty()) return
-    if (!complet) Text(lg.t(R.string.p_partiel, resultats.size), fontSize = 13.sp)
+    var niveau by remember { mutableStateOf(1) }
+    val local = remember(lignes, niveau, ville.cle) {
+        Scenarios.lire(lignes, ville.lat, ville.lon, Scenarios.NIVEAUX[niveau])
+    }
+    if (local.isNotEmpty()) {
+        val noms = listOf(R.string.p_bas, R.string.p_moyen, R.string.p_eleve)
+        Curseur({ lg.t(R.string.p_emissions, lg.t(noms[it])) }, niveau, 0, 2, Color(0xFF3C9BD6)) { niveau = it }
+    } else {
+        Text(lg.t(R.string.p_unique), fontSize = 12.sp)
+        if (!complet) {
+            val occupe = message != null && message != R.string.p_erreur
+            Button(enabled = !occupe, onClick = { message = R.string.p_calcul; lancer++ }) { Text(lg.t(R.string.p_lancer)) }
+            if (occupe) LinearProgressIndicator(progress = { resultats.size / 4f }, modifier = Modifier.fillMaxWidth())
+            message?.let { Text(lg.t(it), fontSize = 13.sp) }
+        }
+    }
+    val affiches = local.ifEmpty { resultats }
+    if (affiches.isEmpty()) return
+    if (local.isEmpty() && !complet) Text(lg.t(R.string.p_partiel, resultats.size), fontSize = 13.sp)
 
     val f = r.uTemp == UniteTemp.F
     // synthèse et analogue : moyennes des modèles (°C, jours, mm)
-    fun moy(i: Int) = resultats.map { it[i] }.average()
+    fun moy(i: Int) = affiches.map { it[i] }.average()
     fun ecart(i: Int) = moy(i + 6) - moy(i)
     fun degres(v: Double) = String.format(lg.locale, "%+.1f %s", if (f) v * 1.8 else v, if (f) "°F" else "°C")
     fun jours(v: Double) = String.format(lg.locale, "%+.0f", v)
-    val pluiesEte = resultats.map { (it[11] - it[5]) / it[5].coerceAtLeast(1.0) * 100 }
-    val analogue = remember(resultats) {
-        val lignes = contexte.assets.open("analogues.csv").bufferedReader().readLines()
-        Analogues.chercher(lignes, ville.lat, ville.lon, moy(6), moy(7), moy(10))
+    val pluiesEte = affiches.map { (it[11] - it[5]) / it[5].coerceAtLeast(1.0) * 100 }
+    val reference = remember { contexte.assets.open("analogues.csv").bufferedReader().readLines() }
+    val analogue = remember(affiches) {
+        Analogues.chercher(reference, ville.lat, ville.lon, moy(6), moy(7), moy(10))
     }
     Carton(teinte = 3) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -113,6 +130,7 @@ fun VueProjections(ville: Ville, r: Reglages) {
                 Text(lg.t(R.string.p_ressemble, ville.nom, analogue.nom), fontSize = 14.sp)
                 Text(lg.t(R.string.p_compare, r.tempTxt(moy(6)), r.tempTxt(analogue.ete),
                     r.tempTxt(moy(7)), r.tempTxt(analogue.hiver)), fontSize = 12.sp)
+                if (reference.none { it.startsWith("#") }) Text(lg.t(R.string.p_approx), fontSize = 11.sp)
             }
         }
     }
@@ -120,10 +138,10 @@ fun VueProjections(ville: Ville, r: Reglages) {
     val noms = listOf(R.string.p_ete, R.string.p_hiver, R.string.p_chauds, R.string.p_gel, R.string.p_pluie, R.string.p_pluie_ete)
     noms.forEachIndexed { i, nom ->
         fun absolu(v: Double) = if (i < 2) r.temperature(v) else if (i >= 4) un.pluie(v) else v
-        val avant = resultats.map { absolu(it[i]) }.average()
-        val apres = resultats.map { absolu(it[i + 6]) }.average()
+        val avant = affiches.map { absolu(it[i]) }.average()
+        val apres = affiches.map { absolu(it[i + 6]) }.average()
         // pluie en %, températures dans l'unité choisie, sinon jours
-        val ecarts = resultats.map {
+        val ecarts = affiches.map {
             when {
                 i >= 4 -> (it[i + 6] - it[i]) / it[i].coerceAtLeast(1.0) * 100
                 i < 2 && f -> (it[i + 6] - it[i]) * 1.8

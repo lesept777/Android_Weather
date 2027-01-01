@@ -12,7 +12,7 @@ object Analogues {
      * null si même la meilleure est trop différente.
      */
     fun chercher(lignes: List<String>, lat: Double, lon: Double, ete: Double, hiver: Double, pluie: Double): Analogue? =
-        lignes.mapNotNull { ligne ->
+        lignes.filter { it.isNotBlank() && !it.startsWith("#") }.mapNotNull { ligne ->
             val c = ligne.split(";")
             val loin = hypot(c[1].toDouble() - lat, (c[2].toDouble() - lon) * cos(Math.toRadians(lat))) * 111 > 150
             if (!loin) return@mapNotNull null

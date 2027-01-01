@@ -1,0 +1,21 @@
+name: Villes de référence
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  calculer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - run: python tools/preparer_analogues.py
+      - name: Enregistrer dans le dépôt
+        run: |
+          git add app/src/main/assets/analogues.csv
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Villes de référence recalculées"
+          git pull --rebase -q
+          git push
