@@ -226,10 +226,9 @@
     <string name="al_vague_chaud">"Vague de chaleur"</string>
     <string name="al_froid">"Grand froid"</string>
     <string name="al_vague_froid">"Vague de froid"</string>
-    <string name="al_info">"Évènements prévus\n# En France\n• Aujourd’hui et demain : vigilance officielle de Météo-France pour votre département (jaune, orange, rouge).\n• Ensuite : estimation de l’appli sur les prévisions, sans valeur officielle.\n# Ailleurs\nEstimation de l’appli sur 7 jours.\n# Seuils de l’estimation\n• Chaleur et froid : propres à votre ville, d’après les 2 % de jours les plus chauds et les plus froids de 1991-2020.\n• Vent 80 km/h (tempête 100), pluie 30 mm, neige 5 cm : les mêmes partout.\n# Vie privée\nEn France, votre position est envoyée à geo.api.gouv.fr pour trouver le département.\n# Sources des données\n• Météo-France (Licence Ouverte), via public.opendatasoft.com\n• Open-Meteo.com et ERA5-Land\n• geo.api.gouv.fr"</string>
+    <string name="al_info">"Évènements prévus\n# En France\n• Aujourd’hui et demain : vigilance officielle de Météo-France (quand elle est disponible) pour votre département (jaune, orange, rouge).\n• Ensuite : estimation de l’appli sur les prévisions, sans valeur officielle.\n# Ailleurs\nEstimation de l’appli sur 7 jours.\n# Seuils de l’estimation\n• Chaleur et froid : propres à votre ville, d’après les 2 % de jours les plus chauds et les plus froids de 1991-2020.\n• Vent 80 km/h (tempête 100), pluie 30 mm, neige 5 cm : les mêmes partout.\n# Sources des données\n• Météo-France (Licence Ouverte), via public.opendatasoft.com\n• Open-Meteo.com et ERA5-Land\n• geo.api.gouv.fr"</string>
     <string name="al_officiel">"Vigilance Météo-France"</string>
     <string name="al_suite">"Jours suivants (estimation de l’appli)"</string>
-    <string name="al_indispo">"Vigilance officielle indisponible : consultez vigilance.meteofrance.fr."</string>
     <string name="al_jaune">"jaune"</string>
     <string name="al_orange">"orange"</string>
     <string name="al_rouge">"rouge"</string>
@@ -248,4 +247,7 @@
     <string name="p_eleve">"élevées"</string>
     <string name="p_unique">"Un seul niveau d’émissions (élevé)."</string>
     <string name="p_approx">"Valeurs approchées de la ville de référence."</string>
+    <string name="p_sud">"C’est comme si %1$s s’était déplacée de %2$s vers le sud."</string>
+    <string name="p_nord">"C’est comme si %1$s s’était déplacée de %2$s vers le nord."</string>
+    <string name="m_info" formatted="false">"Comprendre la météo\n# En ce moment\n• Température, état du ciel, ressenti, humidité, vent (direction d’où il vient) et pression ramenée au niveau de la mer.\n• ↑ ↓ : maximale et minimale du jour.\n• Probabilité de pluie : celle de l’heure en cours.\n# Heure par heure\nTempérature, ciel et probabilité de précipitations pour les 24 prochaines heures.\n# Soleil et air\n• L’arc montre la position du soleil entre lever et coucher, avec la durée du jour.\n• UV : indice maximal du jour. Protégez-vous à partir de 3.\n• Qualité de l’air : indice européen, de 0-20 (bon) à plus de 100 (très mauvais).\n# 7 prochains jours\nÀ partir de demain : maximale, minimale et probabilité de pluie, ou de neige (❄) si elle est plus élevée.\n# Probabilité de neige\nEstimée par l’appli : c’est la plus forte probabilité de précipitations parmi les heures du jour où de la neige est prévue. La probabilité de pluie porte sur les autres heures. Elle ne dit rien de la quantité ni de la tenue au sol.\n# Graphiques\n• Températures : maximales et minimales sur 7 jours, aujourd’hui compris.\n• Précipitations : courbe de probabilité de pluie ; barres de neige de novembre à avril.\n• Touchez un jour pour lire ses valeurs.\n# Source\nOpen-Meteo.com. Tirez l’écran vers le bas pour actualiser."</string>
 </resources>

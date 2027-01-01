@@ -4,7 +4,7 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.pow
 
-class Analogue(val nom: String, val ete: Double, val hiver: Double, val pluie: Double)
+class Analogue(val nom: String, val ete: Double, val hiver: Double, val pluie: Double, val lat: Double)
 
 object Analogues {
     /**
@@ -16,7 +16,7 @@ object Analogues {
             val c = ligne.split(";")
             val loin = hypot(c[1].toDouble() - lat, (c[2].toDouble() - lon) * cos(Math.toRadians(lat))) * 111 > 150
             if (!loin) return@mapNotNull null
-            val a = Analogue(c[0], c[3].toDouble(), c[4].toDouble(), c[5].toDouble())
+            val a = Analogue(c[0], c[3].toDouble(), c[4].toDouble(), c[5].toDouble(), c[1].toDouble())
             val distance = ((a.ete - ete) / 2).pow(2) + ((a.hiver - hiver) / 3).pow(2) +
                 ((a.pluie - pluie) / (pluie.coerceAtLeast(100.0) * 0.3)).pow(2)
             a to distance

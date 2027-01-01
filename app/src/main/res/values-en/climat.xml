@@ -226,10 +226,9 @@
     <string name="al_vague_chaud">"Heatwave"</string>
     <string name="al_froid">"Severe cold"</string>
     <string name="al_vague_froid">"Cold wave"</string>
-    <string name="al_info">"Events forecast\n# In France\n• Today and tomorrow: official Météo-France warnings for your department (yellow, orange, red).\n• Beyond: app estimate from the forecast, not official.\n# Elsewhere\nApp estimate over 7 days.\n# Estimate thresholds\n• Heat and cold: specific to your city, from the 2% hottest and coldest days of 1991-2020.\n• Wind 80 km/h (storm 100), rain 30 mm, snow 5 cm: same everywhere.\n# Privacy\nIn France, your position is sent to geo.api.gouv.fr to find the department.\n# Data sources\n• Météo-France (Licence Ouverte), via public.opendatasoft.com\n• Open-Meteo.com and ERA5-Land\n• geo.api.gouv.fr"</string>
+    <string name="al_info">"Events forecast\n# In France\n• Today and tomorrow: official Météo-France warnings (when available) for your department (yellow, orange, red).\n• Beyond: app estimate from the forecast, not official.\n# Elsewhere\nApp estimate over 7 days.\n# Estimate thresholds\n• Heat and cold: specific to your city, from the 2% hottest and coldest days of 1991-2020.\n• Wind 80 km/h (storm 100), rain 30 mm, snow 5 cm: same everywhere.\n# Data sources\n• Météo-France (Licence Ouverte), via public.opendatasoft.com\n• Open-Meteo.com and ERA5-Land\n• geo.api.gouv.fr"</string>
     <string name="al_officiel">"Météo-France warnings"</string>
     <string name="al_suite">"Following days (app estimate)"</string>
-    <string name="al_indispo">"Official warnings unavailable: check vigilance.meteofrance.fr."</string>
     <string name="al_jaune">"yellow"</string>
     <string name="al_orange">"orange"</string>
     <string name="al_rouge">"red"</string>
@@ -248,4 +247,7 @@
     <string name="p_eleve">"high"</string>
     <string name="p_unique">"One emission level only (high)."</string>
     <string name="p_approx">"Reference city values are approximate."</string>
+    <string name="p_sud">"It is as if %1$s had moved %2$s south."</string>
+    <string name="p_nord">"It is as if %1$s had moved %2$s north."</string>
+    <string name="m_info" formatted="false">"Understanding the weather\n# Right now\n• Temperature, sky, feels-like, humidity, wind (direction it blows from) and sea-level pressure.\n• ↑ ↓: today’s high and low.\n• Chance of rain: for the current hour.\n# Hour by hour\nTemperature, sky and chance of precipitation for the next 24 hours.\n# Sun and air\n• The arc shows where the sun is between sunrise and sunset, with day length.\n• UV: today’s maximum index. Protect yourself from 3 upwards.\n• Air quality: European index, from 0-20 (good) to over 100 (extremely poor).\n# Next 7 days\nFrom tomorrow: high, low and chance of rain, or of snow (❄) when higher.\n# Chance of snow\nEstimated by the app: the highest chance of precipitation among the hours of the day when snow is forecast. The chance of rain covers the other hours. It says nothing about amount or settling.\n# Charts\n• Temperatures: highs and lows over 7 days, today included.\n• Precipitation: rain probability curve; snow bars from November to April.\n• Tap a day to read its values.\n# Source\nOpen-Meteo.com. Pull down to refresh."</string>
 </resources>

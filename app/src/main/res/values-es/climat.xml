@@ -226,10 +226,9 @@
     <string name="al_vague_chaud">"Ola de calor"</string>
     <string name="al_froid">"Frío intenso"</string>
     <string name="al_vague_froid">"Ola de frío"</string>
-    <string name="al_info">"Fenómenos previstos\n# En Francia\n• Hoy y mañana: avisos oficiales de Météo-France para su departamento (amarillo, naranja, rojo).\n• Después: estimación de la app, sin valor oficial.\n# En otros países\nEstimación de la app a 7 días.\n# Umbrales de la estimación\n• Calor y frío: propios de su ciudad, según el 2 % de días más cálidos y más fríos de 1991-2020.\n• Viento 80 km/h (temporal 100), lluvia 30 mm, nieve 5 cm: iguales en todas partes.\n# Privacidad\nEn Francia, su posición se envía a geo.api.gouv.fr para hallar el departamento.\n# Fuentes de datos\n• Météo-France (Licence Ouverte), vía public.opendatasoft.com\n• Open-Meteo.com y ERA5-Land\n• geo.api.gouv.fr"</string>
+    <string name="al_info">"Fenómenos previstos\n# En Francia\n• Hoy y mañana: avisos oficiales de Météo-France (cuando están disponibles) para su departamento (amarillo, naranja, rojo).\n• Después: estimación de la app, sin valor oficial.\n# En otros países\nEstimación de la app a 7 días.\n# Umbrales de la estimación\n• Calor y frío: propios de su ciudad, según el 2 % de días más cálidos y más fríos de 1991-2020.\n• Viento 80 km/h (temporal 100), lluvia 30 mm, nieve 5 cm: iguales en todas partes.\n# Fuentes de datos\n• Météo-France (Licence Ouverte), vía public.opendatasoft.com\n• Open-Meteo.com y ERA5-Land\n• geo.api.gouv.fr"</string>
     <string name="al_officiel">"Avisos de Météo-France"</string>
     <string name="al_suite">"Días siguientes (estimación de la app)"</string>
-    <string name="al_indispo">"Avisos oficiales no disponibles: consulte vigilance.meteofrance.fr."</string>
     <string name="al_jaune">"amarillo"</string>
     <string name="al_orange">"naranja"</string>
     <string name="al_rouge">"rojo"</string>
@@ -248,4 +247,7 @@
     <string name="p_eleve">"altas"</string>
     <string name="p_unique">"Un solo nivel de emisiones (alto)."</string>
     <string name="p_approx">"Valores aproximados de la ciudad de referencia."</string>
+    <string name="p_sud">"Es como si %1$s se hubiera desplazado %2$s hacia el sur."</string>
+    <string name="p_nord">"Es como si %1$s se hubiera desplazado %2$s hacia el norte."</string>
+    <string name="m_info" formatted="false">"Entender el tiempo\n# Ahora\n• Temperatura, cielo, sensación térmica, humedad, viento (dirección de donde viene) y presión al nivel del mar.\n• ↑ ↓: máxima y mínima del día.\n• Probabilidad de lluvia: la de la hora actual.\n# Hora a hora\nTemperatura, cielo y probabilidad de precipitación de las próximas 24 horas.\n# Sol y aire\n• El arco muestra la posición del sol entre el amanecer y el atardecer, con la duración del día.\n• UV: índice máximo del día. Protéjase a partir de 3.\n• Calidad del aire: índice europeo, de 0-20 (bueno) a más de 100 (muy mala).\n# Próximos 7 días\nDesde mañana: máxima, mínima y probabilidad de lluvia, o de nieve (❄) si es mayor.\n# Probabilidad de nieve\nEstimada por la app: la mayor probabilidad de precipitación entre las horas del día con nieve prevista. La de lluvia corresponde a las demás horas. No indica la cantidad ni si cuajará.\n# Gráficos\n• Temperaturas: máximas y mínimas de 7 días, hoy incluido.\n• Precipitación: curva de probabilidad de lluvia; barras de nieve de noviembre a abril.\n• Toque un día para ver sus valores.\n# Fuente\nOpen-Meteo.com. Deslice hacia abajo para actualizar."</string>
 </resources>

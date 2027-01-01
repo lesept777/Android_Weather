@@ -222,7 +222,7 @@ fun WeatherScreen(vm: WeatherViewModel) {
             title = { Text(lg.t(R.string.about)) },
             text = {
                 Text(
-                    "GEOMIA 3.24 — by Lesept\n\n" +
+                    "GEOMIA 3.25 — by Lesept\n\n" +
                         lg.t(R.string.data_open_meteo_com_weather_air_quality_) + "\n\n" +
                         lg.t(R.string.icons) +
                         "Meteocons © Bas Milius (MIT) ; Weather Icons © Erik Flowers (SIL OFL 1.1) ; " +
@@ -263,6 +263,7 @@ fun WeatherContent(w: Weather, etat: UiState) {
     val lg = LocalLangue.current
     var graphiques by rememberSaveable { mutableStateOf(false) }
     val aujourdhui = w.previsions.firstOrNull()
+    var infos by remember { mutableStateOf(false) }
 
     androidx.compose.foundation.layout.Spacer(Modifier.height(36.dp))
 
@@ -278,6 +279,7 @@ fun WeatherContent(w: Weather, etat: UiState) {
                 )
             }
             IconeMeteo(w.codeMeteo, w.estJour, 112.dp)
+            IconButton({ infos = true }, Modifier.align(Alignment.Top).size(32.dp)) { Text("ⓘ", fontSize = 22.sp) }
         }
         Row(Modifier.fillMaxWidth()) {
             Mesure(lg.t(R.string.humidity), "${w.humiditePct} %")
@@ -288,6 +290,8 @@ fun WeatherContent(w: Weather, etat: UiState) {
             Mesure(lg.t(R.string.pressure), r.pressionTxt(w.pressionHpa))
         }
     }
+
+    if (infos) DialogueInfo(lg.t(R.string.m_info)) { infos = false }
 
     CarteAlertes(etat.ville, r, w)
 

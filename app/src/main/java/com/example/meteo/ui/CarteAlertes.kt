@@ -111,8 +111,7 @@ fun CarteAlertes(ville: Ville, r: Reglages, w: Weather) {
     val vig = officielle?.liste
     // la vigilance officielle couvre aujourd'hui et demain : l'estimation ne prend que la suite
     val alertes = if (vig == null) prevues else prevues.filter { it.fin.isAfter(LocalDate.now().plusDays(1)) }
-    val indisponible = enFrance && officielle != null && vig == null
-    if (alertes.isEmpty() && vig.isNullOrEmpty() && !indisponible) return
+    if (alertes.isEmpty() && vig.isNullOrEmpty()) return
     val format = DateTimeFormatter.ofPattern("EEE d MMM", lg.locale)
     Carton(Modifier.fillMaxWidth().padding(bottom = 8.dp), teinte = 1, transparent = true) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -120,7 +119,6 @@ fun CarteAlertes(ville: Ville, r: Reglages, w: Weather) {
                 Text("⚠ " + lg.t(R.string.al_titre), Modifier.weight(1f), fontWeight = FontWeight.Bold)
                 IconButton({ infos = true }, Modifier.size(32.dp)) { Text("ⓘ", fontSize = 22.sp) }
             }
-            if (indisponible) Text(lg.t(R.string.al_indispo), fontSize = 13.sp)
             if (!vig.isNullOrEmpty()) {
                 Text(lg.t(R.string.al_officiel), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 val heure = DateTimeFormatter.ofPattern("EEE HH:mm", lg.locale).withZone(ZoneId.systemDefault())

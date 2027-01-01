@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.sp
 import com.example.meteo.R
 import com.example.meteo.Ville
 import com.example.meteo.climate.Analogues
+import kotlin.math.roundToInt
 import com.example.meteo.climate.Scenarios
 import com.example.meteo.climate.Projections
 import com.example.meteo.data.Reglages
@@ -128,6 +129,14 @@ fun VueProjections(ville: Ville, r: Reglages) {
             else {
                 Text(analogue.nom, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1E88E5))
                 Text(lg.t(R.string.p_ressemble, ville.nom, analogue.nom), fontSize = 14.sp)
+                // décalage nord-sud seulement ; ignoré s'il est faible (analogue surtout à l'est ou à l'ouest)
+                val km = (analogue.lat - ville.lat) * 111
+                if (abs(km) >= 50) {
+                    val imperial = LocalUnites.current.imperial
+                    val d = (abs(km) / (if (imperial) 1.609 else 1.0) / 10).roundToInt() * 10
+                    Text(lg.t(if (km < 0) R.string.p_sud else R.string.p_nord, ville.nom,
+                        "$d " + if (imperial) "mi" else "km"), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                }
                 Text(lg.t(R.string.p_compare, r.tempTxt(moy(6)), r.tempTxt(analogue.ete),
                     r.tempTxt(moy(7)), r.tempTxt(analogue.hiver)), fontSize = 12.sp)
                 if (reference.none { it.startsWith("#") }) Text(lg.t(R.string.p_approx), fontSize = 11.sp)
