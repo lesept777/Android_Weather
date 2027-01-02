@@ -166,6 +166,13 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
             Barres(barres, periodes.map { it.fin }, nationales, pas, ville.nom, nomPays, cumul,
                 choisi = if (aucun) -1 else choisi, choisir = { choisi = it })
             Incomplet(periodes)
+            if (!aucun) {
+                Tendance(ville.nom, annees.associate { it.annee to it.jours.toDouble() }, lg.t(R.string.p_jours), Orange)
+                france?.let { f ->
+                    Tendance(nomPays, annees.mapNotNull { a -> f[a.annee]?.let { a.annee to it } }.toMap(),
+                        lg.t(R.string.p_jours), Bleu)
+                }
+            }
             if (france != null) {
                 Text("■ " + ville.nom, color = Orange, fontSize = 12.sp)
                 Text("■ " + nomPays, color = Bleu, fontSize = 12.sp)

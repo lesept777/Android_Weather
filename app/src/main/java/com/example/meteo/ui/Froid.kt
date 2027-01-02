@@ -99,6 +99,8 @@ fun Froid(ville: Ville) {
                 periodes.map { p -> if (p.elements.isEmpty()) 0.0 else p.elements.sumOf { it.jours } / p.elements.size },
                 choisi) { choisi = it }
             Incomplet(periodes)
+            Tendance(if (france == 0) ville.nom else "France",
+                (if (france == 0) ici else national).associate { it.an to it.jours }, lg.t(R.string.p_jours))
         }
     }
     val selection = periodes.getOrNull(choisi)?.elements?.map { it.an }

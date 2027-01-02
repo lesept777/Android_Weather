@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import com.example.meteo.R
 import kotlin.math.pow
 import kotlin.math.log10
+import kotlin.math.ceil
 import kotlin.math.floor
 
 private val Orange = Color(0xFFE4A64A)
@@ -167,20 +168,20 @@ internal fun FranceSeulement() {
     Text(LocalLangue.current.t(R.string.f_seulement), fontSize = 13.sp)
 }
 
-/** Les quatre évènements sur une seule ligne, avec les mêmes puces que les autres choix. */
+/** Les quatre évènements en grille de deux colonnes, tous avec la même taille de police. */
 @Composable
 private fun Choix4(choix: Int, choisir: (Int) -> Unit) {
     val lg = LocalLangue.current
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        listOf(R.string.w_incendies, R.string.w_secheresse, R.string.w_pluies, R.string.g_froid).forEachIndexed { i, nom ->
-            val titre = lg.t(nom)
-            var taille by remember(titre) { mutableStateOf(12f) }
-            Puce(choix == i, { choisir(i) }, {
-                // la police se réduit si l'écran est étroit : le libellé n'est jamais coupé
-                Text(titre, Modifier.fillMaxWidth(), fontSize = taille.sp, maxLines = 1, softWrap = false,
-                    textAlign = TextAlign.Center,
-                    onTextLayout = { if (it.hasVisualOverflow && taille > 7f) taille -= 0.5f })
-            }, i + 4, Modifier.weight(titre.length + 3f))
+    val noms = listOf(R.string.w_incendies, R.string.w_secheresse, R.string.w_pluies, R.string.g_froid)
+    Column {
+        noms.indices.chunked(2).forEach { ligne ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ligne.forEach { i ->
+                    Puce(choix == i, { choisir(i) }, {
+                        Text(lg.t(noms[i]), Modifier.fillMaxWidth(), fontSize = 14.sp, textAlign = TextAlign.Center)
+                    }, i + 4, Modifier.weight(1f))
+                }
+            }
         }
     }
 }

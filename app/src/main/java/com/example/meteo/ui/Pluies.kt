@@ -109,6 +109,9 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
             Histogramme(periodes.map { it.debut to it.fin },
                 if (!secheresse && mesure == 1) valeurs.map { un.pluie(it) } else valeurs, choisi) { choisi = it }
             Incomplet(periodes)
+            val enMm = !secheresse && mesure == 1
+            Tendance(ville.nom, liste.associate { it.annee to if (enMm) un.pluie(valeur(it)) else valeur(it) },
+                if (!enMm) lg.t(R.string.p_jours) else if (un.imperial) "in" else "mm")
         }
     }
     // la période totale reste affichée ; la barre touchée ajoute un bloc
