@@ -68,6 +68,23 @@ import java.time.format.DateTimeFormatter
 private val Ambre = Color(0xFFE4A64A)
 private val Cyan = Color(0xFF3C9BD6)
 
+/** Onglet 2050 : les projections de la ville. */
+@Composable
+fun ProjectionsScreen(ville: Ville, reglages: Reglages, fuseau: String) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Column {
+            Text(ville.nom, maxLines = 1, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            SousTitre(fuseau)
+        }
+        // laisse voir le fond
+        androidx.compose.foundation.layout.Spacer(Modifier.height(36.dp))
+        VueProjections(ville, reglages)
+    }
+}
+
 /** Onglet Climat : affiche les statistiques déjà calculées par ClimatStore. */
 @Composable
 fun ClimatScreen(ville: Ville, reglages: Reglages, fuseau: String) {
@@ -88,11 +105,11 @@ fun ClimatScreen(ville: Ville, reglages: Reglages, fuseau: String) {
         }
         // laisse voir le fond
         androidx.compose.foundation.layout.Spacer(Modifier.height(36.dp))
+        if (vue > 2) vue = 0
         Onglets(vue) { vue = it }
         if (vue == 0) Puces(listOf(R.string.c_jours, R.string.c_annee, R.string.a_onglet), periode) { periode = it }
         val b = etat.bilan.takeIf { etat.cle == ville.cle }
-        if (vue == 3) VueProjections(ville, reglages)
-        else if (vue == 2) Evenements(ville)
+        if (vue == 2) Evenements(ville)
         else if (vue == 0 && periode == 2) VueEcarts(ville)
         else if (b != null && vue == 1) CarteCanicules(b.canicules, reglages, b.station, ville)
         else if (b != null) Resultats(b, periode == 1, reglages)
@@ -298,7 +315,7 @@ private fun CourbeClimat(v: Vue, fahrenheit: Boolean) {
 private fun Onglets(choix: Int, choisir: (Int) -> Unit) {
     val lg = LocalLangue.current
     Row(Modifier.fillMaxWidth()) {
-        listOf(R.string.c_temperatures, R.string.c_canicules, R.string.e_evenements, R.string.p_onglet).forEachIndexed { i, nom ->
+        listOf(R.string.c_temperatures, R.string.c_canicules, R.string.e_evenements).forEachIndexed { i, nom ->
             val titre = lg.t(nom)
             var taille by remember(titre) { mutableStateOf(13f) }
             Column(Modifier.weight(titre.length + 3f).clickable { choisir(i) }, horizontalAlignment = Alignment.CenterHorizontally) {

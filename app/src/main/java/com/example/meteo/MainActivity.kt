@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.example.meteo.ui.ClimatScreen
+import com.example.meteo.ui.ProjectionsScreen
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -126,7 +127,7 @@ class MainActivity : ComponentActivity() {
                         LaunchedEffect(etat.ville.cle) {
                             com.example.meteo.ui.DecodeurStore.actualiser(applicationContext, etat.ville)
                         }
-                        com.example.meteo.ui.Fond(etat.ville, etat.weather?.codeMeteo ?: 0, onglet == 1)
+                        com.example.meteo.ui.Fond(etat.ville, etat.weather?.codeMeteo ?: 0, onglet >= 1)
                         Scaffold(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, bottomBar = {
                             NavigationBar {
                                 NavigationBarItem(
@@ -139,6 +140,11 @@ class MainActivity : ComponentActivity() {
                                     icon = { Icon(painterResource(R.drawable.ic_nav_climat), null) },
                                     label = { Text(etat.reglages.langue.t(R.string.climat_onglet_climat)) }
                                 )
+                                NavigationBarItem(
+                                    selected = onglet == 2, onClick = { onglet = 2 },
+                                    icon = { Icon(painterResource(R.drawable.ic_nav_2050), null) },
+                                    label = { Text(etat.reglages.langue.t(R.string.p_onglet)) }
+                                )
                             }
                         }) { marges ->
                             Box(Modifier.fillMaxSize().padding(marges).consumeWindowInsets(marges).pointerInput(Unit) {
@@ -146,13 +152,14 @@ class MainActivity : ComponentActivity() {
                                 detectHorizontalDragGestures(
                                     onDragStart = { trajet = 0f },
                                     onDragEnd = {
-                                        if (trajet < -80.dp.toPx()) onglet = 1
-                                        else if (trajet > 80.dp.toPx()) onglet = 0
+                                        if (trajet < -80.dp.toPx()) onglet = (onglet + 1).coerceAtMost(2)
+                                        else if (trajet > 80.dp.toPx()) onglet = (onglet - 1).coerceAtLeast(0)
                                     }
                                 ) { _, dx -> trajet += dx }
                             }) {
                                 if (onglet == 0) WeatherScreen(vm)
-                                else ClimatScreen(etat.ville, etat.reglages, etat.weather?.fuseau ?: "")
+                                else if (onglet == 1) ClimatScreen(etat.ville, etat.reglages, etat.weather?.fuseau ?: "")
+                                else ProjectionsScreen(etat.ville, etat.reglages, etat.weather?.fuseau ?: "")
                             }
                         }
                         AnimatedVisibility(visible = splash, exit = fadeOut(tween(400))) {
