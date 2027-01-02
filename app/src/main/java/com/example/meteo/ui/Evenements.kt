@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import com.example.meteo.R
 import kotlin.math.pow
 import kotlin.math.log10
+import kotlin.math.ceil
 import kotlin.math.floor
 
 private val Orange = Color(0xFFE4A64A)
