@@ -12,24 +12,23 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
-      max-parallel: 2   # moins de requêtes simultanées vers la NASA
       matrix:
         modele: [MRI-ESM2-0, EC-Earth3, MPI-ESM1-2-HR, CMCC-ESM2]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: pip install netCDF4 numpy
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v5
         with:
           path: cache
           key: scen-${{ matrix.modele }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: scen-${{ matrix.modele }}-
       - run: python tools/preparer_scenarios.py ${{ matrix.modele }} sortie
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v5
         if: always()
         with:
           path: cache
           key: scen-${{ matrix.modele }}-${{ github.run_id }}-${{ github.run_attempt }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: scenario-${{ matrix.modele }}
           path: sortie/*.csv
@@ -38,8 +37,8 @@ jobs:
     needs: modele
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
         with:
           path: resultats
       - run: pip install numpy
