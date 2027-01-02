@@ -79,23 +79,29 @@ fun VueProjections(ville: Ville, r: Reglages) {
     if (infos) DialogueInfo(lg.t(R.string.p_info)) { infos = false }
     // trois niveaux d'émissions si les fichiers préparés sont disponibles
     val enFrance = estEnFrance(ville)
-    val lignes by produceState(emptyList<String>(), ville.cle) {
+    val lignes by produceState<List<String>?>(null, ville.cle) {
         value = withContext(Dispatchers.IO) { chargerScenarios(contexte, ville.lat, ville.lon, enFrance) }
     }
     var niveau by remember { mutableStateOf(1) }
     val local = remember(lignes, niveau, ville.cle) {
-        Scenarios.lire(lignes, ville.lat, ville.lon, Scenarios.NIVEAUX[niveau])
+        Scenarios.lire(lignes.orEmpty(), ville.lat, ville.lon, Scenarios.NIVEAUX[niveau])
     }
     if (local.isNotEmpty()) {
         val noms = listOf(R.string.p_bas, R.string.p_moyen, R.string.p_eleve)
         Curseur({ lg.t(R.string.p_emissions, lg.t(noms[it])) }, niveau, 0, 2, Color(0xFF3C9BD6)) { niveau = it }
     } else {
-        Text(lg.t(R.string.p_unique), fontSize = 12.sp)
-        if (!complet) {
-            val occupe = message != null && message != R.string.p_erreur
-            Button(enabled = !occupe, onClick = { message = R.string.p_calcul; lancer++ }) { Text(lg.t(R.string.p_lancer)) }
-            if (occupe) LinearProgressIndicator(progress = { resultats.size / 4f }, modifier = Modifier.fillMaxWidth())
-            message?.let { Text(lg.t(it), fontSize = 13.sp) }
+        if (lignes == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+        else {
+            Text(lg.t(R.string.p_unique), fontSize = 12.sp)
+            if (!complet) {
+                // calcul lancé dès l'affichage ; bouton seulement pour réessayer après un échec
+                LaunchedEffect(ville.cle) { message = R.string.p_calcul; lancer++ }
+                if (message == R.string.p_erreur) TextButton({ message = R.string.p_calcul; lancer++ }) {
+                    Text(lg.t(R.string.climat_reessayer))
+                }
+                else LinearProgressIndicator(progress = { resultats.size / 4f }, modifier = Modifier.fillMaxWidth())
+                message?.let { Text(lg.t(it), fontSize = 13.sp) }
+            }
         }
     }
     val affiches = local.ifEmpty { resultats }
@@ -110,9 +116,15 @@ fun VueProjections(ville: Ville, r: Reglages) {
     fun jours(v: Double) = String.format(lg.locale, "%+.0f", v)
     val pluiesEte = affiches.map { (it[11] - it[5]) / it[5].coerceAtLeast(1.0) * 100 }
     val reference = remember { contexte.assets.open("analogues.csv").bufferedReader().readLines() }
-    val analogue = remember(affiches) {
+    // la ville jumelle du même hémisphère passe en premier ; l'autre est montrée ensuite
+    val premiere = remember(affiches) {
         Analogues.chercher(reference, ville.lat, ville.lon, moy(6), moy(7), moy(10))
     }
+    val proche = remember(affiches) {
+        Analogues.chercher(reference, ville.lat, ville.lon, moy(6), moy(7), moy(10), memeHemisphere = true)
+    }
+    val analogue = proche ?: premiere
+    val ailleurs = premiere?.takeIf { proche != null && (it.lat < 0) != (ville.lat < 0) }
     Carton(teinte = 3) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(lg.t(R.string.p_synthese), fontWeight = FontWeight.Bold)
@@ -141,6 +153,15 @@ fun VueProjections(ville: Ville, r: Reglages) {
                     r.tempTxt(moy(7)), r.tempTxt(analogue.hiver)), fontSize = 12.sp)
                 if (reference.none { it.startsWith("#") }) Text(lg.t(R.string.p_approx), fontSize = 11.sp)
             }
+        }
+    }
+
+    if (ailleurs != null) Carton(teinte = 4) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(lg.t(R.string.p_ailleurs), fontWeight = FontWeight.Bold)
+            Text(ailleurs.nom, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1E88E5))
+            Text(lg.t(R.string.p_compare, r.tempTxt(moy(6)), r.tempTxt(ailleurs.ete),
+                r.tempTxt(moy(7)), r.tempTxt(ailleurs.hiver)), fontSize = 12.sp)
         }
     }
 

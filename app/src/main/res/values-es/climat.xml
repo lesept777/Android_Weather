@@ -253,4 +253,5 @@
     <string name="te_hausse">"%1$s: sube %2$s %3$s por década (± %4$s)"</string>
     <string name="te_baisse">"%1$s: baja %2$s %3$s por década (± %4$s)"</string>
     <string name="te_par">"cada %1$d años"</string>
+    <string name="p_ailleurs">"El clima más parecido, en el otro hemisferio"</string>
 </resources>

@@ -253,4 +253,5 @@
     <string name="te_hausse">"%1$s: up %2$s %3$s per decade (± %4$s)"</string>
     <string name="te_baisse">"%1$s: down %2$s %3$s per decade (± %4$s)"</string>
     <string name="te_par">"per %1$d years"</string>
+    <string name="p_ailleurs">"The closest climate, in the other hemisphere"</string>
 </resources>
