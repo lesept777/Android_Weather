@@ -77,10 +77,10 @@ fun VueProjections(ville: Ville, r: Reglages) {
         IconButton({ infos = true }) { Text("ⓘ", fontSize = 22.sp) }
     }
     if (infos) DialogueInfo(lg.t(R.string.p_info)) { infos = false }
-    // en France : trois niveaux d'émissions si le fichier préparé est disponible
+    // trois niveaux d'émissions si les fichiers préparés sont disponibles
     val enFrance = estEnFrance(ville)
     val lignes by produceState(emptyList<String>(), ville.cle) {
-        value = if (enFrance) withContext(Dispatchers.IO) { chargerScenarios(contexte) } else emptyList()
+        value = withContext(Dispatchers.IO) { chargerScenarios(contexte, ville.lat, ville.lon, enFrance) }
     }
     var niveau by remember { mutableStateOf(1) }
     val local = remember(lignes, niveau, ville.cle) {
