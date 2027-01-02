@@ -1,45 +1,52 @@
-"""Recalcule les villes de référence (ERA5-Land 1995-2014) de app/src/main/assets/analogues.csv.
+"""Recalcule les villes de référence de app/src/main/assets/analogues.csv (nom;lat;lon;été;hiver;pluie).
 
-Long (environ 2 h) : l'attente entre deux villes respecte les quotas gratuits d'Open-Meteo.
+Valeurs : période 1995-2014 des tuiles NASA NEX-GDDP-CMIP6 publiées sur la branche « scenarios »
+(moyenne des 4 modèles), donc la même source que les projections. Quelques minutes.
 """
-import json, time, urllib.error, urllib.request
+import gzip, io, math, os, urllib.error, urllib.request
 
 CHEMIN = "app/src/main/assets/analogues.csv"
-ENTETE = "# ERA5-Land 1995-2014"
+DEPOT = os.environ.get("GITHUB_REPOSITORY", "lesept777/Android_Weather")
+tuiles = {}
 
-def telecharger(lat, lon):
-    url = (f"https://archive-api.open-meteo.com/v1/archive?latitude={lat}&longitude={lon}"
-           "&start_date=1995-01-01&end_date=2014-12-31&models=era5_land&timezone=auto"
-           "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum")
-    for essai in range(6):
+def tuile(la, lo):
+    if (la, lo) not in tuiles:
+        cellules = {}
+        url = f"https://raw.githubusercontent.com/{DEPOT}/scenarios/tuiles/tuile_{la}_{lo}.csv.gz"
         try:
             with urllib.request.urlopen(url, timeout=120) as r:
-                return json.load(r)["daily"]
+                for ligne in gzip.open(io.BytesIO(r.read()), "rt"):
+                    c = ligne.split(";")
+                    if c[2] == "ssp126":    # la référence est la même dans chaque scénario
+                        cellules.setdefault((float(c[0]), float(c[1])), []).append([float(c[i]) for i in (4, 5, 8)])
         except urllib.error.HTTPError as e:
-            if e.code != 429 or essai == 5:
+            if e.code != 404:
                 raise
-            time.sleep(600)    # quota atteint
+        tuiles[(la, lo)] = cellules
+    return tuiles[(la, lo)]
 
-def indicateurs(jour, lat):
-    ete, hiver = (6, 7, 8), (12, 1, 2)
-    if lat < 0:
-        ete, hiver = hiver, ete
-    mois = [int(d[5:7]) for d in jour["time"]]
-    def moyenne(nom, saison):
-        v = [x for x, m in zip(jour[nom], mois) if m in saison and x is not None]
-        return sum(v) / len(v)
-    pluie = sum(x for x in jour["precipitation_sum"] if x is not None) / 20
-    return moyenne("temperature_2m_max", ete), moyenne("temperature_2m_min", hiver), pluie
+def valeurs(lat, lon):
+    """(été, hiver, pluie) de la maille de terre la plus proche (à moins de 0,4°), sinon None."""
+    cellules = tuile(math.floor(lat / 10) * 10, math.floor(lon / 10) * 10)
+    if not cellules:
+        return None
+    proche = min(cellules, key=lambda c: math.hypot(c[0] - lat, c[1] - lon))
+    if math.hypot(proche[0] - lat, proche[1] - lon) > 0.4:
+        return None
+    return [sum(v) / len(v) for v in zip(*cellules[proche])]
 
 def main():
-    villes = [l.strip().split(";")[:3] for l in open(CHEMIN, encoding="utf-8") if l.strip() and l[0] != "#"]
-    sortie = [ENTETE]
-    for nom, lat, lon in villes:
-        ete, hiver, pluie = indicateurs(telecharger(lat, lon), float(lat))
-        sortie.append(f"{nom};{lat};{lon};{ete:.1f};{hiver:.1f};{pluie:.0f}")
-        print(sortie[-1], flush=True)
-        time.sleep(125)
-    open(CHEMIN, "w", encoding="utf-8").write("\n".join(sortie) + "\n")
+    sortie = ["# NASA NEX-GDDP-CMIP6 1995-2014"]
+    with open(CHEMIN, encoding="utf-8") as f:
+        for ligne in f:
+            if ligne.strip() and not ligne.startswith("#"):
+                nom, lat, lon = ligne.strip().split(";")[:3]
+                v = valeurs(float(lat), float(lon))
+                if v:
+                    sortie.append(f"{nom};{lat};{lon};{v[0]:.1f};{v[1]:.1f};{v[2]:.0f}")
+    with open(CHEMIN, "w", encoding="utf-8") as f:
+        f.write("\n".join(sortie) + "\n")
+    print(len(sortie) - 1, "villes")
 
 if __name__ == "__main__":
     main()
