@@ -91,7 +91,10 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
         prefs.edit().putInt("duree", it).apply()
     }
     Puces(if (secheresse) listOf(R.string.w_secs, R.string.w_en_secheresse) else listOf(R.string.w_jours, R.string.w_mm), mesure) { mesure = it }
-    Puces(listOf(R.string.w_cumul, R.string.w_moyenne, R.string.w_record), mode) { mode = it }
+    // à l'année, la moyenne annuelle ferait doublon avec le cumul
+    if (pas == 1) Puces(listOf(R.string.w_cumul, R.string.w_record), if (record) 1 else 0) { mode = if (it == 1) 2 else 0 }
+    else Puces(listOf(R.string.w_cumul, R.string.w_moyenne, R.string.w_record), mode) { mode = it }
+    val moyenne = mode == 1 && pas > 1
     Puces(listOf(R.string.c_annuel, R.string.c_5ans), if (pas == 1) 0 else 1) { pas = if (it == 0) 1 else 5 }
 
     fun valeur(a: AnneeEau): Double = when {
@@ -103,20 +106,21 @@ fun Pluies(ville: Ville, secheresse: Boolean) {
     }
     val periodes = tranches(liste, pas) { it.annee }
     val groupes = periodes.map { it.elements }
-    val valeurs = groupes.map { g -> if (record) g.maxOfOrNull { valeur(it) } ?: 0.0 else g.sumOf { valeur(it) } / (if (mode == 1) g.size.coerceAtLeast(1) else 1) }
+    val valeurs = groupes.map { g -> if (record) g.maxOfOrNull { valeur(it) } ?: 0.0 else g.sumOf { valeur(it) } / (if (moyenne) g.size.coerceAtLeast(1) else 1) }
     Carton(teinte = 2) {
         Column(Modifier.padding(12.dp)) {
             Histogramme(periodes.map { it.debut to it.fin },
                 if (!secheresse && mesure == 1) valeurs.map { un.pluie(it) } else valeurs, choisi) { choisi = it }
             Incomplet(periodes)
             val enMm = !secheresse && mesure == 1
-            Tendance(ville.nom, liste.associate { it.annee to if (enMm) un.pluie(valeur(it)) else valeur(it) },
-                if (!enMm) lg.t(R.string.p_jours) else if (un.imperial) "in" else "mm")
+            val unite = (if (!enMm) lg.t(R.string.p_jours) else if (un.imperial) "in" else "mm") +
+                if (pas > 1 && !moyenne && !record) " " + lg.t(R.string.te_par, pas) else ""
+            Tendance(ville.nom, periodes, valeurs.map { if (enMm) un.pluie(it) else it }, unite)
         }
     }
     // la période totale reste affichée ; la barre touchée ajoute un bloc
-    BlocEau(liste, secheresse, mode == 1)
-    groupes.getOrNull(choisi)?.let { if (it.isNotEmpty()) BlocEau(it, secheresse, mode == 1) }
+    BlocEau(liste, secheresse, moyenne)
+    groupes.getOrNull(choisi)?.let { if (it.isNotEmpty()) BlocEau(it, secheresse, moyenne) }
     // 5 lieux du pays les plus arrosés, sur la barre touchée ou toute la période
     if (!secheresse) {
         val g = groupes.getOrNull(choisi)?.ifEmpty { null } ?: liste

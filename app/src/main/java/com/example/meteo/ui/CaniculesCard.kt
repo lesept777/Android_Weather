@@ -166,12 +166,11 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
             Barres(barres, periodes.map { it.fin }, nationales, pas, ville.nom, nomPays, cumul,
                 choisi = if (aucun) -1 else choisi, choisir = { choisi = it })
             Incomplet(periodes)
+            // en total par période, l'unité précise la durée de la période
+            val jours = lg.t(R.string.p_jours) + if (cumul) " " + lg.t(R.string.te_par, pas) else ""
             if (!aucun) {
-                Tendance(ville.nom, annees.associate { it.annee to it.jours.toDouble() }, lg.t(R.string.p_jours), Orange)
-                france?.let { f ->
-                    Tendance(nomPays, annees.mapNotNull { a -> f[a.annee]?.let { a.annee to it } }.toMap(),
-                        lg.t(R.string.p_jours), Bleu)
-                }
+                Tendance(ville.nom, periodes, barres.map { it.second }, jours, Orange)
+                Tendance(nomPays, periodes, nationales, jours, Bleu)
             }
             if (france != null) {
                 Text("■ " + ville.nom, color = Orange, fontSize = 12.sp)
@@ -232,6 +231,11 @@ fun CarteCanicules(defaut: List<AnneeCanicule>, r: Reglages, station: String?, v
                 Barres(valeurs, periodes.map { it.fin }, auMoinsUn, pas,
                     legende, lg.t(R.string.c_un), cumul, Orange,
                     choisi = if (aucun) -1 else choisi, choisir = { choisi = it })
+                val jours = lg.t(R.string.p_jours) + if (cumul) " " + lg.t(R.string.te_par, pas) else ""
+                if (!aucun) {
+                    Tendance(legende, periodes, valeurs.map { it.second }, jours, Orange)
+                    Tendance(lg.t(R.string.c_un), periodes, auMoinsUn, jours, Bleu)
+                }
                 Text(lg.t(R.string.c_methode), fontSize = 11.sp)
             }
         }

@@ -106,6 +106,37 @@ object ClimateAnalysis {
     private fun verdict(estimate: Double, half: Double) =
         if (abs(estimate) > half) Verdict.NETTE else Verdict.PEU_NETTE
 
+    /**
+     * Pente par décennie et demi-largeur à 95 % d’une courbe tracée (année, valeur) ;
+     * null sous 5 points ou si la tendance n’est pas nette.
+     */
+    fun tendanceNette(points: List<Pair<Double, Double>>): Pair<Double, Double>? {
+        val n = points.size
+        if (n < 5) return null
+        val x = DoubleArray(n) { points[it].first }
+        val y = DoubleArray(n) { points[it].second }
+        val mx = x.average()
+        val centre = DoubleArray(n) { x[it] - mx }
+        val pente: Double
+        val demi: Double
+        if (n >= 30) {    // même méthode que les températures
+            val fit = olsHac(centre, y)
+            pente = fit.slope
+            demi = Z95 * fit.slopeError
+        } else {    // peu de points : moindres carrés et loi de Student
+            val sxx = centre.sumOf { it * it }
+            val my = y.average()
+            pente = centre.indices.sumOf { centre[it] * (y[it] - my) } / sxx
+            val residus = centre.indices.sumOf { val e = y[it] - my - pente * centre[it]; e * e }
+            demi = STUDENT[n - 5] * kotlin.math.sqrt(residus / (n - 2) / sxx)
+        }
+        return if (abs(pente) > demi + 1e-12) pente * 10 to demi * 10 else null
+    }
+
+    // quantiles à 97,5 % pour 3 à 27 degrés de liberté (5 à 29 points)
+    private val STUDENT = doubleArrayOf(3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179,
+        2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086, 2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052)
+
     fun trend(series: Map<Int, Double?>): Trend {
         val years = series.keys.filter { series[it] != null }.sorted()
         if (years.size < 30 || years.size < 0.9 * series.size) {

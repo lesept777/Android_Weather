@@ -250,6 +250,7 @@
     <string name="p_sud">"C’est comme si %1$s s’était déplacée de %2$s vers le sud."</string>
     <string name="p_nord">"C’est comme si %1$s s’était déplacée de %2$s vers le nord."</string>
     <string name="m_info" formatted="false">"Comprendre la météo\n# En ce moment\n• Température, état du ciel, ressenti, humidité, vent (direction d’où il vient) et pression ramenée au niveau de la mer.\n• ↑ ↓ : maximale et minimale du jour.\n• Probabilité de pluie : celle de l’heure en cours.\n# Heure par heure\nTempérature, ciel et probabilité de précipitations pour les 24 prochaines heures.\n# Soleil et air\n• L’arc montre la position du soleil entre lever et coucher, avec la durée du jour.\n• UV : indice maximal du jour. Protégez-vous à partir de 3.\n• Qualité de l’air : indice européen, de 0-20 (bon) à plus de 100 (très mauvais).\n# 7 prochains jours\nÀ partir de demain : maximale, minimale et probabilité de pluie, ou de neige (❄) si elle est plus élevée.\n# Probabilité de neige\nEstimée par l’appli : c’est la plus forte probabilité de précipitations parmi les heures du jour où de la neige est prévue. La probabilité de pluie porte sur les autres heures. Elle ne dit rien de la quantité ni de la tenue au sol.\n# Graphiques\n• Températures : maximales et minimales sur 7 jours, aujourd’hui compris.\n• Précipitations : courbe de probabilité de pluie ; barres de neige de novembre à avril.\n• Touchez un jour pour lire ses valeurs.\n# Source\nOpen-Meteo.com. Tirez l’écran vers le bas pour actualiser."</string>
-    <string name="te_tendance">"Tendance %1$s (%5$d-%6$d) : %2$s %3$s par décennie (± %4$s)"</string>
-    <string name="te_pas_nette">"évolution pas nette"</string>
+    <string name="te_hausse">"%1$s : en hausse de %2$s %3$s par décennie (± %4$s)"</string>
+    <string name="te_baisse">"%1$s : en baisse de %2$s %3$s par décennie (± %4$s)"</string>
+    <string name="te_par">"sur %1$d ans"</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.example.meteo.ui
 
+import kotlin.math.abs
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
@@ -120,13 +121,14 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
 
     var infos by remember { mutableStateOf(false) }
     if (infos) DialogueInfo(lg.t(R.string.t_info)) { infos = false }
+    val nette = abs(v.pente) > v.marge    // faux aussi si indisponible
     Carte(lg.t(R.string.c_moyenne), info = { infos = true }, teinte = 1) {
         Row {
             Column(Modifier.weight(1f)) {
                 Text(temp(v.normale), fontSize = 40.sp, fontWeight = FontWeight.Bold)
                 Text("1991-2020", fontSize = 12.sp)
             }
-            Column {
+            if (nette) Column {
                 Text(ecart(v.pente), fontSize = 24.sp, color = Ambre, fontWeight = FontWeight.Bold)
                 Text(lg.t(R.string.c_decennie), fontSize = 12.sp)
             }
@@ -145,7 +147,7 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
                 Text(ecart(v.actuelle - v.dixAns), fontSize = 22.sp, color = Cyan)
             }
         }
-        Column(Modifier.weight(1f)) {
+        if (nette) Column(Modifier.weight(1f)) {
             Carte(lg.t(R.string.c_incertitude), teinte = 3) {
                 Text(if (v.marge.isFinite()) String.format(lg.locale, "± %.2f %s", v.marge * f, unite) else "—", fontSize = 22.sp)
                 Text(lg.t(R.string.c_confiance), fontSize = 12.sp)
@@ -161,7 +163,7 @@ private fun Resultats(b: Bilan, annuel: Boolean, r: Reglages) {
         }
     }
     val p = v.periodes
-    Carte(lg.t(R.string.c_tendance), teinte = 4) {
+    if (p.verdict == ClimateAnalysis.Verdict.NETTE) Carte(lg.t(R.string.c_tendance), teinte = 4) {
         Text(ecart(p.delta), fontSize = 28.sp, color = Ambre, fontWeight = FontWeight.Bold)
         Text(lg.t(R.string.c_moyennes) + " ${p.lastYear - 59}-${p.lastYear - 30} vs ${p.lastYear - 29}-${p.lastYear}", fontSize = 13.sp)
         if (p.verdict != ClimateAnalysis.Verdict.INSUFFISANTE) Text("${temp(p.oldMean)}  →  ${temp(p.newMean)}", fontSize = 15.sp, color = Cyan, fontWeight = FontWeight.Bold)
